@@ -241,6 +241,7 @@ export default function TutorDashboardPage() {
   const session = readStoredSession();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+  const didAutoSelectRef = useRef(false);
 
   // --- NEW: State Machine for View Separation ---
   const [selectedFormat, setSelectedFormat] = useState<DeliveryFormat>(() => {
@@ -371,6 +372,29 @@ export default function TutorDashboardPage() {
 
   // Protect the dashboard: Redirect logic is now handled in the render phase
   // based on selectedFormat and courses.length to support the Topic-First flow.
+  useEffect(() => {
+    if (didAutoSelectRef.current) {
+      return;
+    }
+    if (!coursesFetched || courses.length === 0) {
+      return;
+    }
+
+    if (!selectedCourseId) {
+      const defaultCourseId = courses[0]?.courseId;
+      if (defaultCourseId) {
+        setSelectedCourseId(defaultCourseId);
+        sessionStorage.setItem('last_selected_course', defaultCourseId);
+      }
+    }
+
+    if (!selectedFormat) {
+      setSelectedFormat('cohort');
+      sessionStorage.setItem('last_selected_format', 'cohort');
+    }
+
+    didAutoSelectRef.current = true;
+  }, [coursesFetched, courses.length, selectedCourseId, selectedFormat]);
 
   useEffect(() => {
     setAssistantMessages([]);
@@ -1581,7 +1605,7 @@ export default function TutorDashboardPage() {
                       className="bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg px-6 flex items-center gap-2 h-[40px] shadow-sm hover:shadow-lg transition-all"
                     >
                       <Plus className="w-4 h-4" />
-                      Submit New Course
+                      Add New Course
                     </Button>
 
                     <Button
