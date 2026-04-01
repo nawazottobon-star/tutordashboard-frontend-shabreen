@@ -27,7 +27,7 @@ const PricingSection: React.FC = () => {
 
       <div className="max-w-7xl mx-auto text-center mb-12">
         <h2 className="text-3xl md:text-4xl font-black mb-3 text-[#1A1A2E]">
-          <span className="relative inline-block after:content-[''] after:absolute after:-bottom-0.5 after:left-0 after:w-full after:h-[3px] after:bg-[#006BFF] after:rounded-[2px]">How You Earn</span>
+          How You <span className="highlight-premium">Earn</span>
         </h2>
         <p className="text-base text-gray-600 font-medium">
           Simple, transparent pricing for every tutor

@@ -43,15 +43,20 @@
   --ring: 215 100% 50%;
 
   /* Modern Blue Palette Highlights */
-  --retro-teal: 215 100% 50%; /* Replaced with Main Blue */
-  --retro-salmon: 215 100% 40%; /* Replaced with Darker Blue */
-  --retro-bg: 210 20% 98%; /* Clean Light Blue BG */
-  --retro-cyan: 200 100% 50%; /* Sky Blue for variety */
-  --retro-sage: 215 100% 94%; 
+  --retro-teal: 215 100% 50%;
+  /* Replaced with Main Blue */
+  --retro-salmon: 215 100% 40%;
+  /* Replaced with Darker Blue */
+  --retro-bg: 210 20% 98%;
+  /* Clean Light Blue BG */
+  --retro-cyan: 200 100% 50%;
+  /* Sky Blue for variety */
+  --retro-sage: 215 100% 94%;
   --retro-yellow: 215 100% 50%;
 
   --font-sans: 'Inter', sans-serif;
-  --font-serif: 'Inter', sans-serif; /* Moving away from Serif entirely as per tech aesthetic */
+  --font-serif: 'Inter', sans-serif;
+  /* Moving away from Serif entirely as per tech aesthetic */
   --font-mono: 'JetBrains Mono', monospace;
   --radius: 1rem;
 }
@@ -197,7 +202,12 @@
     transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     @apply font-sans font-black tracking-tight;
   }
 
@@ -1112,9 +1122,16 @@
 .scrollbar-thin:hover::-webkit-scrollbar-thumb {
   background-color: #CBD5E0;
 }
+
 /* PREMIUM FORM STYLES */
 .form-premium-input {
-  @apply w-full bg-white border border-[#1A1A2E]/10 focus:border-[#006BFF]/20 rounded-lg px-3 py-1.5 text-[12px] text-[#1A1A2E] font-bold placeholder-[#1A1A2E]/20 focus:outline-none focus:ring-1 focus:ring-[#006BFF]/5 transition-all;
+  @apply w-full bg-white border border-[#1A1A2E]/10 focus:border-[#006BFF] rounded-xl px-4 py-3 text-[13px] text-[#1A1A2E] font-bold placeholder-[#1A1A2E]/20 focus:outline-none focus:ring-4 focus:ring-[#006BFF]/10 transition-all duration-300;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.form-premium-input:hover {
+  @apply border-[#006BFF]/30;
+  box-shadow: 0 4px 12px rgba(0, 107, 255, 0.05);
 }
 
 select.form-premium-input {
@@ -1136,4 +1153,3 @@ select.form-premium-input {
 .step-inactive {
   @apply bg-[#1A1A2E]/10 text-[#1A1A2E]/40;
 }
-

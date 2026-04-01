@@ -150,6 +150,38 @@ const FloatingCampusHero: React.FC<FloatingCampusHeroProps> = ({ onApply, onLogi
     };
   }, []);
 
+  const MagneticButton = ({ children, className, onClick, ...props }: any) => {
+    const ref = useRef<HTMLButtonElement>(null);
+    const [position, setPosition] = useState({ x: 0, y: 0 });
+
+    const handleMouseMove = (e: React.MouseEvent) => {
+      const { clientX, clientY } = e;
+      const { left, top, width, height } = ref.current!.getBoundingClientRect();
+      const x = (clientX - (left + width / 2)) * 0.35;
+      const y = (clientY - (top + height / 2)) * 0.35;
+      setPosition({ x, y });
+    };
+
+    const handleMouseLeave = () => {
+      setPosition({ x: 0, y: 0 });
+    };
+
+    return (
+      <motion.button
+        ref={ref}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        animate={{ x: position.x, y: position.y }}
+        transition={{ type: "spring", stiffness: 150, damping: 15, mass: 0.1 }}
+        onClick={onClick}
+        className={className}
+        {...props}
+      >
+        {children}
+      </motion.button>
+    );
+  };
+
   return (
     <section className="relative w-full h-[100vh] overflow-hidden bg-[#1A1A2E] flex items-center justify-center">
       {/* 2. Parallax Grid & Glows */}
@@ -210,26 +242,27 @@ const FloatingCampusHero: React.FC<FloatingCampusHeroProps> = ({ onApply, onLogi
             <motion.div 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md mb-8"
+              className="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-white/[0.03] border border-white/10 backdrop-blur-xl mb-8 shadow-2xl relative overflow-hidden group hover:border-[#006BFF]/30 transition-colors"
             >
-              <div className="w-2 h-2 rounded-full bg-[#006BFF] animate-pulse" />
-              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/60">Operational Transmission Hub</span>
+              <div className="absolute inset-0 bg-[#006BFF]/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="w-1.5 h-1.5 rounded-full bg-[#006BFF] shadow-[0_0_10px_#006BFF] animate-pulse" />
+              <span className="text-[10px] font-black tracking-[0.2em] text-white/50 group-hover:text-white transition-colors">Operational Transmission Hub</span>
             </motion.div>
 
             <motion.h1
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-6xl md:text-8xl lg:text-[10rem] font-black text-white mb-8 leading-[0.85] tracking-tighter uppercase"
+              className="text-5xl md:text-7xl lg:text-[6.5rem] font-black text-white mb-8 leading-[1.05] tracking-tighter drop-shadow-[0_0_30px_rgba(255,255,255,0.1)]"
             >
-              Scale Your <br /><span className="text-[#006BFF]">Dispatch.</span>
+              Scale Your <br /><span className="text-[#006BFF] drop-shadow-[0_0_30px_rgba(0,107,255,0.3)]">Dispatch.</span>
             </motion.h1>
 
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
-              className="text-lg md:text-xl text-white/50 mb-12 leading-relaxed font-bold uppercase tracking-widest max-w-3xl mx-auto"
+              className="text-base md:text-xl text-white/60 mb-12 leading-relaxed font-medium max-w-3xl mx-auto"
             >
               Signal Operations integrates mission-critical learner tracking and high-frequency engagement nodes into a singular command layer.
             </motion.p>
@@ -240,24 +273,22 @@ const FloatingCampusHero: React.FC<FloatingCampusHeroProps> = ({ onApply, onLogi
               transition={{ duration: 0.8, delay: 0.6 }}
               className="flex flex-col sm:flex-row items-center justify-center gap-6"
             >
-              <motion.button
-                whileHover={{ scale: 1.05, y: -3, boxShadow: "0 0 50px rgba(0,107,255,0.4)" }}
-                whileTap={{ scale: 0.95 }}
+              <MagneticButton
                 onClick={onApply}
-                className="bg-[#006BFF] text-white px-12 py-6 rounded-[24px] font-black text-xs uppercase tracking-[0.3em] shadow-2xl flex items-center gap-3 transition-all"
+                className="group relative bg-[#006BFF] text-white px-12 py-6 rounded-2xl font-black text-xs tracking-[0.1em] overflow-hidden shadow-[0_20px_50px_rgba(0,107,255,0.3)] transition-all flex items-center gap-3"
               >
-                Initialize Ingress
-                <ArrowRight className="w-4 h-4" />
-              </motion.button>
-              <motion.button
-                whileHover={{ scale: 1.05, y: -3, backgroundColor: "rgba(255,255,255,0.05)" }}
-                whileTap={{ scale: 0.95 }}
+                <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                Apply as a Tutor
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </MagneticButton>
+              
+              <MagneticButton
                 onClick={() => window.open('https://calendly.com', '_blank')}
-                className="px-12 py-6 rounded-[24px] font-black text-xs uppercase tracking-[0.3em] text-white border border-white/10 backdrop-blur-sm transition-all flex items-center gap-3"
+                className="group px-12 py-6 rounded-2xl font-black text-xs tracking-[0.1em] text-white border border-white/10 backdrop-blur-md bg-white/5 hover:bg-white/10 transition-all flex items-center gap-3 shadow-xl"
               >
                 System Overview
-                <Sparkles className="w-4 h-4 text-[#006BFF]" />
-              </motion.button>
+                <Sparkles className="w-4 h-4 text-[#006BFF] group-hover:rotate-12 transition-transform" />
+              </MagneticButton>
             </motion.div>
           </motion.div>
         </div>

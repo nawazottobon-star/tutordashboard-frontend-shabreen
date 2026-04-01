@@ -37,8 +37,8 @@ const features: Feature[] = [
   },
   {
     id: 4,
-    title: "AI Copilot Assistance",
-    desc: "Ask questions, analyze data, and get intelligent support instantly.",
+    title: "Digital Twin",
+    desc: "A persistent AI version of your knowledge that assists students and answers queries 24/7.",
     icon: <Sparkles className="w-6 h-6" />
   },
   {
