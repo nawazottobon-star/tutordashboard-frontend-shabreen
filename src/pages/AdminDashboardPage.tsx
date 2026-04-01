@@ -109,7 +109,7 @@ const AdminDashboardPage = () => {
     clearStoredSession();
     localStorage.removeItem('admin_token');
     localStorage.removeItem('admin_user');
-    setLocation('/tutors/login');
+    setLocation('/become-a-tutor');
   };
 
   const applications = appsData?.applications ?? [];

@@ -103,43 +103,62 @@ export default function TutorLoginPage() {
   };
 
   return (
-    <SiteLayout>
-      <div className="max-w-lg mx-auto py-10 px-4">
-        <Card className="shadow-xl">
-          <CardHeader>
-            <CardTitle className="text-2xl font-bold">Tutor login</CardTitle>
-            <p className="text-sm text-muted-foreground">Access your courses, enrollments, and learner progress.</p>
+    <SiteLayout fixedHeight={true}>
+      <div className="flex items-center justify-center min-h-full px-4 bg-[#FBE9D0]/50 py-12 md:py-20 animate-in fade-in duration-700">
+        <Card className="max-w-md w-full shadow-2xl rounded-[40px] border-none overflow-hidden bg-white/95 backdrop-blur-md">
+          <CardHeader className="pt-12 pb-8 text-center px-8">
+            <div className="w-16 h-16 bg-[#244855] rounded-[24px] mx-auto mb-8 flex items-center justify-center text-white font-serif italic text-3xl font-black shadow-xl shadow-[#244855]/10 transform -rotate-3 hover:rotate-0 transition-transform duration-500">O</div>
+            <CardTitle className="text-4xl font-serif italic font-black text-[#244855] tracking-tight leading-none mb-4">Tutor Login</CardTitle>
+            <p className="text-[#244855]/60 font-medium text-sm">Access your curator workspace & monitor progress.</p>
           </CardHeader>
-          <CardContent>
-            <form className="space-y-4" onSubmit={handleSubmit}>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+          <CardContent className="px-10 pb-12">
+            <form className="space-y-6" onSubmit={handleSubmit}>
+              <div className="space-y-2.5">
+                <Label htmlFor="email" className="text-[10px] font-black uppercase tracking-[0.2em] text-[#244855]/40 ml-1">Email Address</Label>
                 <Input
                   id="email"
                   type="email"
+                  className="h-14 rounded-2xl border-[#244855]/10 bg-[#FBE9D0]/5 focus:border-[#244855]/30 focus:ring-[#244855]/5 transition-all text-[#244855] font-medium"
+                  placeholder="name@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="email"
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between ml-1">
+                  <Label htmlFor="password" className="text-[10px] font-black uppercase tracking-[0.2em] text-[#244855]/40">Password</Label>
+                </div>
                 <Input
                   id="password"
                   type="password"
+                  className="h-14 rounded-2xl border-[#244855]/10 bg-[#FBE9D0]/5 focus:border-[#244855]/30 focus:ring-[#244855]/5 transition-all text-[#244855]"
+                  placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   autoComplete="current-password"
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
-                {isSubmitting ? 'Signing in...' : 'Login as tutor'}
+              <Button 
+                type="submit" 
+                className="w-full h-14 bg-[#244855] hover:bg-[#244855]/95 text-white font-black text-sm uppercase tracking-widest rounded-[20px] shadow-lg shadow-[#244855]/20 transition-all hover:-translate-y-0.5 active:scale-[0.98]" 
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <div className="flex items-center gap-2">
+                    <span className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                    Signing in...
+                  </div>
+                ) : 'Sign in to workspace'}
               </Button>
-              <p className="text-xs text-muted-foreground">
-                Admins can also use this login; access is role-gated on the server.
-              </p>
+              
+              <div className="pt-4 text-center">
+                <p className="text-[11px] font-bold text-[#E64833] tracking-tight bg-[#E64833]/5 py-2 px-3 rounded-xl inline-block border border-[#E64833]/10">
+                  Admins can use this login — access is role-gated.
+                </p>
+              </div>
             </form>
           </CardContent>
         </Card>

@@ -9,6 +9,7 @@ interface SiteLayoutProps {
   children: ReactNode;
   headerProps?: SiteHeaderProps;
   showHeader?: boolean;
+  fixedHeight?: boolean;
   className?: string;
   contentClassName?: string;
   mainProps?: HTMLAttributes<HTMLElement>;
@@ -18,6 +19,7 @@ export function SiteLayout({
   children,
   headerProps,
   showHeader = true,
+  fixedHeight = false,
   className,
   contentClassName,
   mainProps,
@@ -92,14 +94,15 @@ export function SiteLayout({
 
   return (
     <div
-      className={cn(FONT_INTER_STACK, "min-h-screen w-full")}
+      className={cn(FONT_INTER_STACK, fixedHeight ? "h-screen overflow-hidden" : "min-h-screen", "w-full")}
       style={{ background: DASHBOARD_GRADIENT_BG }}
     >
-      <div className="w-full">
+      <div className={cn("w-full", fixedHeight && "h-full")}>
         <main
           {...restMainProps}
           className={cn(
-            "relative transition-all duration-500 min-h-screen",
+            "relative transition-all duration-500",
+            fixedHeight ? "h-full flex flex-col" : "min-h-screen",
             mainClassName,
             className,
           )}
@@ -107,11 +110,12 @@ export function SiteLayout({
           <div
             className={cn(
               "animate-in fade-in slide-in-from-bottom-4 duration-500",
+              fixedHeight ? "h-full flex flex-col" : "",
               contentClassName,
             )}
           >
             {showHeader ? <SiteHeader {...mergedHeaderProps} /> : null}
-            <div className="px-4 sm:px-6 lg:px-8">
+            <div className={cn("px-4 sm:px-6 lg:px-8", fixedHeight && "flex-1 overflow-hidden")}>
               {children}
             </div>
           </div>

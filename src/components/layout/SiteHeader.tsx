@@ -84,12 +84,12 @@ export function SiteHeader({
       .toUpperCase();
 
   return (
-    <header className={cn("border-b border-[#E2E8F0] py-3 px-4 sm:px-6 lg:px-8 bg-white", className)}>
+    <header className={cn("border-b border-[#244855]/5 py-3 px-4 sm:px-6 lg:px-8 bg-[#FBE9D0]/80 backdrop-blur-xl sticky top-0 z-50", className)}>
       <div className="flex items-center gap-4">
-        <div className="font-extrabold text-2xl tracking-tight text-gray-900">
+        <div className="font-serif font-black text-2xl tracking-tight text-[#244855]">
           Otto
-          <i className={cn(BRAND_ACCENT_TEXT, "not-italic")}>learn</i>{" "}
-          <em className={cn(BRAND_PRIMARY_TEXT, "not-italic")}>◈</em>
+          <i className={cn(BRAND_ACCENT_TEXT, "not-italic font-sans text-[#E64833]")}>learn</i>{" "}
+          <em className={cn(BRAND_PRIMARY_TEXT, "not-italic text-[#F0D290]")}>◈</em>
         </div>
 
         <nav className="hidden items-center gap-5 text-gray-700 lg:flex ml-auto">
@@ -99,10 +99,10 @@ export function SiteHeader({
               type="button"
               onClick={() => handleNavigate(link.href)}
               className={cn(
-                "relative pb-1 text-sm font-semibold transition-colors",
+                "relative pb-1 text-xs font-black uppercase tracking-widest transition-all",
                 isActive(link.href)
-                  ? "text-[#2D3748]"
-                  : "text-[#718096] hover:text-[#2D3748]",
+                  ? "text-[#244855]"
+                  : "text-[#244855]/50 hover:text-[#244855]",
               )}
               aria-current={isActive(link.href) ? "page" : undefined}
             >
@@ -116,7 +116,7 @@ export function SiteHeader({
               </span>
               <span
                 className={cn(
-                  "absolute left-0 -bottom-1 h-0.5 w-full rounded-full bg-[#2D3748] transition-opacity",
+                  "absolute left-0 -bottom-1 h-0.5 w-full rounded-full bg-[#E64833] transition-opacity",
                   isActive(link.href) ? "opacity-100" : "opacity-0",
                 )}
                 aria-hidden="true"
@@ -126,7 +126,7 @@ export function SiteHeader({
         </nav>
         <div
           className={cn(
-            "ml-4 hidden w-[260px] items-center gap-1 rounded-full border border-gray-200 bg-gray-100 px-3 py-2 text-sm transition-all duration-300 lg:flex",
+            "ml-4 hidden w-[260px] items-center gap-1 rounded-xl border border-[#244855]/10 bg-white/50 px-3 py-2 text-sm transition-all duration-300 lg:flex",
             showSearch ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none",
           )}
           aria-hidden={!showSearch}
@@ -150,14 +150,14 @@ export function SiteHeader({
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="hidden items-center gap-2 rounded-full border border-gray-200 bg-white/70 px-3 py-1.5 text-sm font-medium text-gray-900 shadow-md backdrop-blur-sm transition hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5a7]/40 sm:flex"
+                  className="hidden items-center gap-2 rounded-xl border border-[#244855]/10 bg-white/50 px-3 py-1.5 text-sm font-bold text-[#244855] shadow-sm backdrop-blur-sm transition hover:bg-white/80 focus:outline-none focus:visible:ring-2 focus:visible:ring-[#244855]/20 sm:flex"
                   title="Account menu"
                 >
                   <Avatar className="h-8 w-8 bg-gray-200">
                     {user.avatarUrl ? (
                       <AvatarImage src={user.avatarUrl} alt={user.name} referrerPolicy="no-referrer" />
                     ) : (
-                      <AvatarFallback className="text-sm font-semibold text-[#0ea5a7]">
+                      <AvatarFallback className="text-sm font-black bg-[#E64833]/10 text-[#E64833]">
                         {initials}
                       </AvatarFallback>
                     )}
