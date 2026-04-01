@@ -138,6 +138,13 @@ export default function CourseSubmissionWizardPage() {
       const data = await response.json();
       
       updateFormData("structuredCurriculum", data.curriculum);
+      
+      // Auto-expand all top-level modules to ensure topics are visible
+      if (data.curriculum && Array.isArray(data.curriculum)) {
+        const newIds = data.curriculum.map((m: any) => m.id);
+        setExpandedNodes(prev => new Set([...Array.from(prev), ...newIds]));
+      }
+
       toast({
         title: "AI Curriculum Generated!",
         description: "Your course structure has been populated successfully.",
@@ -385,11 +392,11 @@ export default function CourseSubmissionWizardPage() {
                   className="border-none shadow-xl bg-white/80 backdrop-blur-md hover:shadow-2xl transition-all duration-300 overflow-hidden group rounded-[24px] cursor-pointer"
                   onClick={() => setExpandedSubmissionId(isExpanded ? null : sub.submissionId)}
                 >
-                  <div className="h-2 w-full bg-slate-100 group-hover:bg-gradient-to-r group-hover:from-primary group-hover:to-indigo-500 transition-all duration-500" />
+                  <div className="h-1.5 w-full bg-slate-100 group-hover:bg-gradient-to-r group-hover:from-[#244855] group-hover:to-[#E64833] transition-all duration-500" />
                   <CardContent className="p-8">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
                       <div className="space-y-3">
-                        <h3 className="text-2xl font-extrabold text-slate-900 group-hover:text-primary transition-colors">{sub.courseName}</h3>
+                        <h3 className="text-2xl font-black text-slate-900 group-hover:text-[#244855] transition-colors leading-tight font-serif uppercase tracking-tight">{sub.courseName}</h3>
                         <div className="flex flex-wrap items-center gap-5 text-sm font-medium text-slate-500">
                           <span className="flex items-center gap-2 bg-slate-100/50 px-3 py-1.5 rounded-lg">
                             <Briefcase className="w-4 h-4 text-slate-400" /> 
@@ -397,8 +404,8 @@ export default function CourseSubmissionWizardPage() {
                           </span>
                           <span className="flex items-center gap-2 bg-slate-100/50 px-3 py-1.5 rounded-lg"><Globe className="w-4 h-4 text-slate-400" /> {sub.category}</span>
                           <span className="flex items-center gap-2 bg-slate-100/50 px-3 py-1.5 rounded-lg"><Clock className="w-4 h-4 text-slate-400" /> {new Date(sub.createdAt).toLocaleDateString()}</span>
-                          <span className="flex items-center gap-2 bg-indigo-50/50 text-indigo-700 px-3 py-1.5 rounded-lg border border-indigo-100/50">
-                            <Sparkles className="w-4 h-4 text-indigo-400" /> 
+                          <span className="flex items-center gap-2 bg-[#E64833]/5 text-[#E64833] px-3 py-1.5 rounded-lg border border-[#E64833]/10">
+                            <Sparkles className="w-4 h-4 text-[#E64833]/60" /> 
                             ₹{sub.priceLow} - ₹{sub.priceHigh}
                           </span>
                         </div>
@@ -443,8 +450,8 @@ export default function CourseSubmissionWizardPage() {
                                   <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Submission Summary</h4>
                                   <div className="flex items-center justify-between p-4 bg-white rounded-2xl shadow-sm border border-slate-100 relative z-10">
                                     <div className="flex items-center gap-3">
-                                      <div className="p-2 bg-indigo-50 rounded-lg">
-                                        <Layout className="w-5 h-5 text-indigo-500" />
+                                      <div className="p-2 bg-[#244855]/5 rounded-lg">
+                                        <Layout className="w-5 h-5 text-[#244855]" />
                                       </div>
                                       <span className="text-slate-600 font-bold uppercase text-xs tracking-wider">Modules Requested</span>
                                     </div>
@@ -457,9 +464,9 @@ export default function CourseSubmissionWizardPage() {
                                     <h5 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Reference Documents</h5>
                                     <div className="grid grid-cols-1 gap-2 relative z-10">
                                       {sub.uploadedDocuments.map((doc: any, i: number) => (
-                                        <div key={i} className="flex items-center justify-between p-3 bg-white border border-slate-100 rounded-xl group hover:border-indigo-200 transition-colors shadow-sm">
+                                        <div key={i} className="flex items-center justify-between p-3 bg-white border border-slate-100 rounded-xl group hover:border-[#244855]/30 transition-colors shadow-sm">
                                           <div className="flex items-center gap-2 overflow-hidden">
-                                            <FileText className="w-4 h-4 text-indigo-400" />
+                                            <FileText className="w-4 h-4 text-[#244855]/60" />
                                             <span className="text-sm font-bold text-slate-700 truncate">{doc?.name || 'Document'}</span>
                                           </div>
                                           {doc?.url && (
@@ -480,9 +487,9 @@ export default function CourseSubmissionWizardPage() {
                                       {sub.videoLinks.map((link: string, i: number) => (
                                         <div key={i} className="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-xl overflow-hidden shadow-sm">
                                           <div className="p-1.5 bg-red-50 rounded-lg">
-                                            <Video className="w-3.5 h-3.5 text-red-500" />
+                                            <Video className="w-3.5 h-3.5 text-[#E64833]" />
                                           </div>
-                                          <a href={link} target="_blank" rel="noreferrer" className="text-sm font-bold text-indigo-600 truncate hover:underline">
+                                          <a href={link} target="_blank" rel="noreferrer" className="text-sm font-bold text-[#244855] truncate hover:underline">
                                             {link}
                                           </a>
                                         </div>
@@ -495,18 +502,18 @@ export default function CourseSubmissionWizardPage() {
                               <div className="bg-slate-50 rounded-[32px] p-8 border border-slate-100 space-y-6">
                                 <div className="flex items-center justify-between mb-2">
                                   <h5 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Curriculum Blueprint</h5>
-                                  <Badge className="bg-indigo-600 text-white border-none text-[10px] px-3 py-1 font-black">{(sub.structuredCurriculum || []).length} MODULES</Badge>
+                                  <Badge className="bg-[#244855] text-white border-none text-[10px] px-3 py-1 font-black">{(sub.structuredCurriculum || []).length} MODULES</Badge>
                                 </div>
                                 <div className="space-y-5 max-h-[600px] overflow-y-auto pr-3 custom-scrollbar">
                                   {(sub.structuredCurriculum || []).map((module: any, mIdx: number) => (
                                     <div key={module.id || mIdx} className="space-y-4">
                                       <div className="flex items-center gap-3 py-3 px-4 bg-white rounded-2xl border border-slate-100 shadow-sm">
-                                        <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-sm shadow-lg shadow-indigo-100">
+                                        <div className="w-8 h-8 rounded-xl bg-[#244855] text-white flex items-center justify-center font-black text-sm shadow-lg shadow-[#244855]/10">
                                           {mIdx + 1}
                                         </div>
                                         <div className="font-black text-slate-900 text-base">{module.title}</div>
                                       </div>
-                                      <div className="ml-5 pl-5 border-l-2 border-indigo-50 space-y-4">
+                                      <div className="ml-5 pl-5 border-l-2 border-[#244855]/10 space-y-4">
                                         {module.children?.map((topic: any, tIdx: number) => (
                                           <div key={topic.id || tIdx} className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm hover:shadow-md transition-shadow space-y-4">
                                             <div className="flex justify-between items-start gap-4">
@@ -523,8 +530,8 @@ export default function CourseSubmissionWizardPage() {
                                             )}
 
                                             <div className="flex flex-wrap gap-2">
-                                              {topic.deliveryFormat && <span className="bg-blue-50 text-blue-700 text-[9px] px-2.5 py-1 rounded-lg font-black uppercase tracking-wider border border-blue-100/50">{topic.deliveryFormat}</span>}
-                                              {topic.hostType && <span className="bg-purple-50 text-purple-700 text-[9px] px-2.5 py-1 rounded-lg font-black uppercase tracking-wider border border-purple-100/50">{topic.hostType}</span>}
+                                              {topic.deliveryFormat && <span className="bg-[#244855]/5 text-[#244855] text-[9px] px-2.5 py-1 rounded-lg font-black uppercase tracking-wider border border-[#244855]/10">{topic.deliveryFormat}</span>}
+                                              {topic.hostType && <span className="bg-[#E64833]/5 text-[#E64833] text-[9px] px-2.5 py-1 rounded-lg font-black uppercase tracking-wider border border-[#E64833]/10">{topic.hostType}</span>}
                                             </div>
 
                                             {(topic.resources?.length > 0 || topic.videoLinks?.length > 0) && (
@@ -532,15 +539,15 @@ export default function CourseSubmissionWizardPage() {
                                                 {topic.resources?.map((res: any, rIdx: number) => (
                                                   <div key={rIdx} className="flex items-center gap-3 text-xs font-semibold text-slate-600 bg-slate-50/50 p-2 rounded-lg">
                                                     <div className="p-1 bg-white rounded-md shadow-sm">
-                                                      <FileText className="w-3 h-3 text-indigo-400" />
+                                                      <FileText className="w-3 h-3 text-[#244855]" />
                                                     </div>
                                                     <span className="truncate">{res.name}</span>
                                                   </div>
                                                 ))}
                                                 {topic.videoLinks?.map((vlink: string, vIdx: number) => (
-                                                  <div key={vIdx} className="flex items-center gap-3 text-xs font-semibold text-indigo-600 bg-indigo-50/30 p-2 rounded-lg group/link">
+                                                  <div key={vIdx} className="flex items-center gap-3 text-xs font-semibold text-[#244855] bg-[#244855]/5 p-2 rounded-lg group/link">
                                                     <div className="p-1 bg-white rounded-md shadow-sm">
-                                                      <PlayCircle className="w-3 h-3 text-red-500" />
+                                                      <PlayCircle className="w-3 h-3 text-[#E64833]" />
                                                     </div>
                                                     <span className="truncate group-hover/link:underline cursor-pointer">{vlink}</span>
                                                   </div>
@@ -565,18 +572,18 @@ export default function CourseSubmissionWizardPage() {
                                   <div>
                                      <p className="text-[10px] text-slate-400 uppercase font-black tracking-widest mb-3">Lowest Target Price</p>
                                      <p className="text-5xl font-black text-white flex items-baseline gap-2">
-                                        <span className="text-2xl text-primary font-medium">₹</span>{sub.priceLow || '0'}
+                                        <span className="text-2xl text-[#E64833] font-medium">₹</span>{sub.priceLow || '0'}
                                      </p>
                                   </div>
                                   <div className="h-20 w-px bg-slate-800 hidden lg:block" />
                                   <div>
                                      <p className="text-[10px] text-slate-400 uppercase font-black tracking-widest mb-3">Highest Target Price</p>
                                      <p className="text-5xl font-black text-white flex items-baseline gap-2">
-                                        <span className="text-2xl text-primary font-medium">₹</span>{sub.priceHigh || '0'}
+                                        <span className="text-2xl text-[#E64833] font-medium">₹</span>{sub.priceHigh || '0'}
                                      </p>
                                   </div>
                                   <div className="ml-auto flex items-center gap-2 bg-white/5 px-6 py-4 rounded-3xl border border-white/5 backdrop-blur-sm">
-                                     <div className="p-2 bg-indigo-500 rounded-xl">
+                                     <div className="p-2 bg-[#244855] rounded-xl">
                                         <ShieldCheck className="w-5 h-5 text-white" />
                                      </div>
                                      <div>
@@ -595,12 +602,12 @@ export default function CourseSubmissionWizardPage() {
               })}
             </div>
             
-            <div className="mt-16 p-10 bg-gradient-to-br from-indigo-50 to-blue-50/50 rounded-[32px] border border-blue-100/50 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden">
+            <div className="mt-16 p-10 bg-gradient-to-br from-[#FBE9D0] to-white rounded-[40px] border border-[#244855]/10 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden shadow-2xl shadow-[#244855]/5">
               <div className="absolute top-0 right-0 p-12 opacity-5 scale-150">
                 <Sparkles className="w-32 h-32" />
               </div>
-              <div className="p-5 bg-white rounded-3xl shadow-xl shadow-blue-500/10">
-                <Sparkles className="w-10 h-10 text-primary animate-pulse" />
+              <div className="p-5 bg-white rounded-3xl shadow-xl shadow-[#244855]/10">
+                <Sparkles className="w-10 h-10 text-[#244855] animate-pulse" />
               </div>
               <div>
                 <h4 className="font-black text-xl text-slate-900 mb-2">Platform Engine Is Processing</h4>
@@ -646,9 +653,9 @@ export default function CourseSubmissionWizardPage() {
               <div key={step.id} className="relative z-10 flex flex-col items-center">
                 <div
                   className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 border-2 ${currentStep === step.id
-                    ? "bg-slate-900 border-slate-900 shadow-lg scale-110"
+                    ? "bg-[#244855] border-[#244855] shadow-lg scale-110"
                     : currentStep > step.id
-                      ? "bg-primary border-primary"
+                      ? "bg-[#E64833] border-[#E64833]"
                       : "bg-white border-slate-200"
                     }`}
                 >
@@ -846,40 +853,39 @@ export default function CourseSubmissionWizardPage() {
                         onClick={() => updateFormData("submissionMode", "simple")}
                         className={cn(
                           "cursor-pointer border-2 rounded-3xl p-8 hover:shadow-2xl transition-all relative overflow-hidden group",
-                          formData.submissionMode === "simple" ? "border-blue-600 bg-blue-50/30" : "border-slate-200 bg-white"
+                          formData.submissionMode === "simple" ? "border-[#244855] bg-[#244855]/5" : "border-slate-200 bg-white"
                         )}
                       >
                         {formData.submissionMode === "simple" && (
                           <motion.div 
                             initial={{ scale: 0 }} 
                             animate={{ scale: 1 }} 
-                            className="absolute top-4 right-4 bg-blue-600 text-white p-1 rounded-full shadow-lg"
+                            className="absolute top-4 right-4 bg-[#244855] text-white p-1 rounded-full shadow-lg"
                           >
                             <Check className="w-5 h-5" />
                           </motion.div>
                         )}
                         <div className={cn(
                           "w-16 h-16 rounded-2xl flex items-center justify-center mb-6 transition-colors",
-                          formData.submissionMode === "simple" ? "bg-blue-600 text-white shadow-xl shadow-blue-600/20" : "bg-blue-100 text-blue-600 group-hover:bg-blue-200"
+                          formData.submissionMode === "simple" ? "bg-[#244855] text-white shadow-xl shadow-[#244855]/20" : "bg-[#244855]/10 text-[#244855] group-hover:bg-[#244855]/20"
                         )}>
                           <Upload className="w-8 h-8" />
                         </div>
-                        <h3 className="text-2xl font-bold mb-3 text-slate-900">Simple Mode</h3>
+                        <h3 className="text-2xl font-black mb-3 text-slate-900 font-serif">Simple Mode</h3>
                         <p className="text-slate-600 leading-relaxed min-h-[80px]">
                           <strong className="text-slate-800">We will help you in designing the course curriculum.</strong> Hand off your raw materials to our expert content-creation team. This is a premium paid service, but you maintain full rights to your content.
                         </p>
                         
-                        {/* Animated overlay to convey the message visually on hover */}
-                        <div className="mt-6 flex flex-col gap-2 bg-white p-4 rounded-xl border border-blue-100 shadow-sm relative overflow-hidden transition-all duration-300 opacity-0 h-0 group-hover:opacity-100 group-hover:h-[80px]">
-                          <div className="absolute top-0 left-0 w-1 h-full bg-blue-500 rounded-l-xl"></div>
+                        <div className="mt-6 flex flex-col gap-2 bg-white p-4 rounded-xl border border-[#244855]/10 shadow-sm relative overflow-hidden transition-all duration-300 opacity-0 h-0 group-hover:opacity-100 group-hover:h-[80px]">
+                          <div className="absolute top-0 left-0 w-1 h-full bg-[#244855] rounded-l-xl"></div>
                           <div className="flex items-center gap-3">
                             <motion.div 
                               animate={{ rotate: [0, -10, 10, -10, 10, 0] }} 
                               transition={{ duration: 2, repeat: Infinity, repeatDelay: 1 }}
                             >
-                              <Briefcase className="text-blue-500 w-5 h-5" />
+                              <Briefcase className="text-[#244855] w-5 h-5" />
                             </motion.div>
-                            <p className="text-sm font-bold text-blue-900">Content-Creation Service</p>
+                            <p className="text-sm font-bold text-[#244855]">Content-Creation Service</p>
                           </div>
                           <p className="text-xs font-medium text-slate-500 ml-8 flex items-center gap-1">
                              <ShieldCheck className="w-3 h-3 text-green-500"/> You retain 100% content rights
@@ -893,43 +899,42 @@ export default function CourseSubmissionWizardPage() {
                         onClick={() => updateFormData("submissionMode", "advanced")}
                         className={cn(
                           "cursor-pointer border-2 rounded-3xl p-8 hover:shadow-2xl transition-all relative overflow-hidden group",
-                          formData.submissionMode === "advanced" ? "border-indigo-600 bg-indigo-50/30" : "border-slate-200 bg-white"
+                          formData.submissionMode === "advanced" ? "border-[#E64833] bg-[#E64833]/5" : "border-slate-200 bg-white"
                         )}
                       >
                         {formData.submissionMode === "advanced" && (
                           <motion.div 
                             initial={{ scale: 0 }} 
                             animate={{ scale: 1 }} 
-                            className="absolute top-4 right-4 bg-indigo-600 text-white p-1 rounded-full shadow-lg"
+                            className="absolute top-4 right-4 bg-[#E64833] text-white p-1 rounded-full shadow-lg"
                           >
                             <Check className="w-5 h-5" />
                           </motion.div>
                         )}
                         <div className={cn(
                           "w-16 h-16 rounded-2xl flex items-center justify-center mb-6 transition-colors",
-                          formData.submissionMode === "advanced" ? "bg-indigo-600 text-white shadow-xl shadow-indigo-600/20" : "bg-indigo-100 text-indigo-600 group-hover:bg-indigo-200"
+                          formData.submissionMode === "advanced" ? "bg-[#E64833] text-white shadow-xl shadow-[#E64833]/20" : "bg-[#E64833]/10 text-[#E64833] group-hover:bg-[#E64833]/20"
                         )}>
                           <Layout className="w-8 h-8" />
                         </div>
-                        <h3 className="text-2xl font-bold mb-3 text-slate-900">Advanced Mode</h3>
+                        <h3 className="text-2xl font-black mb-3 text-slate-900 font-serif">Advanced Mode</h3>
                         <p className="text-slate-600 leading-relaxed min-h-[80px]">
                           <strong className="text-slate-800">Design your own curriculum powered by Market-Intelligence.</strong> Manually build out your hierarchy using our dynamic tree editor, accelerated by AI that suggests booming job-market skills.
                         </p>
 
-                        {/* Animated overlay to convey the message visually on hover */}
-                        <div className="mt-6 flex flex-col gap-2 bg-white p-4 rounded-xl border border-indigo-100 shadow-sm relative overflow-hidden transition-all duration-300 opacity-0 h-0 group-hover:opacity-100 group-hover:h-[80px]">
-                          <div className="absolute top-0 left-0 w-1 h-full bg-indigo-500 rounded-l-xl"></div>
+                        <div className="mt-6 flex flex-col gap-2 bg-white p-4 rounded-xl border border-[#E64833]/10 shadow-sm relative overflow-hidden transition-all duration-300 opacity-0 h-0 group-hover:opacity-100 group-hover:h-[80px]">
+                          <div className="absolute top-0 left-0 w-1 h-full bg-[#E64833] rounded-l-xl"></div>
                           <div className="flex items-center gap-3">
                             <motion.div 
                               animate={{ scale: [1, 1.2, 1] }} 
                               transition={{ duration: 2, repeat: Infinity }}
                             >
-                              <Sparkles className="text-indigo-500 w-5 h-5" />
+                              <Sparkles className="text-[#E64833] w-5 h-5" />
                             </motion.div>
-                            <p className="text-sm font-bold text-indigo-900">AI-Powered Driver's Seat</p>
+                            <p className="text-sm font-bold text-[#E64833]">AI-Powered Driver's Seat</p>
                           </div>
                           <p className="text-xs font-medium text-slate-500 ml-8 flex items-center gap-1">
-                             <Cpu className="w-3 h-3 text-indigo-400"/> Live job-market aware curriculum engine
+                             <Cpu className="w-3 h-3 text-[#E64833]/60"/> Live job-market aware curriculum engine
                           </p>
                         </div>
                       </motion.div>
@@ -941,7 +946,7 @@ export default function CourseSubmissionWizardPage() {
                     <div>
                       {formData.submissionMode === "simple" ? (
                         <div className="space-y-8 max-w-3xl mx-auto py-8">
-                          <div className="bg-primary/5 rounded-2xl p-8 border border-primary/10">
+                          <div className="bg-[#244855]/5 rounded-2xl p-8 border border-[#244855]/10">
                             <h3 className="text-xl font-bold mb-2">Auto-Generate Structure</h3>
                             <p className="text-slate-500 mb-6">How many modules do you need for this course?</p>
                             
@@ -986,7 +991,7 @@ export default function CourseSubmissionWizardPage() {
                                 {formData.uploadedDocuments.map((doc, i) => (
                                   <div key={i} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
                                     <div className="flex items-center gap-3">
-                                      <FileText className="text-primary w-5 h-5"/>
+                                      <FileText className="text-[#244855] w-5 h-5"/>
                                       <span className="font-medium">{doc.name}</span>
                                     </div>
                                     <Button variant="ghost" size="sm" onClick={() => updateFormData("uploadedDocuments", formData.uploadedDocuments.filter((_, idx) => idx !== i))}>
@@ -1041,8 +1046,8 @@ export default function CourseSubmissionWizardPage() {
                                 {formData.videoLinks.map((url, i) => (
                                   <div key={i} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
                                     <div className="flex items-center gap-3 overflow-hidden">
-                                      <Video className="text-primary w-5 h-5 flex-shrink-0"/>
-                                      <span className="font-medium truncate text-blue-600 max-w-sm">{url}</span>
+                                      <Video className="text-[#244855] w-5 h-5 flex-shrink-0"/>
+                                      <span className="font-medium truncate text-[#244855] max-w-sm">{url}</span>
                                     </div>
                                     <Button variant="ghost" size="sm" onClick={() => updateFormData("videoLinks", formData.videoLinks.filter((_, idx) => idx !== i))}>
                                       <Trash2 className="text-red-500 w-4 h-4"/>
@@ -1065,7 +1070,7 @@ export default function CourseSubmissionWizardPage() {
                             <div className="flex items-center justify-between mb-4">
                               <h3 className="font-bold text-slate-700">Curriculum Tree</h3>
                               <div className="flex gap-2">
-                                <Button size="sm" onClick={handleAIGenerate} disabled={isGeneratingAI} className="h-8 rounded-lg text-xs bg-indigo-600 hover:bg-indigo-700">
+                                <Button size="sm" onClick={handleAIGenerate} disabled={isGeneratingAI} className="h-8 rounded-lg text-xs bg-[#244855] hover:bg-[#244855]/90">
                                   {isGeneratingAI ? <Loader2 className="w-3 h-3 mr-1 animate-spin"/> : <Sparkles className="w-3 h-3 mr-1"/>}
                                   AI Generate
                                 </Button>
@@ -1081,7 +1086,7 @@ export default function CourseSubmissionWizardPage() {
                                   <Cpu className="w-8 h-8 text-indigo-300 mx-auto mb-3" />
                                   <p className="text-sm font-medium text-slate-600 mb-1">Empty Curriculum</p>
                                   <p className="text-xs text-slate-400 mb-4">You can manually add a module or use AI to instantly build a skeleton.</p>
-                                  <Button size="sm" onClick={handleAIGenerate} disabled={isGeneratingAI} className="bg-indigo-50 text-indigo-600 hover:bg-indigo-100 hover:text-indigo-700 border border-indigo-200 w-full">
+                                  <Button size="sm" onClick={handleAIGenerate} disabled={isGeneratingAI} className="bg-[#244855]/5 text-[#244855] hover:bg-[#244855]/10 border border-[#244855]/20 w-full">
                                     <Sparkles className="w-3 h-3 mr-2" /> Auto-Generate via AI
                                   </Button>
                                 </div>
@@ -1089,7 +1094,7 @@ export default function CourseSubmissionWizardPage() {
                               {isGeneratingAI && (
                                 <div className="text-center py-12 px-4">
                                   <motion.div animate={{ rotate: 360 }} transition={{ duration: 2, repeat: Infinity, ease: "linear" }} className="inline-block">
-                                    <Sparkles className="w-8 h-8 text-indigo-500 mb-4 mx-auto" />
+                                    <Sparkles className="w-8 h-8 text-[#244855] mb-4 mx-auto" />
                                   </motion.div>
                                   <p className="text-sm font-bold text-slate-700 animate-pulse">AI is searching for latest job-market trends...</p>
                                   <p className="text-xs text-slate-400 mt-2">Fetching blooming skills and latest tech pillars</p>
@@ -1106,10 +1111,13 @@ export default function CourseSubmissionWizardPage() {
                                       <div 
                                         className={cn(
                                           "flex items-center gap-2 py-2 px-2 rounded-lg cursor-pointer transition-colors group",
-                                          isSelected ? "bg-primary/10 text-primary font-medium" : "hover:bg-slate-200/50"
+                                          isSelected ? "bg-[#244855]/10 text-[#244855] font-bold" : "hover:bg-[#244855]/5"
                                         )}
                                         style={{ paddingLeft: `${depth * 1 + 0.5}rem` }}
-                                        onClick={() => setSelectedNodeId(n.id)}
+                                        onClick={(e) => {
+                                          setSelectedNodeId(n.id);
+                                          if (n.children.length > 0) toggleNodeExpansion(e, n.id);
+                                        }}
                                       >
                                         <div onClick={(e) => n.children.length > 0 && toggleNodeExpansion(e, n.id)} className="w-4 flex justify-center text-slate-400">
                                           {n.children.length > 0 ? (
@@ -1212,7 +1220,7 @@ export default function CourseSubmissionWizardPage() {
                                     </div>
 
                                     <div className="space-y-4 pt-4 border-t border-slate-100">
-                                      <h4 className="font-bold flex items-center gap-2"><Video className="w-4 h-4 text-red-500"/> External Videos</h4>
+                                      <h4 className="font-bold flex items-center gap-2"><Video className="w-4 h-4 text-[#E64833]"/> External Videos</h4>
                                       <div className="flex gap-2">
                                         <Input placeholder="youtube link..." value={videoInput} onChange={e => setVideoInput(e.target.value)} onKeyDown={(e) => {
                                           if(e.key === 'Enter' && videoInput) {
@@ -1229,7 +1237,7 @@ export default function CourseSubmissionWizardPage() {
                                       </div>
                                       {selectedNode.videoLinks?.map((vl, i) => (
                                         <div key={i} className="flex justify-between p-2 bg-slate-50 border rounded text-sm items-center">
-                                          <span className="truncate mr-4 text-blue-600">{vl}</span>
+                                          <span className="truncate mr-4 text-[#244855]">{vl}</span>
                                           <Trash2 className="w-4 h-4 text-red-500 cursor-pointer" onClick={() => updateSelectedNode({ videoLinks: selectedNode.videoLinks?.filter((_, idx)=>idx!==i) })}/>
                                         </div>
                                       ))}
@@ -1237,7 +1245,7 @@ export default function CourseSubmissionWizardPage() {
 
                                     <div className="space-y-4 pt-4 border-t border-slate-100">
                                       <div className="flex justify-between items-center">
-                                        <h4 className="font-bold flex items-center gap-2"><FileText className="w-4 h-4 text-blue-500"/> Local Resources</h4>
+                                        <h4 className="font-bold flex items-center gap-2"><FileText className="w-4 h-4 text-[#244855]"/> Local Resources</h4>
                                         <Button size="sm" variant="outline" onClick={() => document.getElementById('node-file-upload')?.click()}>Upload File</Button>
                                         <input type="file" id="node-file-upload" multiple hidden onChange={handleSubTopicFileChange}/>
                                       </div>
@@ -1285,7 +1293,7 @@ export default function CourseSubmissionWizardPage() {
 
                       <div className="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm">
                         <h3 className="text-xl font-bold mb-6 flex items-center gap-2 text-slate-800">
-                          <Check className="w-5 h-5 text-indigo-500"/> Pricing Configuration
+                          <Check className="w-5 h-5 text-[#244855]"/> Pricing Configuration
                         </h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                           <div className="space-y-3">
@@ -1317,8 +1325,8 @@ export default function CourseSubmissionWizardPage() {
                         <div className="absolute top-0 right-0 p-8 opacity-10 scale-150">
                           <Globe className="w-32 h-32" />
                         </div>
-                        <h3 className="text-2xl font-bold mb-6 flex items-center gap-2">
-                          <Briefcase className="w-6 h-6 text-primary"/> Blueprint Summary
+                        <h3 className="text-2xl font-black mb-6 flex items-center gap-2 font-serif">
+                          <Briefcase className="w-6 h-6 text-[#E64833]"/> Blueprint Summary
                         </h3>
                         <div className="grid grid-cols-2 gap-y-6 gap-x-8 relative z-10">
                           <div>
@@ -1331,7 +1339,7 @@ export default function CourseSubmissionWizardPage() {
                           </div>
                           <div>
                             <p className="text-slate-400 text-xs uppercase font-bold mb-1">Workflow Mode</p>
-                            <Badge className="bg-primary/20 text-primary border-primary/30 uppercase tracking-widest">{formData.submissionMode}</Badge>
+                            <Badge className="bg-[#244855]/20 text-[#244855] border-[#244855]/30 uppercase tracking-widest">{formData.submissionMode}</Badge>
                           </div>
                           <div>
                             <p className="text-slate-400 text-xs uppercase font-bold mb-1">API Integration</p>
@@ -1343,7 +1351,7 @@ export default function CourseSubmissionWizardPage() {
                           </div>
                           <div>
                             <p className="text-slate-400 text-xs uppercase font-bold mb-1">Target Price Range</p>
-                            <p className="text-lg font-bold text-indigo-400">₹{formData.priceLow || '0'} — ₹{formData.priceHigh || '0'}</p>
+                            <p className="text-lg font-bold text-[#E64833]">₹{formData.priceLow || '0'} — ₹{formData.priceHigh || '0'}</p>
                           </div>
                         </div>
                       </div>
@@ -1357,6 +1365,18 @@ export default function CourseSubmissionWizardPage() {
                   </div>
 
                   <div className="flex items-center gap-4">
+                    {currentStep > 1 && (
+                      <Button
+                        variant="ghost"
+                        onClick={prevStep}
+                        disabled={isSubmitting}
+                        className="text-slate-500 hover:text-slate-800 font-bold h-10 px-4 rounded-lg group"
+                      >
+                        <ChevronLeft className="w-4 h-4 mr-1 group-hover:-translate-x-0.5 transition-transform" />
+                        Back
+                      </Button>
+                    )}
+
                     <Button
                       variant="outline"
                       onClick={() => setLocation("/tutors/pending")}
