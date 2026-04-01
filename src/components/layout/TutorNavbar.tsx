@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ArrowRight, UserCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -36,6 +36,40 @@ const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
     setMobileMenuOpen(false);
   };
 
+  const MagneticButton = ({ children, className, onClick, ...props }: any) => {
+    const ref = useRef<HTMLButtonElement>(null);
+    const [position, setPosition] = useState({ x: 0, y: 0 });
+
+    const handleMouseMove = (e: React.MouseEvent) => {
+      const { clientX, clientY } = e;
+      const { left, top, width, height } = ref.current!.getBoundingClientRect();
+      const x = (clientX - (left + width / 2)) * 0.35;
+      const y = (clientY - (top + height / 2)) * 0.35;
+      setPosition({ x, y });
+    };
+
+    const handleMouseLeave = () => {
+      setPosition({ x: 0, y: 0 });
+    };
+
+    return (
+      <motion.button
+        ref={ref}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        animate={{ x: position.x, y: position.y }}
+        transition={{ type: "spring", stiffness: 150, damping: 15, mass: 0.1 }}
+        onClick={onClick}
+        className={className}
+        {...props}
+      >
+        {children}
+      </motion.button>
+    );
+  };
+
+  const containerRef = useRef<HTMLDivElement>(null);
+
   return (
     <motion.nav
       initial={{ y: -100 }}
@@ -64,7 +98,7 @@ const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
               Otto<span className="text-[#006BFF]">learn</span>
             </span>
             <span className={cn(
-              "text-[8px] font-black uppercase tracking-[0.2em] mt-0.5",
+              "text-[8px] font-black tracking-[0.1em] mt-0.5",
               scrolled ? "text-[#1E1E2E]/40" : "text-white/40"
             )}>
               Tutor Portal
@@ -81,7 +115,7 @@ const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
                 href={link.href}
                 onClick={(e) => scrollToSection(e, link.href)}
                 className={cn(
-                  "text-sm font-black uppercase tracking-widest hover:text-[#006BFF] transition-colors relative group",
+                  "text-xs font-bold tracking-wide hover:text-[#006BFF] transition-colors relative group",
                   scrolled ? "text-[#1E1E2E]" : "text-white"
                 )}
               >
@@ -92,25 +126,26 @@ const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
           </div>
 
           <div className="flex items-center gap-4">
-            <button
+            <MagneticButton
               onClick={onLogin}
               className={cn(
-                "flex items-center gap-2 px-6 py-2.5 rounded-xl font-black text-sm uppercase tracking-widest transition-all",
+                "flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-[11px] tracking-widest transition-all",
                 scrolled
                   ? "bg-[#006BFF]/10 text-[#006BFF] hover:bg-[#006BFF]/20"
                   : "bg-white/10 text-white hover:bg-white/20 backdrop-blur-md"
               )}
             >
-              <UserCircle size={18} />
+              <UserCircle size={16} />
               Login
-            </button>
-            <button
+            </MagneticButton>
+            <MagneticButton
               onClick={onApply}
-              className="flex items-center gap-2 px-8 py-2.5 bg-[#006BFF] text-white rounded-xl font-black text-sm uppercase tracking-widest shadow-lg shadow-[#006BFF]/30 hover:shadow-[#006BFF]/50 hover:-translate-y-0.5 transition-all"
+              className="group flex items-center gap-2 px-8 py-2.5 bg-[#006BFF] text-white rounded-xl font-bold text-[11px] tracking-widest shadow-lg shadow-[#006BFF]/30 hover:shadow-[#006BFF]/50 transition-all relative overflow-hidden"
             >
+              <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
               Join Now
-              <ArrowRight size={16} />
-            </button>
+              <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+            </MagneticButton>
           </div>
         </div>
 
@@ -142,7 +177,7 @@ const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
                   key={link.name}
                   href={link.href}
                   onClick={(e) => scrollToSection(e, link.href)}
-                  className="text-lg font-black uppercase tracking-widest text-[#1E1E2E] hover:text-[#006BFF] transition-colors"
+                  className="text-lg font-black tracking-widest text-[#1E1E2E] hover:text-[#006BFF] transition-colors"
                 >
                   {link.name}
                 </a>
@@ -153,7 +188,7 @@ const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
                     onLogin();
                     setMobileMenuOpen(false);
                   }}
-                  className="w-full flex items-center justify-center gap-2 py-4 bg-[#006BFF]/10 text-[#006BFF] rounded-2xl font-black text-sm uppercase tracking-widest"
+                  className="w-full flex items-center justify-center gap-2 py-4 bg-[#006BFF]/10 text-[#006BFF] rounded-2xl font-black text-sm tracking-widest"
                 >
                   <UserCircle size={20} />
                   Tutor Login
@@ -163,7 +198,7 @@ const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
                     onApply();
                     setMobileMenuOpen(false);
                   }}
-                  className="w-full flex items-center justify-center gap-2 py-4 bg-[#006BFF] text-white rounded-2xl font-black text-sm uppercase tracking-widest shadow-lg"
+                  className="w-full flex items-center justify-center gap-2 py-4 bg-[#006BFF] text-white rounded-2xl font-black text-sm tracking-widest shadow-lg"
                 >
                   Apply Now
                   <ArrowRight size={20} />

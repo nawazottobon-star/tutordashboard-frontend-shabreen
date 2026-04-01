@@ -32,8 +32,7 @@
   /* Pill shaped like SectionHeader */
   font-size: 10px;
   font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.1em;
   margin-bottom: 24px;
 }
 
@@ -171,8 +170,7 @@
   display: block;
   font-size: 10px;
   font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.1em;
   color: #006BFF;
   margin-bottom: 8px;
   opacity: 0.8;

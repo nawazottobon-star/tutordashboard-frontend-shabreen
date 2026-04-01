@@ -1125,7 +1125,13 @@
 
 /* PREMIUM FORM STYLES */
 .form-premium-input {
-  @apply w-full bg-white border border-[#1A1A2E]/10 focus:border-[#006BFF]/20 rounded-lg px-3 py-1.5 text-[12px] text-[#1A1A2E] font-bold placeholder-[#1A1A2E]/20 focus:outline-none focus:ring-1 focus:ring-[#006BFF]/5 transition-all;
+  @apply w-full bg-white border border-[#1A1A2E]/10 focus:border-[#006BFF] rounded-xl px-4 py-3 text-[13px] text-[#1A1A2E] font-bold placeholder-[#1A1A2E]/20 focus:outline-none focus:ring-4 focus:ring-[#006BFF]/10 transition-all duration-300;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.form-premium-input:hover {
+  @apply border-[#006BFF]/30;
+  box-shadow: 0 4px 12px rgba(0, 107, 255, 0.05);
 }
 
 select.form-premium-input {

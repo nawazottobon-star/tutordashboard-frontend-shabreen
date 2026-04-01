@@ -111,7 +111,7 @@ const WaveGallery: React.FC = () => {
       <div className={styles.intro}>
         <span className={styles.badge}>Identifying the Gap</span>
         <h2 className={styles.introTitle}>
-          The <span className={styles.highlight}>Intelligence</span> Gap in Modern Tutoring.
+          The Intelligence <span className={styles.highlight}>Gap</span> in Modern Tutoring.
         </h2>
       </div>
 
