@@ -55,7 +55,7 @@ export const Timeline = ({
               initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full mb-6 text-[10px] font-black uppercase tracking-[0.2em] bg-[#B24531]/10 text-[#B24531]"
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full mb-6 text-[10px] font-black uppercase tracking-[0.2em] bg-[#006BFF]/10 text-[#006BFF]"
             >
               {badge}
             </motion.div>
@@ -64,7 +64,7 @@ export const Timeline = ({
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-4xl md:text-5xl font-black tracking-tight mb-4 text-[#1E3A47]"
+            className="text-4xl md:text-5xl font-black tracking-tight mb-4 text-[#1A1A2E]"
           >
             {title}
           </motion.h3>
@@ -74,7 +74,7 @@ export const Timeline = ({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.1 }}
-              className="text-base md:text-lg font-medium max-w-2xl mx-auto leading-relaxed text-[#1E3A47]/60"
+              className="text-base md:text-lg font-medium max-w-2xl mx-auto leading-relaxed text-[#1A1A2E]/60"
             >
               {subline}
             </motion.p>
@@ -94,28 +94,28 @@ export const Timeline = ({
           >
             {/* Column 1: Progress Line & Dot (Desktop Only) */}
             <div className="hidden md:flex relative flex-col items-center flex-shrink-0">
-              <div className="sticky top-40 z-40 h-8 w-8 rounded-full bg-white/20 backdrop-blur-md border border-[#1E3A47]/10 flex items-center justify-center shadow-sm">
-                <div className="h-3 w-3 rounded-full bg-[#B24531]/40 border border-[#B24531]/20 p-2" />
+              <div className="sticky top-40 z-40 h-8 w-8 rounded-full bg-white/20 backdrop-blur-md border border-[#1A1A2E]/10 flex items-center justify-center shadow-sm">
+                <div className="h-3 w-3 rounded-full bg-[#006BFF]/40 border border-[#006BFF]/20 p-2" />
               </div>
             </div>
 
             {/* Column 2: Text Content / Mobile Card */}
             <div className="flex flex-col items-start text-left bg-white/40 md:bg-transparent p-8 md:p-0 rounded-[2.5rem] md:rounded-none border border-white/40 md:border-none shadow-[0_20px_40px_-15px_rgba(30,58,71,0.05)] md:shadow-none backdrop-blur-md md:backdrop-blur-none transition-all duration-300">
-              <div className="px-2 py-0.5 bg-white border border-[#1E3A47]/10 rounded-md mb-2 md:mb-4 inline-block shadow-sm">
-                <span className="text-[9px] font-black uppercase tracking-[0.2em] text-[#B24531] md:text-[#1E3A47]/40">
+              <div className="px-2 py-0.5 bg-white border border-[#1A1A2E]/10 rounded-md mb-2 md:mb-4 inline-block shadow-sm">
+                <span className="text-[9px] font-black uppercase tracking-[0.2em] text-[#006BFF] md:text-[#1A1A2E]/40">
                   {item.badge}
                 </span>
               </div>
 
-              <h3 className="text-4xl md:text-5xl font-black text-[#1E3A47]/10 md:text-[#1E3A47] tracking-tight mb-2 md:mb-1">
-                {index + 1}<span className="text-[#B24531]">.</span>
+              <h3 className="text-4xl md:text-5xl font-black text-[#1A1A2E]/10 md:text-[#1A1A2E] tracking-tight mb-2 md:mb-1">
+                {index + 1}<span className="text-[#006BFF]">.</span>
               </h3>
 
-              <h4 className="text-xl md:text-2xl font-black text-[#1E3A47] mb-3 md:mb-4 leading-tight">
+              <h4 className="text-xl md:text-2xl font-black text-[#1A1A2E] mb-3 md:mb-4 leading-tight">
                 {item.title}
               </h4>
 
-              <p className="text-[#1E3A47]/70 text-sm md:text-base font-medium leading-relaxed max-w-sm mb-6 md:mb-0">
+              <p className="text-[#1A1A2E]/70 text-sm md:text-base font-medium leading-relaxed max-w-sm mb-6 md:mb-0">
                 {item.description}
               </p>
 
@@ -133,7 +133,7 @@ export const Timeline = ({
 
             {/* Column 3: Image (Desktop Only) */}
             <div className="hidden md:flex items-center justify-center">
-              <div className="max-w-sm rounded-[2rem] overflow-hidden shadow-[0_24px_48px_-12px_rgba(30,58,71,0.1)] border border-[#1E3A47]/5 group hover:scale-[1.02] transition-transform duration-500">
+              <div className="max-w-sm rounded-[2rem] overflow-hidden shadow-[0_24px_48px_-12px_rgba(30,58,71,0.1)] border border-[#1A1A2E]/5 group hover:scale-[1.02] transition-transform duration-500">
                 <img
                   src={item.image}
                   className="w-full object-cover aspect-auto"
@@ -156,7 +156,7 @@ export const Timeline = ({
               height: heightTransform,
               opacity: opacityTransform,
             }}
-            className="absolute inset-x-0 top-0 w-[2px] bg-[#B24531] rounded-full will-change-transform"
+            className="absolute inset-x-0 top-0 w-[2px] bg-[#006BFF] rounded-full will-change-transform"
           />
         </div>
       </div>

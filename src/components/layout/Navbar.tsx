@@ -69,7 +69,7 @@ const Navbar: React.FC<NavbarProps> = ({
 
     return (
         <motion.nav
-            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'bg-retro-bg/90 backdrop-blur-md shadow-sm py-2' : 'bg-transparent py-4'
+            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'bg-white/90 backdrop-blur-md shadow-sm py-2' : 'bg-transparent py-4'
                 }`}
             initial={{ y: -100 }}
             animate={{ y: 0 }}
@@ -77,54 +77,54 @@ const Navbar: React.FC<NavbarProps> = ({
         >
             <div className="w-full px-6 md:px-12 flex justify-between items-center">
                 <div className="flex items-center gap-3 cursor-pointer" onClick={() => setLocation('/')}>
-                    <div className="w-9 h-9 bg-retro-sage rounded-lg transform rotate-45 shadow-lg shadow-retro-sage/50 shrink-0 flex items-center justify-center">
-                        <span className="-rotate-45 text-white font-bold text-xs">ML</span>
+                    <div className="w-9 h-9 bg-[#006BFF] rounded-lg transform rotate-45 shadow-lg shadow-[#006BFF]/50 shrink-0 flex items-center justify-center">
+                        <span className="-rotate-45 text-white font-black text-xs">SO</span>
                     </div>
                     <div className="flex flex-col">
-                        <span className="font-bold text-2xl text-retro-teal tracking-tighter leading-none">Ottolearn</span>
-                        <span className="text-[10px] text-retro-salmon font-bold uppercase tracking-wider mt-0.5">
-                            Inspired by Harvard Method of Teaching
+                        <span className="font-bold text-2xl text-[#1A1A2E] tracking-tighter leading-none uppercase">Ottolearn</span>
+                        <span className="text-[10px] text-[#006BFF] font-black uppercase tracking-[0.2em] mt-0.5">
+                            Signal Operations Protocol
                         </span>
                     </div>
                 </div>
 
-                <div className="hidden md:flex gap-8 font-medium text-retro-teal/80 items-center">
+                <div className="hidden md:flex gap-8 font-bold text-[#1A1A2E]/60 items-center uppercase text-[11px] tracking-widest">
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <button className="flex items-center gap-1 hover:text-retro-salmon transition-colors outline-none group data-[state=open]:text-retro-salmon">
-                                Our Offerings{' '}
-                                <ChevronRight className="w-4 h-4 transition-transform rotate-90 group-data-[state=open]:-rotate-90" />
+                            <button className="flex items-center gap-1 hover:text-[#006BFF] transition-colors outline-none group data-[state=open]:text-[#006BFF]">
+                                Offerings{' '}
+                                <ChevronRight className="w-3 h-3 transition-transform rotate-90 group-data-[state=open]:-rotate-90" />
                             </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
                             align="start"
-                            className="w-56 bg-white/95 backdrop-blur-sm border-retro-sage/20 p-2 rounded-xl shadow-xl animate-in fade-in zoom-in-95 duration-200"
+                            className="w-56 bg-white/95 backdrop-blur-sm border-white/20 p-2 rounded-xl shadow-xl animate-in fade-in zoom-in-95 duration-200"
                         >
                             <DropdownMenuItem
                                 onClick={() => setLocation('/offerings/cohort')}
-                                className="cursor-pointer rounded-lg hover:bg-retro-sage/10 hover:text-retro-teal focus:bg-retro-sage/10 focus:text-retro-teal py-2.5 px-3 font-medium transition-colors"
+                                className="cursor-pointer rounded-lg hover:bg-[#006BFF]/10 hover:text-[#006BFF] focus:bg-[#006BFF]/10 focus:text-[#006BFF] py-2.5 px-3 font-bold transition-colors uppercase text-[10px] tracking-widest"
                             >
-                                Cohort-Based Program
+                                Deployment Cohort
                             </DropdownMenuItem>
                             <DropdownMenuItem
                                 onClick={() => setLocation('/offerings/on-demand')}
-                                className="cursor-pointer rounded-lg hover:bg-retro-sage/10 hover:text-retro-teal focus:bg-retro-sage/10 focus:text-retro-teal py-2.5 px-3 font-medium transition-colors"
+                                className="cursor-pointer rounded-lg hover:bg-[#006BFF]/10 hover:text-[#006BFF] focus:bg-[#006BFF]/10 focus:text-[#006BFF] py-2.5 px-3 font-bold transition-colors uppercase text-[10px] tracking-widest"
                             >
-                                OnDemand Courses
+                                Transmission Nodes
                             </DropdownMenuItem>
                             <DropdownMenuItem
                                 onClick={() => setLocation('/offerings/workshops')}
-                                className="cursor-pointer rounded-lg hover:bg-retro-sage/10 hover:text-retro-teal focus:bg-retro-sage/10 focus:text-retro-teal py-2.5 px-3 font-medium transition-colors"
+                                className="cursor-pointer rounded-lg hover:bg-[#006BFF]/10 hover:text-[#006BFF] focus:bg-[#006BFF]/10 focus:text-[#006BFF] py-2.5 px-3 font-bold transition-colors uppercase text-[10px] tracking-widest"
                             >
-                                Workshops
+                                Technical Workshops
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
-                    <button onClick={() => scrollToSection('how')} className="hover:text-retro-salmon transition-colors">
-                        Methodology
+                    <button onClick={() => scrollToSection('how')} className="hover:text-[#006BFF] transition-colors uppercase">
+                        Protocol
                     </button>
-                    <button onClick={() => scrollToSection('courses')} className="hover:text-retro-salmon transition-colors">
-                        Courses
+                    <button onClick={() => scrollToSection('courses')} className="hover:text-[#006BFF] transition-colors uppercase">
+                        Modules
                     </button>
                 </div>
 
@@ -133,11 +133,11 @@ const Navbar: React.FC<NavbarProps> = ({
                     {isAuthenticated && user ? (
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <button
+                        <button
                                     type="button"
-                                    className="hidden md:flex group items-center gap-3 rounded-full border border-retro-sage/60 bg-white/90 px-3 py-1.5 text-left text-sm font-medium text-retro-teal shadow-sm transition hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-retro-salmon/40"
+                                    className="hidden md:flex group items-center gap-3 rounded-full border border-white/20 bg-white/90 px-3 py-1.5 text-left text-sm font-bold text-[#1A1A2E] shadow-sm transition hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#006BFF]/40"
                                 >
-                                    <Avatar className="h-9 w-9 bg-retro-sage">
+                                    <Avatar className="h-9 w-9 bg-[#F8FAFF]">
                                         {user.picture ? (
                                             <AvatarImage
                                                 src={user.picture}
@@ -145,7 +145,7 @@ const Navbar: React.FC<NavbarProps> = ({
                                                 referrerPolicy="no-referrer"
                                             />
                                         ) : (
-                                            <AvatarFallback className="text-sm font-semibold text-retro-teal">
+                                            <AvatarFallback className="text-sm font-black text-[#006BFF]">
                                                 {(user.fullName ?? user.email ?? 'U')
                                                     .split(' ')
                                                     .map((p) => p[0])
@@ -156,15 +156,15 @@ const Navbar: React.FC<NavbarProps> = ({
                                         )}
                                     </Avatar>
                                     <div className="hidden sm:flex min-w-0 flex-col leading-tight text-left">
-                                        <span className="text-xs text-retro-teal/70">Signed in</span>
-                                        <span className="truncate text-sm font-semibold text-retro-teal max-w-[150px]">
+                                        <span className="text-[9px] uppercase tracking-widest text-[#1A1A2E]/50">Transmitting</span>
+                                        <span className="truncate text-sm font-black text-[#1A1A2E] max-w-[150px]">
                                             {user.fullName ?? user.email}
                                         </span>
                                     </div>
-                                    <span className="sm:hidden text-sm font-semibold text-retro-teal">
+                                    <span className="sm:hidden text-sm font-black text-[#1A1A2E]">
                                         {(user.fullName ?? user.email ?? 'User').split(' ')[0]}
                                     </span>
-                                    <ChevronRight className="h-4 w-4 text-retro-teal/70 transition-transform group-data-[state=open]:rotate-90" />
+                                    <ChevronRight className="h-3 w-3 text-[#1A1A2E]/30 transition-transform group-data-[state=open]:rotate-90" />
                                 </button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-64" sideOffset={8}>

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, ArrowRight } from 'lucide-react';
+import { Sparkles, ArrowRight, Activity, Cpu, Shield, Zap, Target, Globe, BarChart3, Database } from 'lucide-react';
 
 interface FloatingCampusHeroProps {
   onApply: () => void;
@@ -11,18 +11,18 @@ const FloatingCampusHero: React.FC<FloatingCampusHeroProps> = ({ onApply, onLogi
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [artifacts, setArtifacts] = useState<any[]>([]);
 
-  // 1. Initialize floating artifacts (emojis)
+  // 1. Initialize floating data artifacts
   useEffect(() => {
-    const emojiList = ['📚', '🎓', '💻', '✏️', '🧠', '🔬', '📊', '💡'];
-    const newArtifacts = Array.from({ length: 12 }).map((_, i) => ({
+    const iconList = [Activity, Cpu, Shield, Zap, Target, Globe, BarChart3, Database];
+    const newArtifacts = Array.from({ length: 15 }).map((_, i) => ({
       id: i,
-      emoji: emojiList[Math.floor(Math.random() * emojiList.length)],
+      Icon: iconList[Math.floor(Math.random() * iconList.length)],
       top: `${Math.random() * 80 + 10}%`,
-      fontSize: `${Math.random() * 1.5 + 1}rem`,
-      duration: Math.random() * 20 + 30,
+      size: Math.random() * 20 + 15,
+      duration: Math.random() * 20 + 40,
       delay: Math.random() * -50,
-      opacity: Math.random() * 0.4 + 0.4,
-      blur: Math.random() < 0.5 ? 'blur(2px)' : 'none'
+      opacity: Math.random() * 0.2 + 0.1,
+      blur: Math.random() < 0.3 ? 'blur(1px)' : 'none'
     }));
     setArtifacts(newArtifacts);
   }, []);
@@ -83,9 +83,9 @@ const FloatingCampusHero: React.FC<FloatingCampusHeroProps> = ({ onApply, onLogi
 
         ctx.beginPath();
         ctx.arc(currX, currY, 2, 0, Math.PI * 2);
-        ctx.fillStyle = "#ffd700";
-        ctx.shadowBlur = 8;
-        ctx.shadowColor = "#ffd700";
+        ctx.fillStyle = "#006BFF";
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = "#006BFF";
         ctx.fill();
         ctx.shadowBlur = 0;
       }
@@ -151,91 +151,49 @@ const FloatingCampusHero: React.FC<FloatingCampusHeroProps> = ({ onApply, onLogi
   }, []);
 
   return (
-    <section className="relative w-full h-[100vh] overflow-hidden bg-gradient-to-b from-[#2b244d] via-[#e96d5b] to-[#ffc48c] flex items-center justify-center">
-      {/* 1. Paint Effect SVG Filter */}
-      <svg className="hidden">
-        <defs>
-          <filter id="paint-filter">
-            <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="2" result="noise" />
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="60" />
-          </filter>
-        </defs>
-      </svg>
-
-      {/* 2. Parallax Cloud Layers */}
-      <div className="absolute inset-[-5%] w-[110%] h-[110%] pointer-events-none opacity-90 blur-sm optimize-gpu" style={{ filter: "url(#paint-filter)" }}>
-        {/* Back Layer */}
-        <motion.div
-          animate={{ x: [0, '-50%'] }}
-          transition={{ duration: 120, repeat: Infinity, ease: "linear" }}
-          className="absolute bottom-[15%] left-0 w-[200%] h-[35vh] flex items-end opacity-80 will-change-transform"
-        >
-          <div className="w-1/2 h-full flex items-end">
-            <div className="w-[80%] h-full bg-[#5d3b58] rounded-t-[50%] shadow-[15vw_5vh_0_-5vh_#5d3b58,30vw_-3vh_0_2vh_#5d3b58]" />
-          </div>
-          <div className="w-1/2 h-full flex items-end">
-            <div className="w-[80%] h-full bg-[#5d3b58] rounded-t-[50%] shadow-[15vw_5vh_0_-5vh_#5d3b58,30vw_-3vh_0_2vh_#5d3b58]" />
-          </div>
-        </motion.div>
-
-        {/* Mid Layer */}
-        <motion.div
-          animate={{ x: [0, '-50%'] }}
-          transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
-          className="absolute bottom-[-5%] left-0 w-[200%] h-[30vh] flex items-end mix-blend-hard-light will-change-transform"
-        >
-          <div className="w-1/2 h-full flex items-end">
-            <div className="w-[80%] h-full bg-[#c65d56] rounded-t-[40%] shadow-[10vw_-8vh_0_4vh_#c65d56,35vw_5vh_0_-3vh_#c65d56]" />
-          </div>
-          <div className="w-1/2 h-full flex items-end">
-            <div className="w-[80%] h-full bg-[#c65d56] rounded-t-[40%] shadow-[10vw_-8vh_0_4vh_#c65d56,35vw_5vh_0_-3vh_#c65d56]" />
-          </div>
-        </motion.div>
-
-        {/* Front Layer */}
-        <motion.div
-          animate={{ x: [0, '-50%'] }}
-          transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
-          className="absolute bottom-[-10%] left-0 w-[200%] h-[25vh] flex items-end will-change-transform"
-        >
-          <div className="w-1/2 h-full flex items-end">
-            <div className="w-[80%] h-full bg-[#ff9d76] rounded-t-[30%] shadow-[20vw_-5vh_0_5vh_#ff9d76,40vw_10vh_0_-5vh_#ff9d76]" />
-          </div>
-          <div className="w-1/2 h-full flex items-end">
-            <div className="w-[80%] h-full bg-[#ff9d76] rounded-t-[30%] shadow-[20vw_-5vh_0_5vh_#ff9d76,40vw_10vh_0_-5vh_#ff9d76]" />
-          </div>
-        </motion.div>
+    <section className="relative w-full h-[100vh] overflow-hidden bg-[#1A1A2E] flex items-center justify-center">
+      {/* 2. Parallax Grid & Glows */}
+      <div className="absolute inset-0 pointer-events-none z-0">
+        <div className="absolute inset-0 opacity-[0.07]"
+          style={{
+            backgroundImage: 'radial-gradient(#006BFF 0.5px, transparent 0.5px)',
+            backgroundSize: '32px 32px'
+          }} />
+        <div className="absolute top-[20%] left-[-10%] w-[600px] h-[600px] bg-[#006BFF]/10 blur-[120px] rounded-full animate-pulse" />
+        <div className="absolute bottom-[10%] right-[-10%] w-[800px] h-[800px] bg-[#006BFF]/5 blur-[150px] rounded-full" />
       </div>
 
-      {/* 3. Floating Artifacts (Emojis) */}
+      {/* 3. Floating Data Artifacts */}
       <div className="absolute inset-0 pointer-events-none z-[5] perspective-[1000px] optimize-gpu">
-        {artifacts.map((art) => (
-          <motion.div
-            key={art.id}
-            initial={{ x: '110vw' }}
-            animate={{
-              x: ['110vw', '-110vw'],
-              y: [0, -20, 0, 20, 0],
-              rotate: [0, 10, -5, 5, 0],
-              scale: [0.8, 1, 0.9, 1, 0.8]
-            }}
-            transition={{
-              duration: art.duration,
-              repeat: Infinity,
-              delay: art.delay,
-              ease: "linear"
-            }}
-            className="absolute will-change-transform"
-            style={{
-              top: art.top,
-              fontSize: art.fontSize,
-              opacity: art.opacity,
-              filter: `drop-shadow(0 10px 20px rgba(0,0,0,0.3)) ${art.blur}`
-            }}
-          >
-            {art.emoji}
-          </motion.div>
-        ))}
+        {artifacts.map((art) => {
+          const { Icon } = art;
+          return (
+            <motion.div
+              key={art.id}
+              initial={{ x: '110vw' }}
+              animate={{
+                x: ['110vw', '-110vw'],
+                y: [0, -40, 0, 40, 0],
+                rotate: [0, 45, -45, 90, 0],
+                scale: [0.8, 1.2, 0.9, 1.1, 0.8]
+              }}
+              transition={{
+                duration: art.duration,
+                repeat: Infinity,
+                delay: art.delay,
+                ease: "linear"
+              }}
+              className="absolute will-change-transform"
+              style={{
+                top: art.top,
+                opacity: art.opacity,
+                filter: `drop-shadow(0 0 10px rgba(0,107,255,0.5)) ${art.blur}`
+              }}
+            >
+              <Icon size={art.size} color="#006BFF" />
+            </motion.div>
+          );
+        })}
       </div>
 
       {/* 4. Constellation Canvas */}
@@ -243,28 +201,37 @@ const FloatingCampusHero: React.FC<FloatingCampusHeroProps> = ({ onApply, onLogi
 
       {/* 5. Hero Content */}
       <div className="relative z-20 flex flex-col items-center text-center px-6 max-w-[1600px] mx-auto w-full gap-8 pt-24 lg:pt-32">
-        <div className="max-w-4xl">
+        <div className="max-w-5xl">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1 }}
           >
+            <motion.div 
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md mb-8"
+            >
+              <div className="w-2 h-2 rounded-full bg-[#006BFF] animate-pulse" />
+              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/60">Operational Transmission Hub</span>
+            </motion.div>
+
             <motion.h1
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="font-serif text-5xl md:text-7xl lg:text-8xl text-white mb-6 leading-tight drop-shadow-[0_10px_30px_rgba(0,0,0,0.5)] tracking-tight"
+              className="text-6xl md:text-8xl lg:text-[10rem] font-black text-white mb-8 leading-[0.85] tracking-tighter uppercase"
             >
-              Grow Your Teaching <br /><span className="bg-gradient-to-r from-[#ffd700] to-[#ff9d76] bg-clip-text text-transparent italic">Without Growing Your Workload.</span>
+              Scale Your <br /><span className="text-[#006BFF]">Dispatch.</span>
             </motion.h1>
 
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
-              className="text-lg md:text-xl text-white/90 mb-10 leading-relaxed font-medium max-w-3xl mx-auto"
+              className="text-lg md:text-xl text-white/50 mb-12 leading-relaxed font-bold uppercase tracking-widest max-w-3xl mx-auto"
             >
-              Ottolearn integrates student tracking, engagement, and growth workflows into a high-performance command layer. Focus on teaching—let the system handle the scale.
+              Signal Operations integrates mission-critical learner tracking and high-frequency engagement nodes into a singular command layer.
             </motion.p>
 
             <motion.div
@@ -274,22 +241,22 @@ const FloatingCampusHero: React.FC<FloatingCampusHeroProps> = ({ onApply, onLogi
               className="flex flex-col sm:flex-row items-center justify-center gap-6"
             >
               <motion.button
-                whileHover={{ scale: 1.05, y: -3, boxShadow: "0 0 50px rgba(255,255,255,0.6)" }}
+                whileHover={{ scale: 1.05, y: -3, boxShadow: "0 0 50px rgba(0,107,255,0.4)" }}
                 whileTap={{ scale: 0.95 }}
                 onClick={onApply}
-                className="bg-white text-[#2b244d] px-10 py-5 rounded-full font-black text-lg shadow-[0_0_30px_rgba(255,255,255,0.4)] flex items-center gap-2 transition-all"
+                className="bg-[#006BFF] text-white px-12 py-6 rounded-[24px] font-black text-xs uppercase tracking-[0.3em] shadow-2xl flex items-center gap-3 transition-all"
               >
-                Get Early Access
-                <ArrowRight className="w-5 h-5" />
+                Initialize Ingress
+                <ArrowRight className="w-4 h-4" />
               </motion.button>
               <motion.button
-                whileHover={{ scale: 1.05, y: -3, backgroundColor: "rgba(255,255,255,0.2)" }}
+                whileHover={{ scale: 1.05, y: -3, backgroundColor: "rgba(255,255,255,0.05)" }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => window.open('https://calendly.com', '_blank')}
-                className="px-10 py-5 rounded-full font-black text-lg text-white border-2 border-white/50 backdrop-blur-sm transition-all flex items-center gap-2"
+                className="px-12 py-6 rounded-[24px] font-black text-xs uppercase tracking-[0.3em] text-white border border-white/10 backdrop-blur-sm transition-all flex items-center gap-3"
               >
-                Watch a Demo
-                <Sparkles className="w-5 h-5" />
+                System Overview
+                <Sparkles className="w-4 h-4 text-[#006BFF]" />
               </motion.button>
             </motion.div>
           </motion.div>

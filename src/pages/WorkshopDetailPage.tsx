@@ -207,15 +207,15 @@ export default function WorkshopDetailPage() {
 
     /* ── loading ─────────────────────────────────────── */
     if (wLoading) return (
-        <div className="flex h-screen items-center justify-center bg-slate-50">
-            <div className="flex flex-col items-center gap-3">
-                <div className="relative w-12 h-12">
-                    <div className="absolute inset-0 rounded-2xl bg-indigo-200 animate-ping opacity-60" />
-                    <div className="relative w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center">
-                        <Zap className="w-6 h-6 text-white" />
+        <div className="flex h-screen items-center justify-center bg-[#F8FAFF]">
+            <div className="flex flex-col items-center gap-4">
+                <div className="relative w-16 h-16">
+                    <div className="absolute inset-0 rounded-3xl bg-blue-100 animate-ping opacity-40" />
+                    <div className="relative w-16 h-16 rounded-3xl bg-[#006BFF] flex items-center justify-center shadow-xl shadow-blue-500/20">
+                        <Zap className="w-8 h-8 text-white fill-current" />
                     </div>
                 </div>
-                <p className="text-sm font-semibold text-slate-400 animate-pulse">Loading…</p>
+                <p className="text-[10px] font-black text-[#006BFF] uppercase tracking-[0.3em] animate-pulse">Syncing Signal…</p>
             </div>
         </div>
     );
@@ -224,129 +224,127 @@ export default function WorkshopDetailPage() {
 
     return (
         <>
-            <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+        <div className="min-h-screen bg-[#F8FAFF]" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
 
-            {/* ══════════════════════════════════════════════
-                HERO HEADER — full-width, crystal clear
-            ══════════════════════════════════════════════ */}
-            <div className="bg-white border-b border-slate-100">
-                <div className="max-w-6xl mx-auto px-6">
+            {/* ── HERO HEADER ── */}
+            <div className="bg-white border-b border-slate-100 shadow-sm">
+                <div className="max-w-7xl mx-auto px-10">
                     {/* Breadcrumb */}
-                    <div className="pt-4 pb-2">
+                    <div className="pt-6 pb-2">
                         <button onClick={() => setLocation("/tutors")}
-                            className="flex items-center gap-1.5 text-sm font-medium text-slate-400 hover:text-indigo-600 transition-colors group w-fit">
-                            <ChevronLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-                            Back to Dashboard
+                            className="flex items-center gap-2 text-[10px] font-black text-slate-400 hover:text-[#006BFF] uppercase tracking-widest transition-all group p-0">
+                            <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+                            Command Center
                         </button>
                     </div>
 
                     {/* Workshop title row */}
-                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 pt-2">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 pt-4">
                         <div>
-                            <span className={`inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full mb-2 ${workshop?.offering.isActive ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
-                                <span className={`w-1.5 h-1.5 rounded-full ${workshop?.offering.isActive ? "bg-emerald-500 animate-pulse" : "bg-slate-400"}`} />
-                                {workshop?.offering.isActive ? "Live" : "Draft"}
-                            </span>
-                            <h1 className="text-2xl font-black text-slate-900 leading-tight">{workshop?.offering.title}</h1>
+                            <div className="flex items-center gap-3 mb-3">
+                                <span className={`inline-flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.2em] px-4 py-1.5 rounded-full ${workshop?.offering.isActive ? "bg-blue-50 text-[#006BFF] border border-blue-100" : "bg-slate-50 text-slate-400 border border-slate-100"}`}>
+                                    <span className={`w-1.5 h-1.5 rounded-full ${workshop?.offering.isActive ? "bg-[#006BFF] animate-pulse shadow-[0_0_8px_#006BFF]" : "bg-slate-300"}`} />
+                                    {workshop?.offering.isActive ? "Active Signal" : "Draft node"}
+                                </span>
+                                <span className="text-[9px] font-black uppercase tracking-widest text-slate-300">ID: {id?.toString().slice(0, 8)}</span>
+                            </div>
+                            <h1 className="text-4xl font-black text-[#1A1A2E] leading-none uppercase tracking-tighter">{workshop?.offering.title}</h1>
                             {workshop?.offering.description && (
-                                <p className="text-slate-500 text-sm mt-1 max-w-xl">{workshop.offering.description}</p>
+                                <p className="text-slate-500 text-[11px] font-black uppercase tracking-tight mt-3 max-w-2xl leading-relaxed opacity-70">{workshop.offering.description}</p>
                             )}
                         </div>
 
                         {/* Action buttons */}
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex items-center gap-3 shrink-0 self-start md:self-end">
                             <button
                                 onClick={() => {
                                     if (isActive) { toast({ title: "Session is still upcoming", description: "You can schedule a new run only after the current session passes." }); return; }
                                     openSchedule();
                                 }}
                                 disabled={!!isActive}
-                                className="flex items-center gap-2 h-9 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-sm font-bold disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition-all shadow-sm"
+                                className="flex items-center gap-2.5 h-11 px-6 rounded-2xl bg-[#006BFF] hover:bg-[#1A1A2E] active:scale-95 text-white text-[10px] font-black uppercase tracking-widest disabled:bg-slate-100 disabled:text-slate-300 disabled:cursor-not-allowed transition-all shadow-xl shadow-blue-500/20"
                             >
-                                <Plus className="w-4 h-4" /> Schedule New Run
+                                <Plus className="w-4 h-4 stroke-[3px]" /> Manifest New Run
                             </button>
                             <button onClick={openEdit}
-                                className="flex items-center gap-2 h-9 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-bold transition-all">
-                                <Pencil className="w-3.5 h-3.5" /> Edit
+                                className="flex items-center gap-2.5 h-11 px-6 rounded-2xl border border-slate-100 bg-white hover:bg-[#F8FAFF] text-slate-600 text-[10px] font-black uppercase tracking-widest transition-all shadow-sm">
+                                <Pencil className="w-4 h-4 stroke-[3px]" /> Config
                             </button>
                             <button onClick={() => window.open(workshop?.googleMeetLink)}
-                                className="flex items-center gap-2 h-9 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-sm font-bold transition-all shadow-sm">
-                                <ExternalLink className="w-3.5 h-3.5" /> Join Session
+                                className="flex items-center gap-2.5 h-11 px-6 rounded-2xl bg-[#1A1A2E] hover:bg-[#006BFF] active:scale-95 text-white text-[10px] font-black uppercase tracking-widest transition-all shadow-xl shadow-navy-900/10">
+                                <ExternalLink className="w-4 h-4 stroke-[3px]" /> Uplink
                             </button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div className="max-w-6xl mx-auto px-6 py-6 space-y-5">
+            <div className="max-w-7xl mx-auto px-10 py-10 space-y-8">
                 {workshop?.type === 'marketing' && (
-                    <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 animate-in fade-in slide-in-from-top-4 duration-500">
-                        <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                    <div className="bg-blue-50/50 border border-blue-100 rounded-[32px] p-6 flex items-start gap-4 animate-in fade-in slide-in-from-top-4 duration-700 shadow-sm">
+                        <div className="w-10 h-10 rounded-2xl bg-[#006BFF] flex items-center justify-center shrink-0">
+                            <AlertTriangle className="w-5 h-5 text-white fill-current" />
+                        </div>
                         <div>
-                            <p className="text-sm font-bold text-amber-800">Marketing Draft Workshop</p>
-                            <p className="text-xs text-amber-700 mt-1 leading-relaxed">
-                                This workshop was created directly in the database. Formal session details like Google Meet links and seat limits are not yet configured. 
-                                <strong> Custom approval emails</strong> are recommended to provide payment and joining details manually.
+                            <p className="text-xs font-black text-[#1A1A2E] uppercase tracking-widest">Legacy Marketing Entry Detected</p>
+                            <p className="text-[10px] text-[#006BFF] font-black uppercase tracking-wider mt-1.5 leading-relaxed opacity-80">
+                                Formal parameters (uplink, capacity) are unconfigured. Manual intervention required via <strong>Custom Approval Manifest</strong>.
                             </p>
                         </div>
                     </div>
                 )}
 
-                {/* ══════════════════════════════════════════════
-                    INFO STRIP — 3 key facts in one scannable row
-                ══════════════════════════════════════════════ */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="flex items-center gap-3 bg-white rounded-2xl border border-slate-100 px-5 py-4 shadow-sm">
-                        <div className="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0"><Calendar className="w-4 h-4 text-indigo-600" /></div>
+                {/* Operational Details Strip */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="flex items-center gap-4 bg-white rounded-[32px] border border-slate-100 px-6 py-6 shadow-sm group hover:shadow-xl hover:shadow-blue-500/5 transition-all">
+                        <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center shrink-0 transition-transform group-hover:scale-110 shadow-inner"><Calendar className="w-5 h-5 text-[#006BFF]" /></div>
                         <div className="min-w-0">
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Latest Session</p>
-                            <p className="text-sm font-bold text-slate-800 truncate">
+                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">Deployment sequence</p>
+                            <p className="text-[11px] font-black text-[#1A1A2E] uppercase tracking-tight truncate">
                                 {currentSession
                                     ? new Date(currentSession.scheduledAt).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
-                                    : "—"}
+                                    : "OFFLINE"}
                             </p>
                         </div>
                     </div>
-                    <div className="flex items-center gap-3 bg-white rounded-2xl border border-slate-100 px-5 py-4 shadow-sm">
-                        <div className="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0"><Video className="w-4 h-4 text-emerald-600" /></div>
+                    <div className="flex items-center gap-4 bg-white rounded-[32px] border border-slate-100 px-6 py-6 shadow-sm group hover:shadow-xl hover:shadow-blue-500/5 transition-all">
+                        <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center shrink-0 transition-transform group-hover:scale-110 shadow-inner"><Video className="w-5 h-5 text-[#1A1A2E]" /></div>
                         <div className="min-w-0 flex-1">
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Meet Link</p>
+                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">Signal Node (GMeet)</p>
                             <a href={workshop?.googleMeetLink} target="_blank" rel="noreferrer"
-                                className="text-sm font-bold text-indigo-600 hover:underline truncate block">{workshop?.googleMeetLink || "Not set"}</a>
+                                className="text-[11px] font-black text-[#006BFF] uppercase tracking-widest hover:underline truncate block">{workshop?.googleMeetLink?.replace('https://', '') || "UNLINKED"}</a>
                         </div>
                     </div>
-                    <div className="flex items-center gap-3 bg-white rounded-2xl border border-slate-100 px-5 py-4 shadow-sm">
-                        <div className="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center shrink-0"><Users className="w-4 h-4 text-amber-600" /></div>
+                    <div className="flex items-center gap-4 bg-white rounded-[32px] border border-slate-100 px-6 py-6 shadow-sm group hover:shadow-xl hover:shadow-blue-500/5 transition-all">
+                        <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center shrink-0 transition-transform group-hover:scale-110 shadow-inner"><Users className="w-5 h-5 text-[#006BFF]" /></div>
                         <div>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Capacity</p>
-                            <p className="text-sm font-bold text-slate-800">{workshop?.maxSeats ? `${workshop.maxSeats} seats` : "Unlimited"}</p>
+                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">Node Capacity</p>
+                            <p className="text-[11px] font-black text-[#1A1A2E] uppercase tracking-widest">{workshop?.maxSeats ? `${workshop.maxSeats} UNITS` : "UNLIMITED"}</p>
                         </div>
                     </div>
                 </div>
 
-                {/* ══════════════════════════════════════════════
-                    STAT CHIPS — at a glance application counts
-                ══════════════════════════════════════════════ */}
-                <div className="flex items-center gap-3 flex-wrap">
-                    <span className="flex items-center gap-2 px-4 py-2 rounded-full bg-amber-50 border border-amber-100 text-amber-700 text-sm font-bold">
-                        <Clock className="w-3.5 h-3.5" /> {pending.length} Pending
+                {/* Real-time Status Chips */}
+                <div className="flex items-center gap-4 flex-wrap">
+                    <span className="flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-blue-50/50 border border-blue-100 text-[#006BFF] text-[10px] font-black uppercase tracking-widest shadow-sm">
+                        <Clock className="w-4 h-4 opacity-70" /> {pending.length} QUEUED
                     </span>
-                    <span className="flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 text-sm font-bold">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> {approved.length} Approved
+                    <span className="flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-blue-600 text-white text-[10px] font-black uppercase tracking-widest shadow-xl shadow-blue-500/20">
+                        <CheckCircle2 className="w-4 h-4" /> {approved.length} DEPLOYED
                     </span>
-                    <span className="flex items-center gap-2 px-4 py-2 rounded-full bg-red-50 border border-red-100 text-red-600 text-sm font-bold">
-                        <XCircle className="w-3.5 h-3.5" /> {rejected.length} Rejected
+                    <span className="flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-slate-50 border border-slate-100 text-slate-400 text-[10px] font-black uppercase tracking-widest">
+                        <XCircle className="w-4 h-4 opacity-40" /> {rejected.length} TERMINATED
                     </span>
 
                     {/* session run pills — right side */}
                     {sessions.length > 1 && (
-                        <div className="ml-auto flex items-center gap-1.5">
-                            <span className="text-xs font-bold text-slate-400 mr-1">Viewing run:</span>
+                        <div className="ml-auto flex items-center gap-2">
+                            <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest mr-2">Signal History:</span>
                             {sessions.map((s: any, i: number) => (
                                 <button key={s.sessionId}
                                     onClick={() => setSelectedSessionId(s.sessionId)}
-                                    className={`h-7 px-3 rounded-full text-xs font-black transition-all ${activeSessionId === s.sessionId ? "bg-indigo-600 text-white shadow-sm" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"}`}>
-                                    Run {s.sessionNo}{i === 0 ? " ★" : ""}
+                                    className={`h-8 px-4 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all ${activeSessionId === s.sessionId ? "bg-[#1A1A2E] text-white shadow-lg" : "bg-white border border-slate-100 text-slate-400 hover:text-[#006BFF] hover:bg-blue-50"}`}>
+                                    Node {s.sessionNo}{i === 0 ? " ★" : ""}
                                 </button>
                             ))}
                         </div>
@@ -356,14 +354,14 @@ export default function WorkshopDetailPage() {
                 {/* ══════════════════════════════════════════════
                     SECTION SWITCHER (Submissions / Questions)
                 ══════════════════════════════════════════════ */}
-                <div className="flex items-center gap-1 border-b border-slate-100">
+                <div className="flex items-center gap-2 border-b border-slate-100 px-2 mt-4">
                     {(["submissions", "questions"] as const).map((tab) => (
                         <button key={tab} onClick={() => setActiveSection(tab)}
-                            className={`relative pb-3 px-5 text-sm font-bold transition-all ${activeSection === tab ? "text-indigo-600" : "text-slate-400 hover:text-slate-700"}`}>
-                            {tab === "submissions" ? "Learner Applications" : "Form Questions"}
-                            {activeSection === tab && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600 rounded-full" />}
+                            className={`relative pb-4 px-6 text-[10px] font-black uppercase tracking-widest transition-all ${activeSection === tab ? "text-[#006BFF]" : "text-slate-400 hover:text-slate-600"}`}>
+                            {tab === "submissions" ? "Signal Ingress" : "Encryption Logic"}
+                            {activeSection === tab && <span className="absolute bottom-[-1px] left-0 right-0 h-1 bg-[#006BFF] rounded-full shadow-[0_0_12px_#006BFF]" />}
                             {tab === "submissions" && pending.length > 0 && activeSection !== "submissions" && (
-                                <span className="ml-1.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-amber-400 text-white text-[9px] font-black">{pending.length}</span>
+                                <span className="ml-2 inline-flex items-center justify-center w-5 h-5 rounded-lg bg-[#006BFF] text-white text-[9px] font-black shadow-lg shadow-blue-500/20">{pending.length}</span>
                             )}
                         </button>
                     ))}
@@ -373,114 +371,122 @@ export default function WorkshopDetailPage() {
                     PENDING ALERT BANNER (only when there are pending)
                 ══════════════════════════════════════════════ */}
                 {activeSection === "submissions" && pending.length > 0 && (
-                    <div className="flex items-center gap-3 px-5 py-3 bg-amber-50 border border-amber-200 rounded-2xl">
-                        <Clock className="w-4 h-4 text-amber-500 shrink-0" />
-                        <p className="text-sm font-semibold text-amber-800">
-                            <span className="font-black">{pending.length} application{pending.length > 1 ? "s" : ""} waiting for your review.</span>
-                        </p>
+                    <div className="flex items-center gap-4 px-8 py-5 bg-blue-50/50 border border-blue-100 rounded-[32px] mx-1 shadow-sm">
+                        <div className="w-10 h-10 rounded-2xl bg-[#006BFF] flex items-center justify-center shrink-0 shadow-lg shadow-blue-500/10">
+                            <Clock className="w-5 h-5 text-white stroke-[3px]" />
+                        </div>
+                        <div>
+                            <p className="text-xs font-black text-[#1A1A2E] uppercase tracking-tight">Critical Review Required</p>
+                            <p className="text-[10px] text-[#006BFF] font-black uppercase tracking-widest mt-1 opacity-70">
+                                {pending.length} entities are awaiting authorization protocols.
+                            </p>
+                        </div>
                     </div>
                 )}
 
                 {/* ══════════════════════════════════════════════
                     MAIN CONTENT PANEL
                 ══════════════════════════════════════════════ */}
-                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                <div className="bg-white rounded-[40px] border border-slate-100 shadow-2xl shadow-blue-500/[0.02] overflow-hidden">
 
                     {/* SUBMISSIONS */}
                     {activeSection === "submissions" && (
                         <>
                             {rLoading ? (
-                                <div className="py-24 flex items-center justify-center"><Loader2 className="w-7 h-7 animate-spin text-indigo-200" /></div>
+                                <div className="py-32 flex flex-col items-center justify-center gap-4">
+                                    <Loader2 className="w-10 h-10 animate-spin text-blue-100" />
+                                    <p className="text-[9px] font-black text-slate-300 uppercase tracking-widest">Scanning Uplink…</p>
+                                </div>
                             ) : registrations.length === 0 ? (
-                                <div className="py-24 flex flex-col items-center justify-center gap-4 text-center">
-                                    <div className="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center">
-                                        <Mail className="w-8 h-8 text-slate-200" />
+                                <div className="py-32 flex flex-col items-center justify-center gap-8 text-center px-10">
+                                    <div className="w-24 h-24 rounded-[40px] bg-slate-50 border border-slate-100 flex items-center justify-center shadow-inner">
+                                        <Mail className="w-10 h-10 text-slate-200" />
                                     </div>
-                                    <div>
-                                        <p className="font-black text-slate-700 text-lg">No applications yet</p>
-                                        <p className="text-slate-400 text-sm mt-1">When learners sign up, their applications appear here.</p>
+                                    <div className="space-y-3">
+                                        <p className="font-black text-[#1A1A2E] text-2xl uppercase tracking-tighter leading-none">Vacuum Detected</p>
+                                        <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest max-w-[240px] leading-relaxed opacity-60 mx-auto">No inbound signals detected from potential learners yet.</p>
                                     </div>
                                 </div>
                             ) : (
                                 <table className="w-full text-sm">
                                     <thead>
-                                        <tr className="border-b border-slate-100 bg-slate-50">
-                                            <th className="text-left text-[11px] font-black uppercase tracking-widest text-slate-400 px-6 py-3.5">Learner</th>
-                                            <th className="text-left text-[11px] font-black uppercase tracking-widest text-slate-400 py-3.5">College</th>
-                                            <th className="text-center text-[11px] font-black uppercase tracking-widest text-slate-400 py-3.5">Status</th>
-                                            <th className="text-right text-[11px] font-black uppercase tracking-widest text-slate-400 px-6 py-3.5">Actions</th>
+                                        <tr className="border-b border-slate-100 bg-slate-50/50">
+                                            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-10 py-5">Learner Node</th>
+                                            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 py-5">Academic Affiliation</th>
+                                            <th className="text-center text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 py-5">Operational Status</th>
+                                            <th className="text-right text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-10 py-5">Protocols</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
+                                    <tbody className="divide-y divide-slate-50">
                                         {registrations.map((reg) => (
                                             <tr key={reg.registrationId}
-                                                className="border-b border-slate-50 hover:bg-indigo-50/30 transition-colors group cursor-default">
-                                                <td className="px-6 py-4">
-                                                    <div className="flex items-center gap-3">
+                                                className="hover:bg-[#F8FAFF] transition-all group cursor-default">
+                                                <td className="px-10 py-6">
+                                                    <div className="flex items-center gap-4">
                                                         {/* Avatar with initial */}
-                                                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-400 to-violet-500 flex items-center justify-center text-white font-black text-sm shrink-0">
+                                                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#006BFF] to-[#1A1A2E] flex items-center justify-center text-white font-black text-lg shrink-0 shadow-lg shadow-blue-500/10">
                                                             {reg.fullName.charAt(0).toUpperCase()}
                                                         </div>
                                                         <div>
-                                                            <p className="font-bold text-slate-800">{reg.fullName}</p>
-                                                            <p className="text-xs text-slate-400">{reg.email}</p>
+                                                            <p className="font-black text-[#1A1A2E] text-sm uppercase tracking-tight">{reg.fullName}</p>
+                                                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5 opacity-60">{reg.email}</p>
                                                         </div>
                                                     </div>
                                                 </td>
-                                                <td className="py-4">
-                                                    <p className="text-sm text-slate-600 font-medium">{reg.collegeName}</p>
+                                                <td className="py-6">
+                                                    <p className="text-[10px] text-slate-600 font-black uppercase tracking-tight leading-relaxed max-w-[200px]">{reg.collegeName}</p>
                                                     {/* View Answers button */}
                                                     <button
-                                                        className="mt-1 flex items-center gap-1 text-[11px] font-bold text-indigo-500 hover:text-indigo-700 transition-colors"
+                                                        className="mt-2 flex items-center gap-2 text-[9px] font-black text-[#006BFF] hover:text-[#1A1A2E] uppercase tracking-widest transition-all px-0"
                                                         onClick={() => setViewAnswersReg(reg)}
                                                     >
-                                                        <Info className="w-3 h-3" /> View answers
+                                                        <Info className="w-3.5 h-3.5" /> Decode Manifest
                                                     </button>
 
                                                 </td>
-                                                <td className="py-4 text-center">
-                                                    <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider ${reg.status === "approved" ? "bg-emerald-100 text-emerald-700" : reg.status === "rejected" ? "bg-red-100 text-red-600" : "bg-amber-100 text-amber-700"}`}>
+                                                <td className="py-6 text-center">
+                                                    <span className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest border ${reg.status === "approved" ? "bg-blue-50 text-[#006BFF] border-blue-100" : reg.status === "rejected" ? "bg-slate-50 text-slate-400 border-slate-100" : "bg-blue-600 text-white border-blue-600 shadow-lg shadow-blue-500/20"}`}>
                                                         {reg.status === "approved" ? <CheckCircle2 className="w-3 h-3" /> : reg.status === "rejected" ? <XCircle className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-                                                        {reg.status === "assessed" ? "pending" : reg.status}
+                                                        {reg.status === "assessed" ? "queued" : reg.status}
                                                     </span>
                                                 </td>
-                                                <td className="px-6 py-4 text-right">
-                                                    <div className="flex items-center justify-end gap-2">
+                                                <td className="px-10 py-6 text-right">
+                                                    <div className="flex items-center justify-end gap-3">
                                                         {(reg.status === "pending" || reg.status === "assessed") ? (
 
                                                             <>
                                                                 <button
-                                                                    title="Reject"
+                                                                    title="Terminate"
                                                                     onClick={() => statusM.mutate({ regId: reg.registrationId, status: "rejected" })}
                                                                     disabled={statusM.isPending}
-                                                                    className="flex items-center gap-1.5 h-8 px-3 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 text-xs font-bold transition-colors">
-                                                                    <X className="w-3.5 h-3.5" /> Reject
+                                                                    className="flex items-center gap-2 h-9 px-4 rounded-xl border border-slate-100 text-slate-400 hover:text-red-500 hover:bg-red-50 hover:border-red-100 text-[10px] font-black uppercase tracking-widest transition-all">
+                                                                    <X className="w-4 h-4 stroke-[3px]" /> Reject
                                                                 </button>
                                                                 <button
-                                                                    title="Approve"
+                                                                    title="Authorize"
                                                                     onClick={() => {
                                                                         if (workshop?.type === 'marketing') {
                                                                             setCustomApprovalReg(reg);
                                                                             setCustomEmailContent(`
-<div style="font-family: sans-serif; line-height: 1.6; color: #333;">
-    <h2 style="color: #4F46E5;">Congratulations! 🎉</h2>
+<div style="font-family: sans-serif; line-height: 1.6; color: #1A1A2E;">
+    <h2 style="color: #006BFF;">SIGNAL AUTHORIZED 🎉</h2>
     <p>Hi ${reg.fullName},</p>
-    <p>Your application for the workshop <strong>"${workshop?.offering.title}"</strong> has been approved.</p>
+    <p>Your manifestation for the session <strong>"${workshop?.offering.title}"</strong> has been successfully authorized.</p>
     
-    <div style="background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; margin: 20px 0;">
-        <p style="margin: 0; color: #64748b; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.05em;">Payment Instructions</p>
-        <p style="margin: 10px 0 0 0;">Please complete the payment to secure your seat. You can use the link or QR code below:</p>
-        <p style="margin: 10px 0 0 0; font-weight: bold; color: #4F46E5;">[PASTE YOUR PAYMENT LINK HERE]</p>
+    <div style="background: #F8FAFF; padding: 24px; border-radius: 16px; border: 1px solid #E2E8F0; margin: 24px 0;">
+        <p style="margin: 0; color: #94A3B8; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.2em;">Operational Protocol</p>
+        <p style="margin: 12px 0 0 0; font-size: 14px;">Secure your node position by completing the transaction below:</p>
+        <p style="margin: 16px 0 0 0; font-weight: 900; color: #006BFF; font-size: 16px; text-decoration: none;">[PASTE YOUR SECURE TRANSACTION LINK HERE]</p>
     </div>
 
-    <div style="background: #f0fdf4; padding: 20px; border-radius: 12px; border: 1px solid #bbf7d0; margin: 20px 0;">
-        <p style="margin: 0; color: #166534; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.05em;">Joining Details</p>
-        <p style="margin: 10px 0 0 0;">Once payment is verified, you can join using this link:</p>
-        <p style="margin: 10px 0 0 0; font-weight: bold; color: #059669;">[PASTE GOOGLE MEET LINK HERE]</p>
+    <div style="background: #006BFF; padding: 24px; border-radius: 16px; margin: 24px 0; color: #FFFFFF;">
+        <p style="margin: 0; opacity: 0.7; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.2em;">Direct Uplink</p>
+        <p style="margin: 12px 0 0 0; font-size: 14px;">Once manifesting is complete, uplink via:</p>
+        <p style="margin: 16px 0 0 0; font-weight: 900; color: #FFFFFF; font-size: 16px;">[PASTE GOOGLE MEET LINK HERE]</p>
     </div>
 
-    <p>If you have any questions, feel free to reply to this email.</p>
-    <p>Best regards,<br/>Otto Learn Team</p>
+    <p style="font-size: 12px; color: #94A3B8;">Transmission ending. Prepare for session start.</p>
+    <p style="font-weight: 900; color: #1A1A2E;">Best regards,<br/>ASCEND COMMAND</p>
 </div>
                                                                             `.trim());
                                                                             setIsCustomApprovalModalOpen(true);
@@ -489,12 +495,15 @@ export default function WorkshopDetailPage() {
                                                                         }
                                                                     }}
                                                                     disabled={statusM.isPending}
-                                                                    className="flex items-center gap-1.5 h-8 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition-colors">
-                                                                    <Check className="w-3.5 h-3.5" /> Approve
+                                                                    className="flex items-center gap-2 h-9 px-5 rounded-xl bg-[#006BFF] hover:bg-[#1A1A2E] text-white text-[10px] font-black uppercase tracking-widest transition-all shadow-lg shadow-blue-500/20">
+                                                                    <Check className="w-4 h-4 stroke-[3px]" /> Approve
                                                                 </button>
                                                             </>
                                                         ) : (
-                                                            <span className="text-xs text-slate-300 font-bold">Done</span>
+                                                            <div className="flex items-center gap-2 px-3 py-1 bg-slate-50 rounded-lg">
+                                                                <span className="text-[9px] text-slate-300 font-black uppercase tracking-widest">Protocol Stored</span>
+                                                                <CheckCircle2 className="w-3 h-3 text-slate-200" />
+                                                            </div>
                                                         )}
                                                     </div>
                                                 </td>
@@ -508,28 +517,30 @@ export default function WorkshopDetailPage() {
 
                     {/* QUESTIONS */}
                     {activeSection === "questions" && (
-                        <div className="p-6">
+                        <div className="px-10 py-12">
                             {(workshop?.offering.questions ?? []).length === 0 ? (
-                                <div className="py-20 flex flex-col items-center gap-3 text-center">
-                                    <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center">
-                                        <ClipboardList className="w-7 h-7 text-slate-200" />
+                                <div className="py-20 flex flex-col items-center gap-6 text-center">
+                                    <div className="w-16 h-16 rounded-[24px] bg-slate-50 border border-slate-100 flex items-center justify-center">
+                                        <ClipboardList className="w-8 h-8 text-slate-200" />
                                     </div>
-                                    <p className="font-black text-slate-600">No questions yet</p>
-                                    <p className="text-slate-400 text-sm">Click <strong>Edit</strong> at the top to add application questions.</p>
+                                    <div className="space-y-1.5">
+                                        <p className="font-black text-[#1A1A2E] text-xl uppercase tracking-tighter">No Logic Nodes Manifested</p>
+                                        <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest opacity-60">Click <strong>CONFIG</strong> in the header to initialize encryption logic.</p>
+                                    </div>
                                 </div>
                             ) : (
-                                <div className="grid md:grid-cols-2 gap-3">
+                                <div className="grid md:grid-cols-2 gap-4">
                                     {workshop?.offering.questions.map((q: any) => (
-                                        <div key={q.questionId} className="p-4 bg-slate-50 border border-slate-100 rounded-xl hover:border-indigo-100 transition-colors">
-                                            <div className="flex items-center gap-2 mb-2">
-                                                <span className="w-5 h-5 rounded-md bg-indigo-100 text-indigo-600 text-[10px] font-black flex items-center justify-center shrink-0">{q.questionNumber}</span>
-                                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{q.questionType === "mcq" ? "Multiple Choice" : "Short Answer"}</span>
+                                        <div key={q.questionId} className="p-6 bg-white border border-slate-100 rounded-[28px] hover:border-[#006BFF]/30 hover:shadow-xl hover:shadow-blue-500/5 transition-all group">
+                                            <div className="flex items-center gap-3 mb-4">
+                                                <span className="w-7 h-7 rounded-lg bg-blue-50 text-[#006BFF] text-[10px] font-black flex items-center justify-center shrink-0 border border-blue-100 shadow-sm">{q.questionNumber}</span>
+                                                <span className="text-[9px] font-black text-slate-300 group-hover:text-[#006BFF] transition-colors uppercase tracking-[0.2em]">{q.questionType === "mcq" ? "Multichannel boolean" : "Alpha-numeric stream"}</span>
                                             </div>
-                                            <p className="text-sm font-semibold text-slate-800 leading-relaxed">{q.questionText}</p>
+                                            <p className="text-xs font-black text-[#1A1A2E] leading-relaxed uppercase tracking-tight">{q.questionText}</p>
                                             {q.questionType === "mcq" && Array.isArray(q.mcqOptions) && (
-                                                <div className="flex flex-wrap gap-1.5 mt-3">
+                                                <div className="flex flex-wrap gap-2 mt-4">
                                                     {q.mcqOptions.map((opt: string, i: number) => (
-                                                        <span key={i} className="px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-500">{opt}</span>
+                                                        <span key={i} className="px-3 py-1.5 bg-[#F8FAFF] border border-slate-50 rounded-xl text-[9px] font-black text-slate-400 uppercase tracking-widest">{opt}</span>
                                                     ))}
                                                 </div>
                                             )}
@@ -539,60 +550,59 @@ export default function WorkshopDetailPage() {
                             )}
                         </div>
                     )}
-                </div>
             </div>
+        </div>
+    </div>
 
-            {/* ══════════════════════════════════════════════
-                SCHEDULE NEW RUN DIALOG
-            ══════════════════════════════════════════════ */}
+            {/* ── SCHEDULE NEW RUN DIALOG ── */}
             <Dialog open={showSchedule} onOpenChange={(o) => !o && setShowSchedule(false)}>
-                <DialogContent className="max-w-md">
-                    <DialogHeader>
-                        <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-xl bg-indigo-100 flex items-center justify-center"><Calendar className="w-4 h-4 text-indigo-600" /></div>
+                <DialogContent className="max-w-md bg-white border-0 rounded-[40px] shadow-2xl p-8">
+                    <DialogHeader className="mb-6">
+                        <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center shadow-inner"><Calendar className="w-5 h-5 text-[#006BFF]" /></div>
                             <div>
-                                <DialogTitle className="font-black text-slate-800">Schedule New Run</DialogTitle>
-                                <p className="text-xs text-slate-400 mt-0.5">Previous sessions & their registrations are safe.</p>
+                                <DialogTitle className="text-xl font-black text-[#1A1A2E] uppercase tracking-tighter">Manifest New Run</DialogTitle>
+                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Initialize secondary operational node.</p>
                             </div>
                         </div>
                     </DialogHeader>
-                    <div className="space-y-4 pt-1">
-                        <div>
-                            <label className="block text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1">Date & Time *</label>
+                    <div className="space-y-6">
+                        <div className="space-y-1.5">
+                            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Sequence Start (Date/Time) *</label>
                             <input type="datetime-local" value={newDate} onChange={(e) => setNewDate(e.target.value)}
-                                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400" />
+                                className="w-full h-12 px-5 rounded-2xl border border-slate-100 bg-[#F8FAFF] text-[11px] font-black text-[#1A1A2E] uppercase tracking-wider outline-none focus:ring-2 focus:ring-[#006BFF]/20 focus:border-[#006BFF] transition-all" />
                         </div>
-                        <div>
-                            <label className="block text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1">Google Meet Link</label>
+                        <div className="space-y-1.5">
+                            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Signal Node (GMeet)</label>
                             <input type="url" value={newRunForm.googleMeetLink} onChange={(e) => setNewRunForm({ ...newRunForm, googleMeetLink: e.target.value })}
-                                placeholder="https://meet.google.com/..."
-                                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400" />
+                                placeholder="HTTPS://MEET.GOOGLE.COM/..."
+                                className="w-full h-12 px-5 rounded-2xl border border-slate-100 bg-[#F8FAFF] text-[11px] font-black text-[#1A1A2E] uppercase tracking-wider outline-none focus:ring-2 focus:ring-[#006BFF]/20 focus:border-[#006BFF] transition-all placeholder:opacity-30" />
                         </div>
-                        <div>
-                            <label className="block text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1">Max Seats <span className="normal-case font-medium text-slate-300">(optional)</span></label>
+                        <div className="space-y-1.5">
+                            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Subscriber Limit <span className="normal-case opacity-40 font-medium">(optional)</span></label>
                             <input type="number" value={newRunForm.maxSeats} onChange={(e) => setNewRunForm({ ...newRunForm, maxSeats: e.target.value })}
-                                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400" />
+                                className="w-full h-12 px-5 rounded-2xl border border-slate-100 bg-[#F8FAFF] text-[11px] font-black text-[#1A1A2E] uppercase tracking-wider outline-none focus:ring-2 focus:ring-[#006BFF]/20 focus:border-[#006BFF] transition-all" />
                         </div>
 
-                        <div className="pt-2 border-t border-slate-100">
-                            <div className="flex items-center justify-between mb-2">
-                                <p className="text-[11px] font-black uppercase tracking-wider text-slate-400">Questions</p>
-                                <button onClick={addNQ} className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-800"><Plus className="w-3 h-3" />Add</button>
+                        <div className="pt-4 border-t border-slate-50">
+                            <div className="flex items-center justify-between mb-4">
+                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Encryption Logic</p>
+                                <button onClick={addNQ} className="flex items-center gap-2 text-[9px] font-black text-[#006BFF] hover:text-[#1A1A2E] uppercase tracking-widest"><Plus className="w-3.5 h-3.5 stroke-[3px]" /> Append</button>
                             </div>
-                            <div className="space-y-2 max-h-36 overflow-y-auto">
+                            <div className="space-y-3 max-h-48 overflow-y-auto pr-1">
                                 {newQs.map((q, idx) => (
-                                    <div key={q.id} className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-2 group relative">
-                                        <button onClick={() => removeNQ(q.id)} className="absolute top-2 right-2 text-slate-300 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"><Trash2 className="w-3.5 h-3.5" /></button>
-                                        <input value={q.text} onChange={(e) => updateNQ(q.id, "text", e.target.value)} placeholder={`Question ${idx + 1}`}
-                                            className="w-full bg-transparent text-sm font-semibold text-slate-700 outline-none placeholder:text-slate-300 pr-6" />
+                                    <div key={q.id} className="p-4 bg-[#F8FAFF] rounded-2xl border border-slate-50 space-y-3 group relative transition-all hover:border-blue-100">
+                                        <button onClick={() => removeNQ(q.id)} className="absolute top-3 right-3 text-slate-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"><Trash2 className="w-4 h-4" /></button>
+                                        <input value={q.text} onChange={(e) => updateNQ(q.id, "text", e.target.value)} placeholder={`FIELD ${idx + 1} LABEL`}
+                                            className="w-full bg-transparent text-[11px] font-black text-[#1A1A2E] uppercase tracking-tight outline-none placeholder:opacity-20 pr-8" />
                                         <div className="flex gap-2">
-                                            <select value={q.type} onChange={(e) => updateNQ(q.id, "type", e.target.value)} className="bg-white border border-slate-200 text-xs rounded-md px-2 py-1 outline-none font-semibold text-slate-600">
-                                                <option value="text">Short Answer</option>
-                                                <option value="mcq">Multiple Choice</option>
+                                            <select value={q.type} onChange={(e) => updateNQ(q.id, "type", e.target.value)} className="bg-white border border-slate-100 text-[9px] rounded-xl px-3 py-1.5 outline-none font-black text-slate-500 uppercase tracking-widest cursor-pointer hover:border-blue-200">
+                                                <option value="text">SHORT ANSWER</option>
+                                                <option value="mcq">MULTICHOICE</option>
                                             </select>
                                             {q.type === "mcq" && (
-                                                <input value={q.options} onChange={(e) => updateNQ(q.id, "options", e.target.value)} placeholder="opt1, opt2…"
-                                                    className="flex-1 text-xs bg-white border border-slate-200 rounded-md px-2 py-1 outline-none font-medium text-slate-600" />
+                                                <input value={q.options} onChange={(e) => updateNQ(q.id, "options", e.target.value)} placeholder="OPT1, OPT2…"
+                                                    className="flex-1 text-[9px] bg-white border border-slate-100 rounded-xl px-3 py-1.5 outline-none font-black text-[#006BFF] uppercase tracking-widest placeholder:opacity-20" />
                                             )}
                                         </div>
                                     </div>
@@ -600,119 +610,136 @@ export default function WorkshopDetailPage() {
                             </div>
                         </div>
 
-                        <div className="flex gap-2 pt-1">
-                            <button onClick={() => setShowSchedule(false)} className="flex-1 h-10 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors">Cancel</button>
+                        <div className="flex gap-3 pt-2">
+                            <button onClick={() => setShowSchedule(false)} className="flex-1 h-12 rounded-2xl border border-slate-100 text-[10px] font-black text-slate-400 hover:text-slate-600 hover:bg-[#F8FAFF] uppercase tracking-widest transition-all">Abort</button>
                             <button onClick={() => scheduleM.mutate()} disabled={!newDate || scheduleM.isPending}
-                                className="flex-1 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-bold transition-colors">
-                                {scheduleM.isPending ? "Scheduling…" : "🚀 Schedule"}
+                                className="flex-[2] h-12 rounded-2xl bg-[#006BFF] hover:bg-[#1A1A2E] disabled:opacity-30 text-white text-[10px] font-black uppercase tracking-widest transition-all shadow-xl shadow-blue-500/20">
+                                {scheduleM.isPending ? "Manifesting…" : "🚀 Commit Node"}
                             </button>
                         </div>
                     </div>
                 </DialogContent>
             </Dialog>
 
-            {/* ══════════════════════════════════════════════
-                EDIT WORKSHOP DIALOG
-            ══════════════════════════════════════════════ */}
+            {/* ── NODE CONFIG DIALOG ── */}
             <Dialog open={showEdit} onOpenChange={(o) => !o && setShowEdit(false)}>
-                <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-                    <DialogHeader>
-                        <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-xl bg-indigo-100 flex items-center justify-center"><Pencil className="w-4 h-4 text-indigo-600" /></div>
+                <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto bg-white border-0 rounded-[40px] shadow-2xl p-10">
+                    <DialogHeader className="mb-8">
+                        <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center shadow-inner text-[#1A1A2E]"><Pencil className="w-5 h-5 stroke-[3px]" /></div>
                             <div>
-                                <DialogTitle className="font-black text-slate-800">Edit Workshop</DialogTitle>
-                                <p className="text-xs text-slate-400 mt-0.5">Date/link changes auto-email approved learners.</p>
+                                <DialogTitle className="text-2xl font-black text-[#1A1A2E] uppercase tracking-tighter">Node Config</DialogTitle>
+                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Reconfigure operational parameters.</p>
                             </div>
                         </div>
                     </DialogHeader>
 
-                    <div className="space-y-5 pt-1">
+                    <div className="space-y-10">
                         {/* Session details section */}
-                        <div>
-                            <p className="text-[11px] font-black uppercase tracking-widest text-slate-400 mb-3">Session Details</p>
-                            <div className="flex items-start gap-2 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2 mb-3">
-                                <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
-                                <p className="text-[11px] font-medium text-amber-700">Changing date or Meet link automatically emails all approved learners.</p>
+                        <div className="space-y-6">
+                            <div className="flex items-center justify-between">
+                                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#006BFF]">Core parameters</p>
+                                <span className="h-px flex-1 bg-blue-50 ml-6" />
                             </div>
-                            <div className="space-y-3">
+                            
+                            <div className="flex items-start gap-4 bg-blue-50/50 border border-blue-100 rounded-[24px] px-6 py-4">
+                                <AlertTriangle className="w-4 h-4 text-[#006BFF] shrink-0 mt-0.5" />
+                                <p className="text-[9px] font-black text-[#006BFF] uppercase tracking-widest leading-relaxed">Structural changes (date/uplink) auto-broadcast to all authorized nodes.</p>
+                            </div>
+
+                            <div className="space-y-5">
                                 {[
-                                    { label: "Date & Time", type: "datetime-local", value: editForm.scheduledAt, onChange: (v: string) => setEditForm((f) => ({ ...f, scheduledAt: v })) },
-                                    { label: "Google Meet Link", type: "text", value: editForm.googleMeetLink, onChange: (v: string) => setEditForm((f) => ({ ...f, googleMeetLink: v })), placeholder: "https://meet.google.com/..." },
-                                    { label: "Max Seats", type: "number", value: editForm.maxSeats, onChange: (v: string) => setEditForm((f) => ({ ...f, maxSeats: v })), placeholder: "Leave blank for unlimited" },
+                                    { label: "Temporal Sequence", type: "datetime-local", value: editForm.scheduledAt, onChange: (v: string) => setEditForm((f) => ({ ...f, scheduledAt: v })) },
+                                    { label: "Signal Node (Uplink)", type: "text", value: editForm.googleMeetLink, onChange: (v: string) => setEditForm((f) => ({ ...f, googleMeetLink: v })), placeholder: "HTTPS://MEET.GOOGLE.COM/..." },
+                                    { label: "Node Capacity", type: "number", value: editForm.maxSeats, onChange: (v: string) => setEditForm((f) => ({ ...f, maxSeats: v })), placeholder: "UNLIMITED" },
                                 ].map(({ label, type, value, onChange, placeholder }) => (
-                                    <div key={label}>
-                                        <label className="block text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1">{label}</label>
+                                    <div key={label} className="space-y-1.5">
+                                        <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">{label}</label>
                                         <input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-                                            className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400" />
+                                            className="w-full h-12 px-5 rounded-2xl border border-slate-100 bg-[#F8FAFF] text-[11px] font-black text-[#1A1A2E] uppercase tracking-wider outline-none focus:ring-2 focus:ring-[#006BFF]/20 focus:border-[#006BFF] transition-all placeholder:opacity-20" />
                                     </div>
                                 ))}
                             </div>
                             <button onClick={() => updateDetailsM.mutate()} disabled={updateDetailsM.isPending}
-                                className="mt-3 w-full h-10 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-colors">
-                                <Save className="w-4 h-4" /> {updateDetailsM.isPending ? "Saving…" : "Save Details"}
+                                className="w-full h-12 bg-[#1A1A2E] hover:bg-[#006BFF] disabled:opacity-30 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-3 transition-all shadow-xl shadow-blue-500/10">
+                                <Save className="w-4 h-4" /> {updateDetailsM.isPending ? "Syncing…" : "Commit Changes"}
                             </button>
                         </div>
 
-                        <div className="border-t border-slate-100" />
-
                         {/* Questions section */}
-                        <div>
-                            <div className="flex items-center justify-between mb-3">
-                                <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">Application Questions</p>
-                                <button onClick={addEQ} className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-800"><Plus className="w-3 h-3" />Add</button>
+                        <div className="space-y-6">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-4">
+                                    <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#006BFF]">Ingress Logic</p>
+                                    <button onClick={addEQ} className="flex items-center gap-2 text-[9px] font-black text-[#006BFF] hover:text-[#1A1A2E] uppercase tracking-widest transition-colors"><Plus className="w-4 h-4 stroke-[3px]" /> Append</button>
+                                </div>
+                                <span className="h-px flex-1 bg-blue-50 ml-6" />
                             </div>
-                            <p className="text-[11px] text-slate-400 mb-3">Changes only affect future applications.</p>
-                            <div className="space-y-2">
+                            
+                            <p className="text-[9px] font-black text-slate-300 uppercase tracking-widest ml-1">Logic modifications only apply to future ingress signals.</p>
+                            
+                            <div className="space-y-3">
                                 {editQuestions.map((q) => (
-                                    <div key={q.id} className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
-                                        <div className="flex items-center gap-2">
-                                            <span className="w-5 h-5 rounded-md bg-indigo-100 text-indigo-600 text-[10px] font-black flex items-center justify-center shrink-0">{q.number}</span>
-                                            <input value={q.text} onChange={(e) => updateEQ(q.id, "text", e.target.value)} placeholder="Question text…"
-                                                className="flex-1 bg-transparent text-sm font-semibold text-slate-700 outline-none placeholder:text-slate-300" />
-                                            <button onClick={() => removeEQ(q.id)} className="text-slate-300 hover:text-red-400 transition-colors"><Trash2 className="w-4 h-4" /></button>
+                                    <div key={q.id} className="p-5 bg-[#F8FAFF] rounded-[28px] border border-slate-50 space-y-4 group relative hover:border-blue-100 transition-all">
+                                        <div className="flex items-center gap-4">
+                                            <span className="w-7 h-7 rounded-lg bg-white text-[#006BFF] text-[10px] font-black flex items-center justify-center shrink-0 border border-slate-100 shadow-sm">{q.number}</span>
+                                            <input value={q.text} onChange={(e) => updateEQ(q.id, "text", e.target.value)} placeholder="FIELD LABEL…"
+                                                className="flex-1 bg-transparent text-[11px] font-black text-[#1A1A2E] uppercase tracking-tight outline-none placeholder:opacity-20" />
+                                            <button onClick={() => removeEQ(q.id)} className="text-slate-300 hover:text-red-500 transition-all opacity-0 group-hover:opacity-100"><Trash2 className="w-4 h-4" /></button>
                                         </div>
-                                        <div className="flex gap-2 pl-7">
-                                            <select value={q.type} onChange={(e) => updateEQ(q.id, "type", e.target.value)} className="bg-white border border-slate-200 text-xs rounded-md px-2 py-1 outline-none font-semibold text-slate-600">
-                                                <option value="text">Short Answer</option>
-                                                <option value="mcq">Multiple Choice</option>
+                                        <div className="flex gap-3 pl-11">
+                                            <select value={q.type} onChange={(e) => updateEQ(q.id, "type", e.target.value)} className="bg-white border border-slate-100 text-[9px] rounded-xl px-4 py-2 outline-none font-black text-slate-500 uppercase tracking-widest cursor-pointer hover:border-blue-200">
+                                                <option value="text">SHORT ANSWER</option>
+                                                <option value="mcq">MULTICHOICE</option>
                                             </select>
                                             {q.type === "mcq" && (
-                                                <input value={q.options} onChange={(e) => updateEQ(q.id, "options", e.target.value)} placeholder="Options (comma separated)"
-                                                    className="flex-1 bg-white border border-slate-200 rounded-md text-xs px-2 py-1 font-medium text-slate-700 outline-none" />
+                                                <input value={q.options} onChange={(e) => updateEQ(q.id, "options", e.target.value)} placeholder="OPTIONS (SEPARATED BY COMMA)"
+                                                    className="flex-1 bg-white border border-slate-100 rounded-xl text-[9px] px-4 py-2 font-black text-[#006BFF] uppercase tracking-widest outline-none placeholder:opacity-20" />
                                             )}
                                         </div>
                                     </div>
                                 ))}
                             </div>
                             <button onClick={() => updateQsM.mutate()} disabled={updateQsM.isPending}
-                                className="mt-3 w-full h-10 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-colors">
-                                <Save className="w-4 h-4" /> {updateQsM.isPending ? "Saving…" : "Save Questions"}
+                                className="w-full h-12 bg-[#006BFF] hover:bg-[#1A1A2E] disabled:opacity-30 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-3 transition-all shadow-xl shadow-blue-500/20">
+                                <Save className="w-4 h-4" /> {updateQsM.isPending ? "Updating…" : "Deploy New Logic"}
                             </button>
                         </div>
                     </div>
                 </DialogContent>
             </Dialog>
-        </div>
 
-        {/* ── VIEW ANSWERS MODAL ─────────────────────── */}
+        {/* ── INGRESS MANIFEST MODAL ── */}
         <Dialog open={!!viewAnswersReg} onOpenChange={(open) => { if (!open) setViewAnswersReg(null); }}>
-            <DialogContent className="max-w-lg w-full max-h-[80vh] flex flex-col">
-                <DialogHeader>
-                    <DialogTitle className="text-lg font-black text-slate-800">
-                        {viewAnswersReg?.fullName}'s Application
-                    </DialogTitle>
-                    <p className="text-sm text-slate-400">{viewAnswersReg?.email}</p>
+            <DialogContent className="max-w-xl w-full max-h-[85vh] flex flex-col bg-white border-0 rounded-[40px] shadow-2xl p-10">
+                <DialogHeader className="mb-6">
+                    <div className="flex items-center gap-4">
+                        <div className="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center text-[#006BFF] font-black text-xl shadow-inner border border-blue-100/50">
+                            {viewAnswersReg?.fullName.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                            <DialogTitle className="text-2xl font-black text-[#1A1A2E] uppercase tracking-tighter">
+                                Ingress Manifest
+                            </DialogTitle>
+                            <p className="text-[10px] font-black text-[#006BFF] uppercase tracking-widest mt-1 opacity-70">Entity: {viewAnswersReg?.fullName}</p>
+                        </div>
+                    </div>
                 </DialogHeader>
 
                 {/* Answers */}
-                <div className="flex-1 overflow-y-auto space-y-5 py-2 pr-1">
+                <div className="flex-1 overflow-y-auto space-y-6 py-4 pr-2 custom-scrollbar">
                     {(() => {
                         const answersObj: Record<string, string> = viewAnswersReg?.answersJson ?? {};
                         const questions: any[] = workshop?.offering.questions ?? [];
                         const entries = Object.entries(answersObj);
 
                         if (entries.length === 0) {
-                            return <p className="text-sm text-slate-400 text-center py-8">No answers submitted.</p>;
+                            return (
+                                <div className="py-12 flex flex-col items-center justify-center gap-4 opacity-30">
+                                    <ClipboardList className="w-10 h-10" />
+                                    <p className="text-[10px] font-black uppercase tracking-[0.3em]">No logic data found</p>
+                                </div>
+                            );
                         }
 
                         return entries.map(([qId, answerValue], i) => {
@@ -720,15 +747,18 @@ export default function WorkshopDetailPage() {
                             const isText = !q || q.questionType === "text";
                             const opts: string[] = q?.mcqOptions ?? [];
                             return (
-                                <div key={i} className="space-y-1.5">
-                                    <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Q{i + 1}</p>
-                                    <p className="text-sm font-bold text-slate-700">{q?.questionText ?? `Question (ID: ${qId.slice(0, 8)}…)`}</p>
+                                <div key={i} className="space-y-3 bg-[#F8FAFF] p-6 rounded-[28px] border border-slate-50 hover:border-blue-100 transition-all group">
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest group-hover:text-[#006BFF] transition-colors">Fragment {i + 1}</span>
+                                        <span className="h-px flex-1 bg-slate-100" />
+                                    </div>
+                                    <p className="text-[11px] font-black text-[#1A1A2E] uppercase tracking-tight leading-relaxed">{q?.questionText ?? `UNKNOWN_FIELD_${qId.slice(0, 8)}`}</p>
                                     {isText ? (
-                                        <div className="px-3 py-2 bg-slate-50 rounded-lg text-sm text-slate-600 border border-slate-100">{answerValue}</div>
+                                        <div className="px-5 py-4 bg-white rounded-2xl text-[11px] font-black text-[#006BFF] uppercase tracking-wider border border-slate-100 shadow-sm">{answerValue}</div>
                                     ) : (
-                                        <div className="flex flex-wrap gap-1.5">
+                                        <div className="flex flex-wrap gap-2">
                                             {opts.map((opt, j) => (
-                                                <span key={j} className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${opt === answerValue ? "bg-indigo-500 text-white border-indigo-500" : "bg-white text-slate-400 border-slate-200"}`}>{opt}</span>
+                                                <span key={j} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest border transition-all ${opt === answerValue ? "bg-[#006BFF] text-white border-[#006BFF] shadow-lg shadow-blue-500/20" : "bg-white text-slate-300 border-slate-100"}`}>{opt}</span>
                                             ))}
                                         </div>
                                     )}
@@ -740,79 +770,83 @@ export default function WorkshopDetailPage() {
 
                 {/* Action buttons */}
                 {(viewAnswersReg?.status === "pending" || viewAnswersReg?.status === "assessed") && (
-                    <div className="flex gap-3 pt-4 border-t border-slate-100">
+                    <div className="flex gap-4 pt-8 border-t border-slate-50 mt-4">
                         <button
                             onClick={() => { statusM.mutate({ regId: viewAnswersReg!.registrationId, status: "rejected" }); setViewAnswersReg(null); }}
                             disabled={statusM.isPending}
-                            className="flex-1 flex items-center justify-center gap-1.5 h-10 rounded-xl border border-red-200 text-red-500 hover:bg-red-50 text-sm font-bold transition-colors"
+                            className="flex-1 flex items-center justify-center gap-2 h-14 rounded-2xl border border-slate-100 text-slate-400 hover:text-red-500 hover:bg-red-50 hover:border-red-100 text-[10px] font-black uppercase tracking-widest transition-all"
                         >
-                            <X className="w-4 h-4" /> Reject
+                            <X className="w-5 h-5 stroke-[3px]" /> Terminate
                         </button>
                         <button
                             onClick={() => { statusM.mutate({ regId: viewAnswersReg!.registrationId, status: "approved" }); setViewAnswersReg(null); }}
                             disabled={statusM.isPending}
-                            className="flex-1 flex items-center justify-center gap-1.5 h-10 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold transition-colors"
+                            className="flex-[2] flex items-center justify-center gap-2 h-14 rounded-2xl bg-[#006BFF] hover:bg-[#1A1A2E] text-white text-[10px] font-black uppercase tracking-widest transition-all shadow-xl shadow-blue-500/20"
                         >
-                            <Check className="w-4 h-4" /> Approve
+                            <Check className="w-5 h-5 stroke-[3px]" /> Authorize Node
                         </button>
                     </div>
                 )}
                 {(viewAnswersReg?.status === "approved" || viewAnswersReg?.status === "rejected") && (
-                    <div className="pt-4 border-t border-slate-100 text-center">
-                        <span className={`text-sm font-bold ${viewAnswersReg.status === "approved" ? "text-emerald-600" : "text-red-500"}`}>
-                            {viewAnswersReg.status === "approved" ? "✅ Already Approved" : "❌ Already Rejected"}
-                        </span>
+                    <div className="pt-8 border-t border-slate-50 mt-4 text-center">
+                        <div className={`inline-flex items-center gap-3 px-6 py-3 rounded-full text-[10px] font-black uppercase tracking-[0.2em] ${viewAnswersReg.status === "approved" ? "bg-blue-50 text-[#006BFF] border border-blue-100" : "bg-slate-50 text-slate-400 border border-slate-100"}`}>
+                            {viewAnswersReg.status === "approved" ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
+                            {viewAnswersReg.status === "approved" ? "AUTHORIZED SIGNAL" : "SIGNAL TERMINATED"}
+                        </div>
                     </div>
                 )}
             </DialogContent>
         </Dialog>
-        {/* ── CUSTOM APPROVAL MODAL ────────────────── */}
+
+        {/* ── CUSTOM PROTOCOL MODAL ── */}
         <Dialog open={isCustomApprovalModalOpen} onOpenChange={setIsCustomApprovalModalOpen}>
-            <DialogContent className="max-w-2xl w-full">
-                <DialogHeader>
-                    <div className="flex items-center gap-2 mb-1">
-                        <Sparkles className="w-4 h-4 text-emerald-500" />
-                        <p className="text-[10px] font-black uppercase tracking-widest text-emerald-600">Custom Approval</p>
+            <DialogContent className="max-w-3xl w-full bg-white border-0 rounded-[44px] shadow-2xl p-12">
+                <DialogHeader className="mb-10">
+                    <div className="flex items-center gap-4 mb-4">
+                        <div className="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center shadow-inner"><Sparkles className="w-6 h-6 text-[#006BFF]" /></div>
+                        <div>
+                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-[#006BFF] mb-1">Custom Protocol Manifest</p>
+                            <DialogTitle className="text-3xl font-black text-[#1A1A2E] uppercase tracking-tighter">
+                                Compose Uplink Details
+                            </DialogTitle>
+                        </div>
                     </div>
-                    <DialogTitle className="text-xl font-black text-slate-800">
-                        Compose Approval Email
-                    </DialogTitle>
-                    <p className="text-sm text-slate-400">
-                        Approving <strong>{customApprovalReg?.fullName}</strong>. Review and customize the approval details below.
+                    <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest leading-relaxed">
+                        Authorizing node <strong>{customApprovalReg?.fullName}</strong>. Manual modulation of authorization parameters required below.
                     </p>
                 </DialogHeader>
 
-                <div className="space-y-4 py-4">
-                    <div className="space-y-2">
-                        <Label className="text-xs font-bold text-slate-500 uppercase">Email Content (HTML Supported)</Label>
+                <div className="space-y-6 mb-10">
+                    <div className="space-y-2.5">
+                        <div className="flex items-center justify-between ml-1">
+                            <Label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Transmission Payload (HTML Logic Enabled)</Label>
+                            <span className="text-[9px] font-black text-[#006BFF] uppercase tracking-widest opacity-50">UTF-8 Encoding Active</span>
+                        </div>
                         <Textarea 
                             value={customEmailContent}
                             onChange={(e) => setCustomEmailContent(e.target.value)}
-                            className="min-h-[300px] font-mono text-xs leading-relaxed border-slate-200 focus:border-indigo-400 focus:ring-indigo-400"
-                            placeholder="Type your custom email here..."
+                            className="min-h-[350px] font-mono text-[10px] leading-relaxed border-slate-100 bg-[#F8FAFF] rounded-[32px] p-8 focus:border-[#006BFF] focus:ring-[#006BFF]/10 text-[#1A1A2E] shadow-inner transition-all custom-scrollbar"
+                            placeholder="INITIALIZE TRANSMISSION…"
                         />
                     </div>
                 </div>
 
-                <div className="flex gap-3 pt-2">
+                <div className="flex gap-4">
                     <Button 
                         variant="outline" 
                         onClick={() => setIsCustomApprovalModalOpen(false)}
-                        className="flex-1 rounded-xl h-11 font-bold border-slate-200 text-slate-500"
+                        className="flex-1 h-16 rounded-2xl border-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:bg-[#F8FAFF] transition-all"
                     >
-                        Cancel
+                        Abort Broadcast
                     </Button>
                     <Button 
-                        onClick={() => statusM.mutate({ 
-                            regId: customApprovalReg!.registrationId, 
-                            status: "approved",
-                            customEmail: customEmailContent
-                        })}
+                        onClick={() => {
+                            statusM.mutate({ regId: customApprovalReg!.registrationId, status: "approved", customEmail: customEmailContent });
+                        }}
                         disabled={statusM.isPending}
-                        className="flex-1 bg-emerald-500 hover:bg-emerald-600 rounded-xl h-11 font-bold text-white shadow-lg shadow-emerald-100"
+                        className="flex-[2] h-16 rounded-2xl bg-[#006BFF] hover:bg-[#1A1A2E] text-white text-[10px] font-black uppercase tracking-widest transition-all shadow-2xl shadow-blue-500/30"
                     >
-                        {statusM.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
-                        Approve & Send Email
+                        {statusM.isPending ? "Broadcasting…" : "🚀 Execute Authorization"}
                     </Button>
                 </div>
             </DialogContent>

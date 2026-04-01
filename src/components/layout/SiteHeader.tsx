@@ -84,40 +84,41 @@ export function SiteHeader({
       .toUpperCase();
 
   return (
-    <header className={cn("border-b border-[#244855]/5 py-3 px-4 sm:px-6 lg:px-8 bg-[#FBE9D0]/80 backdrop-blur-xl sticky top-0 z-50", className)}>
+    <header className={cn("border-b border-slate-100 py-4 px-4 sm:px-6 lg:px-8 bg-white/80 backdrop-blur-xl sticky top-0 z-50", className)}>
       <div className="flex items-center gap-4">
-        <div className="font-serif font-black text-2xl tracking-tight text-[#244855]">
+        <div className="font-black text-2xl tracking-tighter text-[#1A1A2E] uppercase">
           Otto
-          <i className={cn(BRAND_ACCENT_TEXT, "not-italic font-sans text-[#E64833]")}>learn</i>{" "}
-          <em className={cn(BRAND_PRIMARY_TEXT, "not-italic text-[#F0D290]")}>◈</em>
+          <i className={cn(BRAND_ACCENT_TEXT, "not-italic text-[#006BFF]")}>learn</i>{" "}
+          <em className={cn(BRAND_PRIMARY_TEXT, "not-italic text-[#006BFF] opacity-50")}>//</em>
+          <span className="ml-2 text-[10px] font-black text-slate-400 tracking-[0.3em]">SIGNAL</span>
         </div>
 
-        <nav className="hidden items-center gap-5 text-gray-700 lg:flex ml-auto">
+        <nav className="hidden items-center gap-8 text-slate-600 lg:flex ml-auto">
           {SITE_NAV_LINKS.map((link) => (
             <button
               key={link.key}
               type="button"
               onClick={() => handleNavigate(link.href)}
               className={cn(
-                "relative pb-1 text-xs font-black uppercase tracking-widest transition-all",
+                "relative pb-1 text-[10px] font-black uppercase tracking-[0.2em] transition-all",
                 isActive(link.href)
-                  ? "text-[#244855]"
-                  : "text-[#244855]/50 hover:text-[#244855]",
+                  ? "text-[#006BFF]"
+                  : "text-slate-400 hover:text-[#1A1A2E]",
               )}
               aria-current={isActive(link.href) ? "page" : undefined}
             >
               <span className="inline-flex items-center gap-2">
                 {link.label}
                 {link.key === "cart" && cartCount > 0 ? (
-                  <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-rose-100 px-1 text-xs font-bold text-rose-600">
+                  <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-blue-50 px-1 text-[10px] font-black text-[#006BFF] border border-blue-100">
                     {cartCount}
                   </span>
                 ) : null}
               </span>
               <span
                 className={cn(
-                  "absolute left-0 -bottom-1 h-0.5 w-full rounded-full bg-[#E64833] transition-opacity",
-                  isActive(link.href) ? "opacity-100" : "opacity-0",
+                  "absolute left-0 -bottom-1 h-0.5 w-full rounded-full bg-[#006BFF] transition-all duration-300",
+                  isActive(link.href) ? "opacity-100 w-full" : "opacity-0 w-0",
                 )}
                 aria-hidden="true"
               />
@@ -126,90 +127,89 @@ export function SiteHeader({
         </nav>
         <div
           className={cn(
-            "ml-4 hidden w-[260px] items-center gap-1 rounded-xl border border-[#244855]/10 bg-white/50 px-3 py-2 text-sm transition-all duration-300 lg:flex",
+            "ml-8 hidden w-[280px] items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/50 px-4 py-2.5 text-sm transition-all duration-300 lg:flex focus-within:border-[#006BFF]/30 focus-within:bg-white focus-within:shadow-sm",
             showSearch ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none",
           )}
           aria-hidden={!showSearch}
         >
-          <Search className="h-4 w-4 text-gray-500" />
+          <Search className="h-3.5 w-3.5 text-slate-400" />
           <Input
             id="site-search"
             type="search"
-            placeholder="Search"
+            placeholder="SYSTEM SEARCH..."
             aria-label="Search courses"
             value={searchQuery}
             onChange={(event) => onSearchChange?.(event.target.value)}
-            className="h-auto min-w-[180px] border-none bg-transparent p-0 text-sm outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
+            className="h-auto min-w-[180px] border-none bg-transparent p-0 text-[10px] font-black uppercase tracking-widest outline-none focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-slate-300"
             tabIndex={showSearch ? 0 : -1}
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           {isAuthenticated && user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="hidden items-center gap-2 rounded-xl border border-[#244855]/10 bg-white/50 px-3 py-1.5 text-sm font-bold text-[#244855] shadow-sm backdrop-blur-sm transition hover:bg-white/80 focus:outline-none focus:visible:ring-2 focus:visible:ring-[#244855]/20 sm:flex"
+                  className="hidden items-center gap-3 rounded-2xl border border-slate-100 bg-white px-3 py-2 text-[11px] font-black uppercase tracking-widest text-[#1A1A2E] shadow-sm transition hover:border-[#006BFF]/20 hover:shadow-md sm:flex"
                   title="Account menu"
                 >
-                  <Avatar className="h-8 w-8 bg-gray-200">
+                  <Avatar className="h-7 w-7 border-2 border-white shadow-sm">
                     {user.avatarUrl ? (
                       <AvatarImage src={user.avatarUrl} alt={user.name} referrerPolicy="no-referrer" />
                     ) : (
-                      <AvatarFallback className="text-sm font-black bg-[#E64833]/10 text-[#E64833]">
+                      <AvatarFallback className="text-[10px] font-black bg-[#006BFF] text-white">
                         {initials}
                       </AvatarFallback>
                     )}
                   </Avatar>
-                  <span>{user.name}</span>
-                  <ChevronDown className="h-4 w-4 text-gray-500" />
+                  <span className="truncate max-w-[100px]">{user.name}</span>
+                  <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-60" sideOffset={8}>
-                <DropdownMenuLabel className="font-normal">
-                  <div className="flex flex-col gap-1">
-                    <span className="text-sm font-semibold leading-none">{user.name}</span>
-                    <span className="truncate text-xs text-muted-foreground">{user.email}</span>
+              <DropdownMenuContent align="end" className="w-64 rounded-2xl border-slate-100 shadow-2xl p-2" sideOffset={12}>
+                <DropdownMenuLabel className="font-normal p-4 bg-slate-50 rounded-xl mb-2">
+                  <div className="flex flex-col gap-1.5">
+                    <span className="text-xs font-black uppercase tracking-tighter text-[#1A1A2E]">{user.name}</span>
+                    <span className="truncate text-[10px] font-bold text-slate-400 uppercase tracking-widest">{user.email}</span>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  className="flex items-center gap-2 text-destructive focus:text-destructive cursor-pointer"
+                  className="flex items-center gap-3 text-rose-600 focus:text-rose-600 cursor-pointer rounded-xl py-3 font-black uppercase tracking-widest text-[9px]"
                   onSelect={(e) => {
                     e.preventDefault();
                     if (onLogout) {
                       onLogout();
                     } else {
-                      // Fallback if prop not provided
                       window.location.href = '/';
                     }
                   }}
                 >
                   <LogOut className="h-4 w-4" />
-                  Logout
+                  Terminate Session
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
             <Button
               onClick={onLoginClick}
-              className="hidden items-center gap-2 rounded-full border border-gray-200 bg-white/70 px-3.5 py-2 text-sm font-semibold text-gray-900 shadow-md backdrop-blur-sm transition hover:bg-gray-100 sm:flex"
+              className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-2 text-[10px] font-black uppercase tracking-[0.2em] text-[#1A1A2E] shadow-sm transition hover:bg-slate-50 sm:flex"
               variant="outline"
             >
-              <LogIn className="h-4 w-4 text-gray-900" />
-              Sign in
+              <LogIn className="h-4 w-4 text-[#006BFF]" />
+              Initialize
             </Button>
           )}
 
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="lg:hidden h-10 w-10 rounded-xl border border-slate-100"
             onClick={() => setIsMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
           >
-            {isMobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            {isMobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5 text-slate-500" />}
           </Button>
         </div>
       </div>
