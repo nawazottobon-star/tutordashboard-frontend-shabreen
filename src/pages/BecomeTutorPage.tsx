@@ -78,13 +78,13 @@ const STORAGE_KEY = 'tutor_application_draft';
 
 // --- 2. Description helper (client-safe template) ---
 const THEME = {
-  bg: '#FDFCF0',      // Warm Ivory (Base)
-  primary: '#B24531', // Deep Burnt Orange
-  accent: '#E64833',  // Coral Highlights
-  text: '#1E3A47',    // Warm Charcoal
-  muted: '#1E3A47/60',
+  bg: '#F8FAFF',      // Clean Light Blue-Gray
+  primary: '#006BFF', // Modern Bright Blue
+  accent: '#006BFF',  // Using Primary for accents
+  text: '#1A1A2E',    // Deep Navy Text
+  muted: 'rgba(26, 26, 46, 0.6)',
   card: '#FFFFFF',
-  secondaryBg: '#FFF5EC' // Soft Peach Overlay
+  secondaryBg: '#F0F4FF' // Soft Blue Overlay
 };
 
 // --- DESCRIPTION HELPER ---
@@ -114,21 +114,22 @@ const GrainOverlay = () => (
 
 
 const SectionHeader = ({ badge, title, subline, light = false }: { badge?: string; title: React.ReactNode; subline?: string; light?: boolean }) => (
-  <div className="mb-2 text-center max-w-3xl mx-auto">
+  <div className="mb-12 text-center max-w-4xl mx-auto space-y-4">
     {badge && (
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className={`inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest mb-2 ${
-          light ? 'bg-white/10 text-white' : 'bg-[#B24531]/10 text-[#B24531]'
+        className={`inline-flex items-center gap-2 px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.3em] mb-2 shadow-sm border ${
+          light ? 'bg-white/10 text-white border-white/20' : 'bg-[#006BFF]/5 text-[#006BFF] border-[#006BFF]/10'
         }`}
       >
+        <div className={`w-1.5 h-1.5 rounded-full animate-pulse ${light ? 'bg-white' : 'bg-[#006BFF]'}`} />
         {badge}
       </motion.div>
     )}
-    <h2 className={`text-2xl md:text-3xl font-black mb-1 leading-tight ${light ? 'text-white' : 'text-[#1E3A47]'}`}>{title}</h2>
-    {subline && <p className={`text-xs font-bold opacity-70 ${light ? 'text-white' : 'text-[#1E3A47]'}`}>{subline}</p>}
+    <h2 className={`text-4xl md:text-6xl font-black mb-4 leading-[0.95] tracking-tighter uppercase ${light ? 'text-white' : 'text-[#1A1A2E]'}`}>{title}</h2>
+    {subline && <p className={`text-sm font-bold uppercase tracking-widest opacity-60 max-w-2xl mx-auto leading-relaxed ${light ? 'text-white' : 'text-[#1A1A2E]'}`}>{subline}</p>}
   </div>
 );
 
@@ -142,7 +143,7 @@ const FloatingShapes = () => (
         opacity: [0.03, 0.06, 0.03],
       }}
       transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-      className="absolute top-[20%] left-[10%] w-[400px] h-[400px] rounded-full bg-gradient-to-tr from-[#B24531] to-transparent blur-[80px] will-change-transform"
+      className="absolute top-[20%] left-[10%] w-[400px] h-[400px] rounded-full bg-gradient-to-tr from-[#006BFF] to-transparent blur-[80px] will-change-transform"
     />
     <motion.div
       animate={{
@@ -151,7 +152,7 @@ const FloatingShapes = () => (
         opacity: [0.02, 0.05, 0.02],
       }}
       transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-      className="absolute bottom-[20%] right-[5%] w-[500px] h-[500px] rounded-full bg-gradient-to-bl from-[#1E3A47] to-transparent blur-[100px] will-change-transform"
+      className="absolute bottom-[20%] right-[5%] w-[500px] h-[500px] rounded-full bg-gradient-to-bl from-[#006BFF] to-transparent blur-[100px] will-change-transform"
     />
   </div>
 );
@@ -484,7 +485,7 @@ const BecomeTutor: React.FC = () => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-b from-[#FFC48C] via-[#FFF5EC] to-[#FFF5EC] text-[#1E3A47] overflow-x-hidden font-sans">
+    <div className="w-full min-h-screen bg-[#F8FAFF] text-[#1A1A2E] overflow-x-hidden font-sans selection:bg-[#006BFF]/10 selection:text-[#006BFF]">
       <GrainOverlay />
 
       <TutorNavbar
@@ -511,22 +512,19 @@ const BecomeTutor: React.FC = () => {
       <div className="relative h-40 w-full -mt-20 mb-[-1px] z-20 pointer-events-none overflow-hidden">
         {/* Layered Liquid Waves */}
         <svg viewBox="0 0 1440 120" className="absolute bottom-[-1px] w-full h-full" preserveAspectRatio="none">
-          {/* Layer 1: Semi-transparent Deep Peach */}
           <path
             d="M0,60 C480,120 960,0 1440,60 L1440,120 L0,120 Z"
-            fill="#FFC48C"
+            fill="#E0E7FF"
             fillOpacity="0.4"
           />
-          {/* Layer 2: Softer Peach-Ivory blend */}
           <path
             d="M0,80 C360,20 1080,140 1440,80 L1440,120 L0,120 Z"
-            fill="#FFF5EC"
+            fill="#F8FAFF"
             fillOpacity="0.6"
           />
-          {/* Layer 3: Solid Bottom Wave (The floor) */}
           <path
             d="M0,100 C480,150 960,50 1440,100 L1440,120 L0,120 Z"
-            fill="#FFF5EC"
+            fill="#F8FAFF"
           />
         </svg>
       </div>
@@ -546,15 +544,15 @@ const BecomeTutor: React.FC = () => {
           {/* Subtle Eco-Grid Pattern */}
           <div className="absolute inset-0 opacity-[0.05]"
             style={{
-              backgroundImage: 'radial-gradient(#1E3A47 0.5px, transparent 0.5px)',
+              backgroundImage: 'radial-gradient(#1A1A2E 0.5px, transparent 0.5px)',
               backgroundSize: '30px 30px',
               maskImage: 'linear-gradient(to bottom, black, transparent)'
             }} />
 
           {/* Layered Atmospheric Glows (Blobs) */}
-          <div className="absolute top-[10%] right-[-10%] w-[800px] h-[800px] bg-orange-300/30 blur-[150px] rounded-full animate-pulse" style={{ animationDuration: '8s' }} />
-          <div className="absolute bottom-[20%] left-[-15%] w-[700px] h-[700px] bg-amber-200/40 blur-[120px] rounded-full" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[1000px] bg-orange-100/20 blur-[160px] rounded-full" />
+          <div className="absolute top-[10%] right-[-10%] w-[800px] h-[800px] bg-[#006BFF]/5 blur-[150px] rounded-full animate-pulse" style={{ animationDuration: '8s' }} />
+          <div className="absolute bottom-[20%] left-[-15%] w-[700px] h-[700px] bg-[#006BFF]/10 blur-[120px] rounded-full" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[1000px] bg-[#006BFF]/5 blur-[160px] rounded-full" />
         </div>
 
         <div className="max-w-[1400px] mx-auto px-6 md:px-12 relative z-10 mb-0">
@@ -579,22 +577,19 @@ const BecomeTutor: React.FC = () => {
       <div className="relative h-24 w-full -mt-12 mb-[-1px] z-20 pointer-events-none overflow-hidden">
         {/* Layered Liquid Waves - FeatureGrid Transition */}
         <svg viewBox="0 0 1440 120" className="absolute bottom-[-1px] w-full h-full" preserveAspectRatio="none">
-          {/* Layer 1: Semi-transparent Peach */}
           <path
             d="M0,40 C480,100 960,0 1440,40 L1440,120 L0,120 Z"
-            fill="#FFC48C"
+            fill="#E0E7FF"
             fillOpacity="0.3"
           />
-          {/* Layer 2: Soft Ivory */}
           <path
             d="M0,60 C360,10 1080,120 1440,60 L1440,120 L0,120 Z"
-            fill="#FFF5EC"
+            fill="#F8FAFF"
             fillOpacity="0.5"
           />
-          {/* Layer 3: Main Base Wave */}
           <path
             d="M0,80 C480,130 960,30 1440,80 L1440,120 L0,120 Z"
-            fill="#FFF5EC"
+            fill="#F8FAFF"
           />
         </svg>
       </div>
@@ -607,7 +602,7 @@ const BecomeTutor: React.FC = () => {
         whileInView="visible"
         viewport={{ once: true, amount: 0.1 }}
         variants={revealVariants}
-        className="pt-0 pb-12 relative overflow-hidden bg-gradient-to-b from-[#FFF5EC] via-[#FFD8B1]/20 to-[#FFF5EC] scroll-mt-24"
+        className="pt-0 pb-12 relative overflow-hidden bg-[#F8FAFF] scroll-mt-24"
       >
         <FloatingShapes />
         {/* Background Atmosphere for Timeline */}
@@ -615,15 +610,15 @@ const BecomeTutor: React.FC = () => {
           {/* Subtle Eco-Grid Pattern */}
           <div className="absolute inset-0 opacity-[0.05]"
             style={{
-              backgroundImage: 'radial-gradient(#1E3A47 0.5px, transparent 0.5px)',
+              backgroundImage: 'radial-gradient(#1A1A2E 0.5px, transparent 0.5px)',
               backgroundSize: '30px 30px',
               maskImage: 'linear-gradient(to bottom, black, transparent)'
             }} />
 
           {/* Layered Sunset Atmospheric Glows */}
-          <div className="absolute top-[20%] left-[-15%] w-[800px] h-[800px] bg-orange-300/25 blur-[140px] rounded-full" />
-          <div className="absolute bottom-[10%] right-[-10%] w-[900px] h-[900px] bg-amber-200/30 blur-[160px] rounded-full animate-pulse" style={{ animationDuration: '10s' }} />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1200px] h-[1000px] bg-[#FFC48C]/15 blur-[180px] rounded-full" />
+          <div className="absolute top-[20%] left-[-15%] w-[800px] h-[800px] bg-[#006BFF]/5 blur-[140px] rounded-full" />
+          <div className="absolute bottom-[10%] right-[-10%] w-[900px] h-[900px] bg-[#006BFF]/10 blur-[160px] rounded-full animate-pulse" style={{ animationDuration: '10s' }} />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1200px] h-[1000px] bg-[#006BFF]/5 blur-[180px] rounded-full" />
         </div>
         <Timeline
           data={timelineData}
@@ -642,17 +637,17 @@ const BecomeTutor: React.FC = () => {
         <svg viewBox="0 0 1440 120" className="absolute bottom-[-1px] w-full h-full" preserveAspectRatio="none">
           <path
             d="M0,60 C480,0 960,120 1440,60 L1440,120 L0,120 Z"
-            fill="#FFF5EC"
-            fillOpacity="0.4"
+            fill="#F0F4FF"
+            fillOpacity="0.3"
           />
           <path
             d="M0,80 C360,140 1080,20 1440,80 L1440,120 L0,120 Z"
-            fill="#FFD8B1"
-            fillOpacity="0.2"
+            fill="#F8FAFF"
+            fillOpacity="0.6"
           />
           <path
             d="M0,100 C480,50 960,150 1440,100 L1440,120 L0,120 Z"
-            fill="#FFF5EC"
+            fill="#F8FAFF"
           />
         </svg>
       </div>
@@ -666,7 +661,7 @@ const BecomeTutor: React.FC = () => {
         whileInView="visible"
         viewport={{ once: true, amount: 0.05 }}
         variants={revealVariants}
-        className="py-2 px-6 md:px-12 relative scroll-mt-24 bg-gradient-to-b from-[#FFF5EC] to-[#FFD8B1]/30"
+        className="py-12 px-6 md:px-12 relative scroll-mt-24 bg-gradient-to-b from-[#F8FAFF] to-[#E0E7FF]/30"
       >
         <div className="max-w-[1000px] mx-auto relative z-10">
           <TutorApplySection>
@@ -676,17 +671,17 @@ const BecomeTutor: React.FC = () => {
                 animate={{ opacity: 1, scale: 1 }}
                 className="py-12 text-center"
               >
-                <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <CheckCircle2 size={32} />
+                <div className="w-20 h-20 bg-[#006BFF] text-white rounded-[24px] flex items-center justify-center mx-auto mb-10 shadow-2xl shadow-blue-500/30">
+                  <CheckCircle2 size={32} className="stroke-[3]" />
                 </div>
-                <h3 className="text-2xl font-black text-[#1E3A47] mb-2">Proposal Submitted!</h3>
-                <p className="text-[#1E3A47]/60 max-w-md mx-auto mb-8 font-medium">
+                <h3 className="text-4xl font-black text-[#1A1A2E] mb-4 uppercase tracking-tighter">Signal Confirmed</h3>
+                <p className="text-[#1A1A2E]/60 max-w-md mx-auto mb-8 font-medium">
                   Thank you for applying to Ottolearn. Our academic review team will verify your proposal personally and get back to you within 48 hours.
                 </p>
                 <button
                   type="button"
                   onClick={() => setIsSubmitted(false)}
-                  className="px-8 py-3 bg-[#1E3A47] text-white rounded-xl font-black uppercase tracking-widest text-xs hover:bg-[#B24531] transition-all shadow-xl"
+                  className="px-8 py-3 bg-[#1A1A2E] text-white rounded-xl font-black uppercase tracking-widest text-xs hover:bg-[#006BFF] transition-all shadow-xl"
                 >
                   Submit Another Proposal
                 </button>
@@ -694,18 +689,23 @@ const BecomeTutor: React.FC = () => {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 {/* Step Indicator */}
-                <div className="flex justify-between items-center mb-4 px-1 gap-2 border-b border-[#1E3A47]/5 pb-3">
+                <div className="flex justify-between items-center mb-12 px-4 gap-4 border-b border-slate-100 pb-8">
                   {[1, 2, 3, 4].map((step) => (
-                    <div key={step} className="flex items-center gap-2">
-                      <div className={`w-6 h-6 rounded-full flex items-center justify-center font-black text-[10px] transition-all ${
-                        currentStep === step ? 'bg-[#B24531] text-white scale-110' : 
-                        currentStep > step ? 'bg-emerald-500 text-white' : 'bg-[#1E3A47]/10 text-[#1E3A47]/40'
+                    <div key={step} className="flex items-center gap-4 flex-1">
+                      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center font-black text-xs transition-all shadow-lg ${
+                        currentStep === step ? 'bg-[#006BFF] text-white scale-110 shadow-blue-500/20' : 
+                        currentStep > step ? 'bg-emerald-500 text-white' : 'bg-slate-50 text-slate-300'
                       }`}>
-                        {currentStep > step ? <CheckCircle2 size={12} /> : step}
+                        {currentStep > step ? <CheckCircle2 size={16} className="stroke-[3]" /> : step}
                       </div>
-                      <span className={`text-[10px] font-black uppercase tracking-widest hidden lg:block ${currentStep === step ? 'text-[#B24531]' : 'text-[#1E3A47]/40'}`}>
-                        {['Bio', 'Expertise', 'Course', 'Financial'][step - 1]}
-                      </span>
+                      <div className="hidden lg:block space-y-0.5">
+                        <span className={`text-[9px] font-black uppercase tracking-[0.2em] block ${currentStep === step ? 'text-[#006BFF]' : 'text-slate-300'}`}>
+                          Sequence 0{step}
+                        </span>
+                        <span className={`text-[11px] font-black uppercase tracking-tight block ${currentStep === step ? 'text-[#1A1A2E]' : 'text-slate-300'}`}>
+                          {['Indentity', 'Expertise', 'Manifest', 'Financial'][step - 1]}
+                        </span>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -719,29 +719,29 @@ const BecomeTutor: React.FC = () => {
                       exit={{ opacity: 0, x: -20 }}
                       className="space-y-4"
                     >
-                      <div className="flex items-center gap-2 border-b border-[#1E3A47]/10 pb-2">
-                        <ShieldCheck className="w-4 h-4 text-[#B24531]" />
-                        <h4 className="text-[12px] font-black uppercase tracking-widest text-[#B24531]">Step 1: Who You Are</h4>
+                      <div className="flex items-center gap-2 border-b border-[#1A1A2E]/10 pb-2">
+                        <ShieldCheck className="w-4 h-4 text-[#006BFF]" />
+                        <h4 className="text-[12px] font-black uppercase tracking-widest text-[#006BFF]">Step 1: Who You Are</h4>
                       </div>
                       <div className="grid md:grid-cols-2 gap-2">
                         <div className="space-y-1">
-                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1E3A47]/40 px-1">Full Name</label>
+                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1A1A2E]/40 px-1">Full Name</label>
                           <input type="text" name="fullName" value={formData.fullName} onChange={handleChange} required className="form-premium-input" placeholder="Your legal name" />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1E3A47]/40 px-1">Email Address</label>
+                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1A1A2E]/40 px-1">Email Address</label>
                           <input type="email" name="email" value={formData.email} onChange={handleChange} required className="form-premium-input" placeholder="you@example.com" />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1E3A47]/40 px-1">Phone Number</label>
+                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1A1A2E]/40 px-1">Phone Number</label>
                           <input type="tel" name="phone" value={formData.phone} onChange={handleChange} required className="form-premium-input" placeholder="+1 (555) 000-0000" />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1E3A47]/40 px-1">City</label>
+                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1A1A2E]/40 px-1">City</label>
                           <input type="text" name="city" value={formData.city} onChange={handleChange} required className="form-premium-input" placeholder="Bangalore, India" />
                         </div>
                         <div className="space-y-1 md:col-span-2">
-                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1E3A47]/40 px-1">Timezone</label>
+                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1A1A2E]/40 px-1">Timezone</label>
                           <select name="timezone" value={formData.timezone} onChange={handleChange} required className="form-premium-input appearance-none">
                             {TIMEZONES.map(tz => <option key={tz} value={tz}>{tz}</option>)}
                           </select>
@@ -758,13 +758,13 @@ const BecomeTutor: React.FC = () => {
                       exit={{ opacity: 0, x: -20 }}
                       className="space-y-4"
                     >
-                      <div className="flex items-center gap-2 border-b border-[#1E3A47]/10 pb-2">
-                        <Brain className="w-4 h-4 text-[#B24531]" />
-                        <h4 className="text-[12px] font-black uppercase tracking-widest text-[#B24531]">Step 2: Your Expertise</h4>
+                      <div className="flex items-center gap-2 border-b border-[#1A1A2E]/10 pb-2">
+                        <Brain className="w-4 h-4 text-[#006BFF]" />
+                        <h4 className="text-[12px] font-black uppercase tracking-widest text-[#006BFF]">Step 2: Your Expertise</h4>
                       </div>
                       <div className="space-y-6">
                         <div className="space-y-4">
-                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1E3A47]/40 px-1">Expertise Streams (Select 1 or more)</label>
+                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1A1A2E]/40 px-1">Expertise Streams (Select 1 or more)</label>
                           <div className="flex flex-wrap gap-2">
                             {EXPERTISE_STREAMS.map(stream => (
                               <button
@@ -772,7 +772,7 @@ const BecomeTutor: React.FC = () => {
                                 type="button"
                                 onClick={() => handleMultiSelect('expertise_streams', stream)}
                                 className={`px-3 py-1.5 rounded-lg border font-bold text-[10px] transition-all ${
-                                  formData.expertise_streams.includes(stream) ? 'bg-[#B24531] border-[#B24531] text-white' : 'border-[#1E3A47]/10 text-[#1E3A47] hover:border-[#B24531]/20'
+                                  formData.expertise_streams.includes(stream) ? 'bg-[#006BFF] border-[#006BFF] text-white' : 'border-[#1A1A2E]/10 text-[#1A1A2E] hover:border-[#006BFF]/20'
                                 }`}
                               >
                                 {stream}
@@ -783,26 +783,26 @@ const BecomeTutor: React.FC = () => {
 
                         {formData.expertise_streams.includes('Other') && (
                           <div className="space-y-1 animate-in fade-in slide-in-from-top-2">
-                            <label className="text-[11px] font-black uppercase tracking-wider text-[#1E3A47]/40 px-1">Please specify expertise</label>
+                            <label className="text-[11px] font-black uppercase tracking-wider text-[#1A1A2E]/40 px-1">Please specify expertise</label>
                             <input type="text" name="expertise_other_text" value={formData.expertise_other_text} onChange={handleChange} className="form-premium-input" placeholder="e.g. Bio-Tech, Law, Pottery" />
                           </div>
                         )}
 
                         <div className="grid md:grid-cols-2 gap-2">
                           <div className="space-y-1">
-                            <label className="text-[11px] font-black uppercase tracking-wider text-[#1E3A47]/40 px-1">Years of Experience</label>
+                            <label className="text-[11px] font-black uppercase tracking-wider text-[#1A1A2E]/40 px-1">Years of Experience</label>
                             <input type="number" name="years_of_experience" value={formData.years_of_experience} onChange={handleChange} required className="form-premium-input" placeholder="e.g. 5" />
                           </div>
                           <div className="space-y-1">
-                            <label className="text-[11px] font-black uppercase tracking-wider text-[#1E3A47]/40 px-1">LinkedIn / Portfolio URL</label>
+                            <label className="text-[11px] font-black uppercase tracking-wider text-[#1A1A2E]/40 px-1">LinkedIn / Portfolio URL</label>
                             <input type="url" name="linkedin_url" value={formData.linkedin_url} onChange={handleChange} className="form-premium-input" placeholder="https://linkedin.com/in/yourprofile" />
                           </div>
                         </div>
 
                         <div className="space-y-1">
-                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1E3A47]/40 px-1">Short Bio</label>
+                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1A1A2E]/40 px-1">Short Bio</label>
                           <textarea name="bio" rows={4} value={formData.bio} onChange={handleChange} required className="form-premium-input resize-none" placeholder="Briefly describe your background (max 200 characters)" maxLength={200} />
-                          <div className="text-right text-[10px] font-bold text-[#1E3A47]/30">{formData.bio.length} / 200</div>
+                          <div className="text-right text-[10px] font-bold text-[#1A1A2E]/30">{formData.bio.length} / 200</div>
                         </div>
                       </div>
                     </motion.div>
@@ -816,13 +816,13 @@ const BecomeTutor: React.FC = () => {
                       exit={{ opacity: 0, x: -20 }}
                       className="space-y-4"
                     >
-                      <div className="flex items-center gap-2 border-b border-[#1E3A47]/10 pb-2">
-                        <Layout className="w-4 h-4 text-[#B24531]" />
-                        <h4 className="text-[12px] font-black uppercase tracking-widest text-[#B24531]">Step 3: Your Course Idea</h4>
+                      <div className="flex items-center gap-2 border-b border-[#1A1A2E]/10 pb-2">
+                        <Layout className="w-4 h-4 text-[#006BFF]" />
+                        <h4 className="text-[12px] font-black uppercase tracking-widest text-[#006BFF]">Step 3: Your Course Idea</h4>
                       </div>
                       <div className="space-y-4">
                         <div className="space-y-2">
-                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1E3A47]/40 px-1">Proposed Course Title</label>
+                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1A1A2E]/40 px-1">Proposed Course Title</label>
                           <input type="text" name="course_title" value={formData.course_title} onChange={handleChange} required className="form-premium-input" placeholder="e.g. Advanced RAG Architectures" />
                           <div className="flex flex-wrap gap-2">
                             {getCourseSuggestions().map(suggestion => (
@@ -830,7 +830,7 @@ const BecomeTutor: React.FC = () => {
                                 key={suggestion}
                                 type="button"
                                 onClick={() => setFormData(prev => ({ ...prev, course_title: suggestion }))}
-                                className="text-[10px] font-bold px-3 py-1 bg-[#B24531]/5 text-[#B24531] rounded-full hover:bg-[#B24531]/10 transition-colors"
+                                className="text-[10px] font-bold px-3 py-1 bg-[#006BFF]/5 text-[#006BFF] rounded-full hover:bg-[#006BFF]/10 transition-colors"
                               >
                                 + {suggestion}
                               </button>
@@ -840,13 +840,13 @@ const BecomeTutor: React.FC = () => {
 
                         <div className="grid md:grid-cols-2 gap-2">
                           <div className="space-y-1">
-                            <label className="text-[11px] font-black uppercase tracking-wider text-[#1E3A47]/40 px-1">General Availability</label>
+                            <label className="text-[11px] font-black uppercase tracking-wider text-[#1A1A2E]/40 px-1">General Availability</label>
                             <select name="availability" value={formData.availability} onChange={handleChange} required className="form-premium-input appearance-none">
                               {AVAILABILITY_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
                             </select>
                           </div>
                           <div className="space-y-2">
-                            <label className="text-[11px] font-black uppercase tracking-wider text-[#1E3A47]/40 px-1">Preferred Format</label>
+                            <label className="text-[11px] font-black uppercase tracking-wider text-[#1A1A2E]/40 px-1">Preferred Format</label>
                             <div className="flex flex-wrap gap-2">
                               {TEACHING_FORMATS.map(fmt => (
                                 <button
@@ -854,7 +854,7 @@ const BecomeTutor: React.FC = () => {
                                   type="button"
                                   onClick={() => handleMultiSelect('teaching_formats', fmt)}
                                   className={`text-[10px] px-3 py-1.5 rounded-lg border font-bold transition-all ${
-                                    formData.teaching_formats.includes(fmt) ? 'bg-[#1E3A47] border-[#1E3A47] text-white' : 'border-[#1E3A47]/10 text-[#1E3A47]'
+                                    formData.teaching_formats.includes(fmt) ? 'bg-[#1A1A2E] border-[#1A1A2E] text-white' : 'border-[#1A1A2E]/10 text-[#1A1A2E]'
                                   }`}
                                 >
                                   {fmt}
@@ -866,8 +866,8 @@ const BecomeTutor: React.FC = () => {
 
                         <div className="space-y-4">
                           <div className="flex justify-between items-center px-1">
-                            <label className="text-[11px] font-black uppercase tracking-wider text-[#1E3A47]/40">Course Description</label>
-                            <button type="button" onClick={handleAiGenerate} disabled={isGenerating} className="flex items-center gap-2 text-xs font-black text-[#B24531] hover:text-[#E64833] disabled:opacity-50 transition-colors uppercase tracking-widest bg-[#B24531]/5 px-3 py-1 rounded-full">
+                            <label className="text-[11px] font-black uppercase tracking-wider text-[#1A1A2E]/40">Course Description</label>
+                            <button type="button" onClick={handleAiGenerate} disabled={isGenerating} className="flex items-center gap-2 text-xs font-black text-[#006BFF] hover:text-[#E64833] disabled:opacity-50 transition-colors uppercase tracking-widest bg-[#006BFF]/5 px-3 py-1 rounded-full">
                               {isGenerating ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
                               {isGenerating ? 'Thinking...' : 'AI Assist'}
                             </button>
@@ -876,7 +876,7 @@ const BecomeTutor: React.FC = () => {
                         </div>
 
                         <div className="space-y-0.5">
-                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1E3A47]/40 px-1">Target Audience</label>
+                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1A1A2E]/40 px-1">Target Audience</label>
                           <textarea name="target_audience" rows={2} value={formData.target_audience} onChange={handleChange} required className="form-premium-input resize-none" placeholder="Describe your ideal student..." />
                         </div>
                       </div>
@@ -891,14 +891,14 @@ const BecomeTutor: React.FC = () => {
                       exit={{ opacity: 0, x: -20 }}
                       className="space-y-4"
                     >
-                      <div className="flex items-center gap-2 border-b border-[#1E3A47]/10 pb-2">
-                        <TrendingUp className="w-4 h-4 text-[#B24531]" />
-                        <h4 className="text-[12px] font-black uppercase tracking-widest text-[#B24531]">Step 4: How You'll Earn</h4>
+                      <div className="flex items-center gap-2 border-b border-[#1A1A2E]/10 pb-2">
+                        <TrendingUp className="w-4 h-4 text-[#006BFF]" />
+                        <h4 className="text-[12px] font-black uppercase tracking-widest text-[#006BFF]">Step 4: How You'll Earn</h4>
                       </div>
 
                       <div className="space-y-4">
                         <div className="space-y-1">
-                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1E3A47]/40 px-1">Payment Model</label>
+                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1A1A2E]/40 px-1">Payment Model</label>
                           <div className="grid grid-cols-2 gap-2">
                             {[
                               { id: 'commission', label: 'Commission Model', sub: 'Keep 70%' },
@@ -909,24 +909,24 @@ const BecomeTutor: React.FC = () => {
                                 type="button"
                                 onClick={() => setFormData(prev => ({ ...prev, payment_model: model.id as any }))}
                                 className={`p-2 rounded-xl border text-left transition-all ${
-                                  formData.payment_model === model.id ? 'bg-[#FFC48C]/10 border-[#B24531]' : 'border-[#1E3A47]/10'
+                                  formData.payment_model === model.id ? 'bg-[#FFC48C]/10 border-[#006BFF]' : 'border-[#1A1A2E]/10'
                                 }`}
                               >
-                                <div className="font-black text-[#1E3A47] text-xs mb-0.5">{model.label}</div>
-                                <div className="text-[10px] font-medium text-[#1E3A47]/60">{model.sub}</div>
+                                <div className="font-black text-[#1A1A2E] text-xs mb-0.5">{model.label}</div>
+                                <div className="text-[10px] font-medium text-[#1A1A2E]/60">{model.sub}</div>
                               </button>
                             ))}
                           </div>
                         </div>
 
                         <div className="space-y-1">
-                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1E3A47]/40 px-1">Preferred Payout Method</label>
+                          <label className="text-[11px] font-black uppercase tracking-wider text-[#1A1A2E]/40 px-1">Preferred Payout Method</label>
                           <select name="payout_method" value={formData.payout_method} onChange={handleChange} required className="form-premium-input appearance-none">
                             {PAYOUT_METHODS.map(m => <option key={m} value={m}>{m}</option>)}
                           </select>
                         </div>
 
-                        <div className="flex items-start gap-2 bg-[#1E3A47]/5 p-3 rounded-xl border border-[#1E3A47]/10">
+                        <div className="flex items-start gap-2 bg-[#1A1A2E]/5 p-3 rounded-xl border border-[#1A1A2E]/10">
                           <div className="relative flex items-center h-4">
                             <input
                               type="checkbox"
@@ -934,12 +934,12 @@ const BecomeTutor: React.FC = () => {
                               checked={formData.agreed_to_terms}
                               onChange={handleChange}
                               required
-                              className="w-4 h-4 text-[#B24531] border-[#1E3A47]/20 rounded focus:ring-[#B24531]"
+                              className="w-4 h-4 text-[#006BFF] border-[#1A1A2E]/20 rounded focus:ring-[#006BFF]"
                             />
                           </div>
                           <div className="text-[10px]">
-                            <label htmlFor="agreed_to_terms" className="font-bold text-[#1E3A47]">Terms & Conditions</label>
-                            <p className="text-[#1E3A47]/60">I agree to Ottolearn's instructor agreement.</p>
+                            <label htmlFor="agreed_to_terms" className="font-bold text-[#1A1A2E]">Terms & Conditions</label>
+                            <p className="text-[#1A1A2E]/60">I agree to Ottolearn's instructor agreement.</p>
                           </div>
                         </div>
                       </div>
@@ -948,20 +948,20 @@ const BecomeTutor: React.FC = () => {
                 </AnimatePresence>
 
                 {/* Submit / Navigation Action */}
-                <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-4 border-t border-[#1E3A47]/10">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-4 border-t border-[#1A1A2E]/10">
                   <div className="flex items-center gap-4">
                     {currentStep > 1 && (
                       <button
                         type="button"
                         onClick={prevStep}
-                        className="px-6 py-2 bg-[#1E3A47]/5 text-[#1E3A47] font-black text-xs rounded-lg hover:bg-[#1E3A47]/10 transition-all flex items-center gap-2"
+                        className="px-6 py-2 bg-[#1A1A2E]/5 text-[#1A1A2E] font-black text-xs rounded-lg hover:bg-[#1A1A2E]/10 transition-all flex items-center gap-2"
                       >
                         <ArrowRight size={14} className="rotate-180" />
                         Back
                       </button>
                     )}
-                    <div className="flex items-start gap-4 text-[#1E3A47]/40 max-w-sm">
-                      {currentStep === 4 && <CheckCircle2 size={24} className="text-[#B24531] shrink-0" />}
+                    <div className="flex items-start gap-4 text-[#1A1A2E]/40 max-w-sm">
+                      {currentStep === 4 && <CheckCircle2 size={24} className="text-[#006BFF] shrink-0" />}
                       <p className="text-[10px] md:text-xs font-medium leading-relaxed">
                         {currentStep < 4 ? `Step ${currentStep} of 4. Your draft is automatically saved.` : 'By submitting, you agree to our Terms. We review every application personally within 48 hours.'}
                       </p>
@@ -974,12 +974,12 @@ const BecomeTutor: React.FC = () => {
                       disabled={isSubmitting}
                       whileHover={{ y: -2 }}
                       whileTap={{ scale: 0.98 }}
-                      className="w-full md:w-48 rounded-xl bg-[#B24531] py-3 text-xs font-black uppercase tracking-widest text-white shadow-lg shadow-[#B24531]/20 transition-all disabled:opacity-50"
+                      className="w-full md:w-48 rounded-xl bg-[#006BFF] py-3 text-xs font-black uppercase tracking-widest text-white shadow-lg shadow-[#006BFF]/20 transition-all disabled:opacity-50"
                     >
                       {isSubmitting ? "Sending..." : (currentStep < 4 ? "Next Step" : "Apply Now")}
                     </motion.button>
                     {submitMessage && (
-                      <p className={`text-sm font-bold ${submitMessage.includes('successfully') ? 'text-emerald-600' : 'text-[#B24531]'}`}>
+                      <p className={`text-sm font-bold ${submitMessage.includes('successfully') ? 'text-emerald-600' : 'text-[#006BFF]'}`}>
                         {submitMessage}
                       </p>
                     )}
@@ -1000,66 +1000,72 @@ const BecomeTutor: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={closeLoginModal}
-              className="absolute inset-0 bg-[#1E3A47]/40 backdrop-blur-md"
+              className="absolute inset-0 bg-[#1A1A2E]/60 backdrop-blur-xl"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-lg rounded-[3rem] bg-white p-12 shadow-2xl text-left border border-[#1E3A47]/5"
+              className="relative w-full max-w-xl rounded-[48px] bg-white p-16 shadow-2xl text-left border border-white/20 relative overflow-hidden"
             >
+              <div className="absolute top-0 right-0 w-64 h-64 bg-[#006BFF]/5 rounded-full -mr-32 -mt-32 blur-3xl" />
+              
               <button
                 type="button"
                 onClick={closeLoginModal}
-                className="absolute right-8 top-8 text-[#1E3A47]/40 hover:text-[#B24531] transition-colors"
+                className="absolute right-10 top-10 text-slate-300 hover:text-[#006BFF] transition-colors"
               >
                 <X size={24} />
               </button>
 
-              <div className="space-y-4">
-                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-[#B24531]">
-                  Tutor Console
-                </p>
-                <h3 className="text-4xl font-black text-[#1E3A47] tracking-tight">Welcome back</h3>
-                <p className="text-sm text-[#1E3A47]/60 font-medium">
-                  Access your courses, enrollments, and learner progress.
+              <div className="space-y-6 relative z-10">
+                <div className="flex items-center gap-3">
+                  <div className="w-1.5 h-1.5 rounded-full bg-[#006BFF] animate-pulse" />
+                  <p className="text-[10px] font-black uppercase tracking-[0.4em] text-[#006BFF]">
+                    Operational Command
+                  </p>
+                </div>
+                <h3 className="text-5xl font-black text-[#1A1A2E] tracking-tighter uppercase leading-none">Authentication</h3>
+                <p className="text-sm text-slate-400 font-bold uppercase tracking-widest max-w-sm">
+                  Access your strategic tutor dispatch and mission control progress.
                 </p>
               </div>
 
-              <form className="mt-12 space-y-6" onSubmit={handleTutorLogin}>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-wider text-[#1E3A47]/40 px-1">
-                    Email Address
+              <form className="mt-16 space-y-8 relative z-10" onSubmit={handleTutorLogin}>
+                <div className="space-y-3">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A2E]/40 px-2">
+                    Ingress Signal (Email)
                   </label>
                   <input
                     type="email"
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
-                    className="w-full rounded-2xl border-2 border-transparent bg-white px-6 py-4 text-[#1E3A47] font-bold placeholder-[#1E3A47]/20 focus:border-[#B24531]/20 focus:outline-none focus:ring-4 focus:ring-[#B24531]/5 transition-all"
-                    placeholder="you@ottolearn.com"
+                    className="w-full rounded-2xl border-none bg-slate-50 px-8 py-5 text-[#1A1A2E] font-black placeholder-slate-300 focus:bg-white focus:ring-4 focus:ring-[#006BFF]/10 transition-all text-sm uppercase tracking-tight"
+                    placeholder="architect@ottolearn.com"
                     autoFocus
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-wider text-[#1E3A47]/40 px-1">
-                    Password
+                <div className="space-y-3">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A2E]/40 px-2">
+                    Security Key
                   </label>
                   <input
                     type="password"
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
-                    className="w-full rounded-2xl border-2 border-transparent bg-white px-6 py-4 text-[#1E3A47] font-bold placeholder-[#1E3A47]/20 focus:border-[#B24531]/20 focus:outline-none focus:ring-4 focus:ring-[#B24531]/5 transition-all"
+                    className="w-full rounded-2xl border-none bg-slate-50 px-8 py-5 text-[#1A1A2E] font-black placeholder-slate-300 focus:bg-white focus:ring-4 focus:ring-[#006BFF]/10 transition-all text-sm"
                     placeholder="••••••••"
                   />
                 </div>
 
                 {loginError && (
                   <motion.p
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="text-xs font-bold text-[#B24531] bg-[#B24531]/5 rounded-xl px-4 py-3"
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="text-xs font-black uppercase tracking-widest text-rose-500 bg-rose-50 rounded-2xl px-6 py-4 flex items-center gap-3 border border-rose-100"
                   >
+                    <div className="w-1.5 h-1.5 rounded-full bg-rose-500" />
                     {loginError}
                   </motion.p>
                 )}
@@ -1069,14 +1075,17 @@ const BecomeTutor: React.FC = () => {
                   disabled={isLoggingIn}
                   whileHover={{ y: -4 }}
                   whileTap={{ scale: 0.98 }}
-                  className="w-full rounded-2xl bg-[#B24531] py-5 text-sm font-black uppercase tracking-widest text-white shadow-xl shadow-[#B24531]/20 transition-all disabled:opacity-50"
+                  className="w-full rounded-2xl bg-[#1A1A2E] py-6 text-xs font-black uppercase tracking-[0.3em] text-white shadow-2xl shadow-navy-900/20 transition-all disabled:opacity-50 hover:bg-[#006BFF]"
                 >
-                  {isLoggingIn ? "Signing in..." : "Login to Console"}
+                  {isLoggingIn ? "Syncing..." : "Initialize Profile Ingress"}
                 </motion.button>
 
-                <p className="text-center text-[10px] font-bold text-[#1E3A47]/40 uppercase tracking-widest">
-                  Protected by OttoLearn Security
-                </p>
+                <div className="flex items-center justify-center gap-4 opacity-20 group">
+                   <ShieldCheck className="w-4 h-4" />
+                   <p className="text-[9px] font-black text-[#1A1A2E] uppercase tracking-[0.5em]">
+                      Secure Data Terminal
+                   </p>
+                </div>
               </form>
             </motion.div>
           </div>

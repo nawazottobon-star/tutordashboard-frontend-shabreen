@@ -194,374 +194,370 @@ export default function ColdCallManager() {
 
     return (
         <SiteLayout>
-            <div className="max-w-[1600px] mx-auto py-6 px-4 lg:px-8">
-
-                {/* NAV BAR */}
-                <nav className="mb-8 flex items-center justify-between">
-                    <Button
-                        variant="ghost"
-                        onClick={() => setLocation('/tutors')}
-                        className="group flex items-center gap-2 text-slate-500 hover:text-indigo-600 font-bold transition-all"
-                    >
-                        <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-                        Back to Dashboard
-                    </Button>
-
-                    <div className="flex items-center gap-3">
-                        <Select value={selectedCourseId || ""} onValueChange={setSelectedCourseId}>
-                            <SelectTrigger className="w-[280px] bg-white border-slate-200 h-10 rounded-xl shadow-sm focus:ring-indigo-500">
-                                <SelectValue placeholder="Select Course" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {coursesData?.courses.map(c => <SelectItem key={c.courseId} value={c.courseId}>{c.title}</SelectItem>)}
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </nav>
-
-                <header className="mb-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-                    <div className="space-y-1">
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 bg-indigo-600 rounded-xl shadow-lg shadow-indigo-200">
-                                <MessageSquare className="w-6 h-6 text-white" />
-                            </div>
-                            <h1 className="text-3xl font-black tracking-tight text-slate-900 uppercase">Cold Call Command</h1>
-                        </div>
-                        <p className="text-slate-500 font-medium ml-12 italic text-sm">Managing the loop of real-time learner engagement.</p>
-                    </div>
-                </header>
-
-                <div className="grid grid-cols-12 gap-8 h-[calc(100vh-280px)] min-h-[650px]">
-
-                    {/* LEFT SIDEBAR: Course Map (Grouped) */}
-                    <Card className="col-span-4 bg-white border-slate-200 shadow-xl overflow-hidden flex flex-col rounded-3xl">
-                        <CardHeader className="border-b bg-slate-50/30 px-6 py-4 shrink-0">
-                            <CardTitle className="text-xs font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                                <Layout className="w-4 h-4" /> Course Curriculum Map
-                            </CardTitle>
-                        </CardHeader>
-                        <ScrollArea className="flex-1">
-                            <CardContent className="p-0">
-                                {Object.entries(groupedModules).map(([mNo, module]) => (
-                                    <div key={mNo} className="mb-2">
-                                        <div className="px-6 py-3 bg-slate-50/80 border-y border-slate-100 flex items-center justify-between">
-                                            <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                                                Module {mNo}
-                                            </span>
-                                            <span className="text-[10px] font-bold text-slate-400 italic max-w-[150px] truncate text-right">
-                                                {module.name}
-                                            </span>
-                                        </div>
-                                        <div className="divide-y divide-slate-50">
-                                            {module.topics.map((topic) => (
-                                                <button
-                                                    key={topic.topicId}
-                                                    onClick={() => {
-                                                        setSelectedTopicId(topic.topicId);
-                                                        setNewPromptText(topic.activePrompt?.promptText || "");
-                                                        setIsEditing(false);
-                                                        setViewMode("debate");
-                                                    }}
-                                                    className={cn(
-                                                        "w-full text-left px-6 py-4 transition-all hover:bg-slate-50 flex items-center justify-between group relative",
-                                                        selectedTopicId === topic.topicId ? "bg-indigo-50/50" : "bg-transparent"
-                                                    )}
-                                                >
-                                                    {selectedTopicId === topic.topicId && (
-                                                        <div className="absolute left-0 top-0 bottom-0 w-1 bg-indigo-600" />
-                                                    )}
-                                                    <div className="flex gap-4 items-center pr-4">
-                                                        <div className={cn(
-                                                            "w-8 h-8 rounded-lg flex items-center justify-center shrink-0 font-black text-[10px] transition-all",
-                                                            selectedTopicId === topic.topicId
-                                                                ? "bg-indigo-600 text-white shadow-md rotate-3"
-                                                                : topic.activePrompt
-                                                                    ? "bg-emerald-50 text-emerald-600 border border-emerald-100"
-                                                                    : "bg-amber-50 text-amber-600 border border-amber-100"
-                                                        )}>
-                                                            {topic.moduleNo}.{topic.topicNumber}
-                                                        </div>
-                                                        <h4 className={cn(
-                                                            "font-bold text-[13px] leading-tight transition-colors",
-                                                            selectedTopicId === topic.topicId ? "text-indigo-900" : "text-slate-600 group-hover:text-slate-900"
-                                                        )}>
-                                                            {topic.topicName}
-                                                        </h4>
-                                                    </div>
-                                                    <div className={cn(
-                                                        "w-2 h-2 rounded-full",
-                                                        topic.activePrompt ? "bg-emerald-500" : "bg-amber-400"
-                                                    )} />
-                                                </button>
-                                            ))}
-                                        </div>
+            <div className="min-h-screen bg-[#F8FAFF] py-20 px-4 lg:px-12">
+                <div className="max-w-[1700px] mx-auto">
+                    {/* COMMAND HEADER */}
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-10 mb-16 px-4">
+                        <div className="space-y-4">
+                            <Button
+                                variant="ghost"
+                                onClick={() => setLocation('/tutors')}
+                                className="group flex items-center gap-3 text-slate-400 hover:text-[#006BFF] font-black text-[10px] uppercase tracking-[0.3em] transition-all p-0 hover:bg-transparent"
+                            >
+                                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+                                Return to Command Center
+                            </Button>
+                            <div className="flex items-center gap-6">
+                                <div className="w-16 h-16 bg-[#006BFF] rounded-[24px] flex items-center justify-center shadow-2xl shadow-blue-500/30 group">
+                                    <MessageSquare className="w-8 h-8 text-white group-hover:scale-110 transition-transform" />
+                                </div>
+                                <div>
+                                    <h1 className="text-5xl font-black tracking-tighter text-[#1A1A2E] uppercase leading-none mb-2">Call Dispatch Telemetry</h1>
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-2 h-2 rounded-full bg-[#006BFF] animate-pulse" />
+                                        <p className="text-sm font-black text-slate-400 uppercase tracking-widest opacity-60">Operational Command / Real-time Engagement Feed</p>
                                     </div>
-                                ))}
-                            </CardContent>
-                        </ScrollArea>
-                    </Card>
-
-                    {/* MAIN CONTENT Area */}
-                    <div className="col-span-8 flex flex-col gap-6 overflow-hidden">
-                        
-                        {!selectedTopicId ? (
-                            <div className="flex-1 flex flex-col items-center justify-center text-slate-300 gap-6 border-2 border-dashed border-slate-200 rounded-[2rem] bg-slate-50/50">
-                                <div className="p-6 bg-white rounded-3xl shadow-sm border border-slate-100">
-                                    <Layout className="w-12 h-12 opacity-20" />
-                                </div>
-                                <div className="text-center">
-                                    <p className="font-bold text-slate-500">No Topic Selected</p>
-                                    <p className="text-sm mt-1">Select a topic from the course map to begin management.</p>
                                 </div>
                             </div>
-                        ) : (
-                            <>
-                                {/* TOP: Active Prompt & Editor */}
-                                <Card className="border-slate-200 shadow-xl overflow-hidden bg-white shrink-0 rounded-[2.5rem]">
-                                    <CardHeader className="flex flex-row items-center justify-between bg-white border-b border-slate-100 px-6 py-3">
-                                        <div className="flex items-center gap-6">
-                                            <div className="hidden sm:block">
-                                                <CardTitle className="text-base font-black text-slate-900">Current Question</CardTitle>
-                                                <CardDescription className="text-slate-400 text-[10px] font-bold uppercase tracking-wider">Course Player: Live</CardDescription>
-                                            </div>
-                                            <div className="h-6 w-px bg-slate-100 hidden sm:block" />
-                                            <div className="flex p-0.5 bg-slate-100 rounded-lg">
-                                                <button 
-                                                    onClick={() => setViewMode('debate')}
-                                                    className={cn(
-                                                        "px-3 py-1.5 text-[10px] font-black rounded-md transition-all",
-                                                        viewMode === 'debate' ? "bg-white text-indigo-600 shadow-sm" : "text-slate-500 hover:text-slate-800"
-                                                    )}
-                                                >
-                                                    FEED
-                                                </button>
-                                                <button 
-                                                    onClick={() => setViewMode('history')}
-                                                    className={cn(
-                                                        "px-3 py-1.5 text-[10px] font-black rounded-md transition-all",
-                                                        viewMode === 'history' ? "bg-white text-indigo-600 shadow-sm" : "text-slate-500 hover:text-slate-800"
-                                                    )}
-                                                >
-                                                    HISTORY
-                                                </button>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                            {selectedTopic?.activePrompt && !isEditing && (
-                                                <Button 
-                                                    variant="ghost" 
-                                                    size="sm" 
-                                                    onClick={() => {setIsEditing(true); setViewMode('debate')}}
-                                                    className="rounded-lg text-xs font-bold h-8 px-3 text-indigo-600 hover:bg-indigo-50"
-                                                >
-                                                    New Question
-                                                </Button>
-                                            )}
-                                        </div>
-                                    </CardHeader>
-                                    <CardContent className="p-4">
-                                        <AnimatePresence mode="wait">
-                                            {viewMode === 'history' ? (
-                                                <motion.div
-                                                    initial={{ opacity: 0, x: 20 }}
-                                                    animate={{ opacity: 1, x: 0 }}
-                                                    exit={{ opacity: 0, x: -20 }}
-                                                    key="history"
-                                                    className="space-y-4"
-                                                >
-                                                    <ScrollArea className="h-[140px]">
-                                                        <div className="space-y-2 pr-4">
-                                                            {promptHistoryData?.prompts.map((p) => (
-                                                                <div key={p.promptId} className="group p-4 rounded-2xl border border-slate-100 bg-slate-50/30 hover:bg-white hover:shadow-md transition-all flex items-center justify-between">
-                                                                    <div className="flex-1 min-w-0 pr-6">
-                                                                        <p className="text-sm font-bold text-slate-700 leading-snug truncate">"{p.promptText}"</p>
-                                                                        <div className="flex items-center gap-3 mt-1.5 font-bold">
-                                                                            <span className="text-[10px] text-slate-400">{new Date(p.createdAt).toLocaleDateString()}</span>
-                                                                            <div className="w-1 h-1 rounded-full bg-slate-200" />
-                                                                            <span className="text-[10px] text-indigo-500 uppercase tracking-wider">{p._count.messages} Responses</span>
-                                                                        </div>
-                                                                    </div>
-                                                                    {p.isActive ? (
-                                                                        <Badge className="bg-emerald-500 text-white border-transparent text-[9px] font-black uppercase px-2 py-0.5 rounded-md">Active</Badge>
-                                                                    ) : (
-                                                                        <Badge variant="outline" className="text-slate-400 border-slate-200 text-[9px] font-black uppercase px-2 py-0.5 rounded-md">Archived</Badge>
-                                                                    )}
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    </ScrollArea>
-                                                </motion.div>
-                                            ) : isEditing || !selectedTopic?.activePrompt ? (
-                                                <motion.div
-                                                    initial={{ opacity: 0, y: 10 }}
-                                                    animate={{ opacity: 1, y: 0 }}
-                                                    exit={{ opacity: 0, y: -10 }}
-                                                    key="editor"
-                                                    className="space-y-6"
-                                                >
-                                                    <div className="space-y-4">
-                                                        <div className="flex items-center justify-between">
-                                                            <div className="flex items-center gap-2 text-indigo-600">
-                                                                <Send className="w-4 h-4" />
-                                                                <span className="text-xs font-black uppercase tracking-[2px]">Awaiting New Prompt</span>
-                                                            </div>
-                                                            <span className="text-[10px] font-bold text-slate-400 italic">Quotes will be added automatically</span>
-                                                        </div>
-                                                        <Textarea 
-                                                            placeholder="Type your question here (e.g. How does state management work?)"
-                                                            className="min-h-[80px] text-sm font-medium rounded-2xl border-slate-200 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 p-4 leading-relaxed transition-all bg-slate-50/30"
-                                                            value={newPromptText}
-                                                            onChange={(e) => setNewPromptText(e.target.value)}
-                                                        />
-                                                    </div>
-                                                    <div className="flex justify-end gap-3 pt-2">
-                                                        {selectedTopic?.activePrompt && (
-                                                            <Button variant="ghost" className="rounded-xl font-bold h-11 px-6" onClick={() => setIsEditing(false)}>Cancel</Button>
-                                                        )}
-                                                        <Button 
-                                                            className="bg-slate-900 hover:bg-black text-white rounded-xl px-8 h-11 shadow-lg shadow-slate-200 font-bold"
-                                                            disabled={!newPromptText.trim() || updatePromptMutation.isPending}
-                                                            onClick={() => updatePromptMutation.mutate({ topicId: selectedTopicId, promptText: newPromptText })}
-                                                        >
-                                                            {updatePromptMutation.isPending ? "Syncing..." : "Launch Topic Prompt"}
-                                                        </Button>
-                                                    </div>
-                                                </motion.div>
-                                            ) : (
-                                                <motion.div
-                                                    initial={{ opacity: 0, y: 10 }}
-                                                    animate={{ opacity: 1, y: 0 }}
-                                                    exit={{ opacity: 0, y: -10 }}
-                                                    key="display"
-                                                    className="space-y-4"
-                                                >
-                                                    <div className="relative p-4 rounded-2xl bg-indigo-600 shadow-lg shadow-indigo-100">
-                                                        <div className="absolute top-2 right-2 text-white/10">
-                                                            <MessageSquare className="w-8 h-8" />
-                                                        </div>
-                                                        <p className="text-base md:text-lg text-white font-bold leading-snug relative z-10 italic">
-                                                            "{selectedTopic.activePrompt.promptText}"
-                                                        </p>
-                                                    </div>
-                                                    <div className="flex items-center justify-between">
-                                                        <div className="flex items-center gap-3">
-                                                            <div className="flex items-center gap-1.5 text-[9px] font-black text-slate-400 uppercase tracking-widest bg-slate-50 px-2 py-1 rounded-md border border-slate-100">
-                                                                <Clock className="w-3 h-3" /> 
-                                                                {new Date(selectedTopic.activePrompt.createdAt).toLocaleDateString()}
-                                                            </div>
-                                                            <div className="flex items-center gap-1.5 text-[9px] font-black text-emerald-600 uppercase tracking-widest bg-emerald-50 px-2 py-1 rounded-md border border-emerald-100">
-                                                                <div className="w-1 h-1 rounded-full bg-emerald-500 animate-pulse" />
-                                                                Live Now
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </motion.div>
-                                            )}
-                                        </AnimatePresence>
-                                    </CardContent>
-                                </Card>
+                        </div>
 
-                                {/* BOTTOM: Real-time Responses */}
-                                <Card className="flex-1 min-h-0 border-slate-200 shadow-2xl shadow-slate-200/50 flex flex-col rounded-[2.5rem] overflow-hidden bg-white">
-                                    <CardHeader className="px-8 py-6 border-b border-slate-100 flex flex-row items-center justify-between shrink-0 bg-white/50 backdrop-blur-md sticky top-0 z-20">
-                                        <div className="flex items-center gap-6">
-                                            <CardTitle className="text-xl font-black text-slate-900 tracking-tight">Learner Debate</CardTitle>
-                                            <div className="h-6 w-px bg-slate-200 hidden sm:block" />
-                                            <Select value={selectedCohortId} onValueChange={setSelectedCohortId}>
-                                                <SelectTrigger className="w-[200px] h-10 text-xs font-bold rounded-xl bg-slate-50 border-transparent shadow-inner">
-                                                    <SelectValue placeholder="All Cohorts" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectItem value="all">All Student Cohorts</SelectItem>
-                                                    {cohorts.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
-                                        <div className="px-4 py-1.5 bg-indigo-50 rounded-full flex items-center gap-2 border border-indigo-100 shadow-sm">
-                                            <Users className="w-3.5 h-3.5 text-indigo-500" />
-                                            <span className="text-[11px] font-black text-indigo-600 uppercase tracking-wider">{filteredResponses.length} Responses</span>
-                                        </div>
-                                    </CardHeader>
-                                    <ScrollArea className="flex-1">
-                                        <CardContent className="px-8 py-5">
-                                            {responsesLoading ? (
-                                                <div className="py-20 flex flex-col items-center justify-center gap-4 text-slate-400">
-                                                    <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-                                                    <p className="text-sm font-bold uppercase tracking-widest">Hydrating Debate Stream...</p>
+                        <div className="flex items-center gap-4 bg-white p-4 rounded-[32px] border border-slate-100 shadow-xl shadow-slate-200/50">
+                            <div className="px-6 py-2 border-r border-slate-100 hidden lg:block">
+                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Target Module</p>
+                                <p className="text-xs font-black text-[#1A1A2E] uppercase">Encryption Layer Alpha</p>
+                            </div>
+                            <Select value={selectedCourseId || ""} onValueChange={setSelectedCourseId}>
+                                <SelectTrigger className="w-[320px] bg-slate-50 border-none h-14 rounded-2xl font-black text-[11px] uppercase tracking-widest text-[#1A1A2E] focus:ring-0 shadow-inner">
+                                    <SelectValue placeholder="Manifest Course Signal" />
+                                </SelectTrigger>
+                                <SelectContent className="rounded-2xl border-slate-100 shadow-2xl">
+                                    {coursesData?.courses.map(c => <SelectItem key={c.courseId} value={c.courseId}>{c.title}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
+                        {/* LEFT: Module Ingress Map */}
+                        <div className="md:col-span-4 space-y-8">
+                           <Card className="bg-[#1A1A2E] border-none shadow-2xl rounded-[48px] overflow-hidden flex flex-col h-[750px] relative group">
+                                <div className="absolute -top-10 -left-10 w-40 h-40 bg-[#006BFF] rounded-full blur-[100px] opacity-10" />
+                                <CardHeader className="px-10 py-12 shrink-0 border-b border-white/5 relative z-10">
+                                    <div className="flex items-center gap-3 mb-2">
+                                        <div className="w-1 h-4 bg-[#006BFF] rounded-full" />
+                                        <CardTitle className="text-[10px] font-black text-white/40 uppercase tracking-[0.5em]">Ingress Architecture</CardTitle>
+                                    </div>
+                                    <h2 className="text-3xl font-black text-white uppercase tracking-tighter">Module Map</h2>
+                                </CardHeader>
+                                <ScrollArea className="flex-1 px-4 custom-scrollbar-dark relative z-10">
+                                    <CardContent className="p-6 space-y-8">
+                                        {Object.entries(groupedModules).map(([mNo, module]) => (
+                                            <div key={mNo} className="space-y-4">
+                                                <div className="px-4 py-2 border-l-2 border-[#006BFF]/30">
+                                                    <span className="text-[10px] font-black text-[#006BFF] uppercase tracking-[0.3em]">
+                                                        Sequence {mNo}
+                                                    </span>
                                                 </div>
-                                            ) : filteredResponses.length === 0 ? (
-                                                <div className="py-20 text-center flex flex-col items-center gap-4 grayscale opacity-50">
-                                                    <div className="p-8 bg-slate-100 rounded-[2rem]">
-                                                        <MessageSquare className="w-16 h-16 text-slate-400" />
-                                                    </div>
-                                                    <div className="space-y-1">
-                                                        <p className="font-black text-slate-600 uppercase tracking-widest">Radio Silence</p>
-                                                        <p className="text-sm text-slate-400">No students have weighed in on this topic yet.</p>
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <div className="space-y-6">
-                                                    {filteredResponses.map((res) => (
-                                                        <div key={res.messageId} className="group relative bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-lg hover:border-indigo-100 transition-all duration-300 p-3 flex flex-col gap-2 overflow-hidden">
-                                                            {/* Background Decoration */}
-                                                            <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50/30 rounded-full -mr-16 -mt-16 blur-3xl transition-opacity opacity-0 group-hover:opacity-100" />
-                                                            
-                                                            <div className="flex justify-between items-start relative z-10">
-                                                                <div className="flex items-center gap-4">
-                                                                    <div className={cn(
-                                                                        "w-10 h-10 rounded-xl flex items-center justify-center font-black text-base shadow-md rotate-3 group-hover:rotate-0 transition-transform",
-                                                                        getAvatarColor(res.user.fullName)
-                                                                    )}>
-                                                                        {res.user.fullName[0].toUpperCase()}
-                                                                    </div>
-                                                                    <div className="space-y-0.5">
-                                                                        <div className="font-black text-slate-900 text-base flex items-center gap-2">
-                                                                            {res.user.fullName}
-                                                                            <Badge className="bg-slate-100 text-slate-500 hover:bg-slate-100 border-none text-[9px] font-black tracking-tighter rounded px-1.5 h-4">ID: {res.user.email.split('@')[0]}</Badge>
-                                                                        </div>
-                                                                        <div className="flex items-center gap-2">
-                                                                            <span className="text-[10px] font-black text-indigo-500 uppercase tracking-wider bg-indigo-50 px-2 py-0.5 rounded-md">
-                                                                                {res.cohort.name}
-                                                                            </span>
-                                                                            <span className="text-[10px] text-slate-400 font-bold">•</span>
-                                                                            <span className="text-[10px] text-slate-400 font-bold italic">
-                                                                                {new Date(res.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                                                            </span>
-                                                                        </div>
-                                                                    </div>
+                                                <div className="space-y-2">
+                                                    {module.topics.map((topic) => (
+                                                        <button
+                                                            key={topic.topicId}
+                                                            onClick={() => {
+                                                                setSelectedTopicId(topic.topicId);
+                                                                setNewPromptText(topic.activePrompt?.promptText || "");
+                                                                setIsEditing(false);
+                                                                setViewMode("debate");
+                                                            }}
+                                                            className={cn(
+                                                                "w-full text-left p-5 rounded-3xl transition-all flex items-center justify-between group/item",
+                                                                selectedTopicId === topic.topicId 
+                                                                    ? "bg-[#006BFF] text-white shadow-2xl shadow-blue-500/20" 
+                                                                    : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
+                                                            )}
+                                                        >
+                                                            <div className="flex gap-5 items-center pr-4 overflow-hidden">
+                                                                <div className={cn(
+                                                                    "w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 font-black text-xs transition-all",
+                                                                    selectedTopicId === topic.topicId
+                                                                        ? "bg-white/20 text-white"
+                                                                        : topic.activePrompt
+                                                                            ? "bg-[#006BFF]/10 text-[#006BFF]"
+                                                                            : "bg-amber-500/10 text-amber-500"
+                                                                )}>
+                                                                    {topic.moduleNo}.{topic.topicNumber}
                                                                 </div>
-                                                                <div className="flex items-center gap-2">
-                                                                    <div className="flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-xl text-amber-600 border border-amber-100/50 shadow-sm transition-transform active:scale-90 cursor-default">
-                                                                        <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
-                                                                        <span className="font-black text-sm">{res._count.stars}</span>
-                                                                    </div>
-                                                                </div>
+                                                                <h4 className="font-black text-[11px] leading-tight uppercase tracking-widest truncate">
+                                                                    {topic.topicName}
+                                                                </h4>
                                                             </div>
-                                                            
-                                                            <div className="relative pl-16 pr-4">
-                                                                {/* Decorative line */}
-                                                                <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gradient-to-b from-slate-200 to-transparent rounded-full" />
-                                                                
-                                                                <div className="bg-slate-50 border border-slate-100 p-3.5 rounded-2xl rounded-tl-none text-slate-800 text-sm leading-relaxed font-medium shadow-inner group-hover:bg-white transition-colors">
-                                                                    {res.body}
-                                                                </div>
-                                                                
-                                                                {viewMode === 'history' && (
-                                                                    <div className="mt-3 flex items-center gap-2 text-[10px] font-black text-slate-300 uppercase tracking-widest pl-2">
-                                                                        <AlertCircle className="w-3 h-3" />
-                                                                        Replied to: "{res.prompt.promptText}"
-                                                                    </div>
-                                                                )}
-                                                            </div>
-                                                        </div>
+                                                            <div className={cn(
+                                                                "w-2 h-2 rounded-full shrink-0",
+                                                                topic.activePrompt ? "bg-[#006BFF] shadow-[0_0_10px_#006BFF]" : "bg-amber-400"
+                                                            )} />
+                                                        </button>
                                                     ))}
                                                 </div>
-                                            )}
+                                            </div>
+                                        ))}
+                                    </CardContent>
+                                </ScrollArea>
+                            </Card>
+                        </div>
+
+                        {/* RIGHT: Telemetry Feed */}
+                        <div className="md:col-span-8 space-y-10">
+                            {!selectedTopicId ? (
+                                <div className="h-[750px] flex flex-col items-center justify-center text-slate-300 gap-8 border-2 border-dashed border-slate-100 rounded-[56px] bg-white shadow-xl shadow-slate-200/30 animate-in fade-in zoom-in-95 duration-700">
+                                    <div className="w-40 h-40 bg-slate-50 rounded-full flex items-center justify-center shadow-inner border border-slate-100">
+                                        <Layout className="w-16 h-16 opacity-5" />
+                                    </div>
+                                    <div className="text-center space-y-3">
+                                        <p className="font-black text-[#1A1A2E] uppercase tracking-[0.5em] text-xs">Awaiting Node Ingress</p>
+                                        <p className="text-[10px] text-slate-400 uppercase tracking-widest max-w-[280px] font-bold opacity-60">Select a course node from the ingress architecture map to begin telemetry.</p>
+                                    </div>
+                                </div>
+                            ) : (
+                                <>
+                                    {/* Active Dispatch signal */}
+                                    <Card className="border-none shadow-2xl rounded-[48px] overflow-hidden bg-white ring-1 ring-slate-100">
+                                        <CardHeader className="flex flex-row items-center justify-between bg-white border-b border-slate-50 px-10 py-8">
+                                            <div className="flex items-center gap-10">
+                                                <div>
+                                                    <div className="flex items-center gap-3 mb-1">
+                                                        <div className="w-1.5 h-1.5 rounded-full bg-[#006BFF] animate-pulse" />
+                                                        <CardTitle className="text-[10px] font-black text-[#006BFF] uppercase tracking-[0.4em]">Active Dispatch Signal</CardTitle>
+                                                    </div>
+                                                    <CardDescription className="text-[#1A1A2E] text-2xl font-black uppercase tracking-tighter">Transmission Source</CardDescription>
+                                                </div>
+                                                <div className="h-10 w-px bg-slate-100 hidden lg:block" />
+                                                <div className="flex p-1.5 bg-slate-50 rounded-2xl shadow-inner border border-slate-100">
+                                                    <button 
+                                                        onClick={() => setViewMode('debate')}
+                                                        className={cn(
+                                                            "px-6 py-2.5 text-[10px] font-black rounded-xl transition-all uppercase tracking-widest",
+                                                            viewMode === 'debate' ? "bg-white text-[#006BFF] shadow-xl shadow-blue-500/10 border border-slate-100" : "text-slate-400 hover:text-[#1A1A2E]"
+                                                        )}
+                                                    >
+                                                        LIVE FEED
+                                                    </button>
+                                                    <button 
+                                                        onClick={() => setViewMode('history')}
+                                                        className={cn(
+                                                            "px-6 py-2.5 text-[10px] font-black rounded-xl transition-all uppercase tracking-widest",
+                                                            viewMode === 'history' ? "bg-white text-[#006BFF] shadow-xl shadow-blue-500/10 border border-slate-100" : "text-slate-400 hover:text-[#1A1A2E]"
+                                                        )}
+                                                    >
+                                                        HISTORY
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center gap-3">
+                                                {selectedTopic?.activePrompt && !isEditing && (
+                                                    <Button 
+                                                        onClick={() => {setIsEditing(true); setViewMode('debate')}}
+                                                        className="bg-[#1A1A2E] hover:bg-[#006BFF] text-white rounded-2xl h-12 px-8 font-black text-[10px] uppercase tracking-widest transition-all shadow-xl shadow-navy-900/10"
+                                                    >
+                                                        Manifest Signal
+                                                    </Button>
+                                                )}
+                                            </div>
+                                        </CardHeader>
+                                        <CardContent className="p-10">
+                                            <AnimatePresence mode="wait">
+                                                {viewMode === 'history' ? (
+                                                    <motion.div
+                                                        initial={{ opacity: 0, scale: 0.98 }}
+                                                        animate={{ opacity: 1, scale: 1 }}
+                                                        exit={{ opacity: 0, scale: 0.98 }}
+                                                        key="history"
+                                                        className="space-y-6"
+                                                    >
+                                                        <ScrollArea className="h-[220px]">
+                                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pr-6 pb-2">
+                                                                {promptHistoryData?.prompts.map((p) => (
+                                                                    <div key={p.promptId} className="group p-6 rounded-[32px] border border-slate-100 bg-slate-50/50 hover:bg-white hover:shadow-2xl hover:shadow-blue-500/5 transition-all duration-300 flex flex-col gap-4">
+                                                                        <div className="flex-1 min-w-0">
+                                                                            <p className="text-sm font-black text-[#1A1A2E] leading-relaxed uppercase tracking-tight italic">"{p.promptText}"</p>
+                                                                            <div className="flex items-center gap-3 mt-4">
+                                                                                <Badge className="bg-[#1A1A2E]/5 text-[#1A1A2E]/40 border-none text-[9px] font-black uppercase px-3 py-1 rounded-lg">{new Date(p.createdAt).toLocaleDateString()}</Badge>
+                                                                                <div className="w-1 h-1 rounded-full bg-slate-200" />
+                                                                                <span className="text-[10px] text-[#006BFF] font-black uppercase tracking-widest">{p._count.messages} Signals</span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        </ScrollArea>
+                                                    </motion.div>
+                                                ) : isEditing || !selectedTopic?.activePrompt ? (
+                                                    <motion.div
+                                                        initial={{ opacity: 0, y: 20 }}
+                                                        animate={{ opacity: 1, y: 0 }}
+                                                        exit={{ opacity: 0, y: -20 }}
+                                                        key="editor"
+                                                        className="space-y-8"
+                                                    >
+                                                        <div className="space-y-4">
+                                                            <div className="flex items-center justify-between mb-2">
+                                                                <div className="flex items-center gap-3">
+                                                                    <div className="w-10 h-10 rounded-2xl bg-[#006BFF] text-white flex items-center justify-center shadow-lg shadow-blue-500/20"><Send className="w-4 h-4 stroke-[3]" /></div>
+                                                                    <span className="text-xs font-black uppercase tracking-[0.4em] text-[#1A1A2E]">Transmission Input</span>
+                                                                </div>
+                                                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest opacity-60">System will apply encryption quotes</span>
+                                                            </div>
+                                                            <Textarea 
+                                                                placeholder="Type your strategic mission question here..."
+                                                                className="min-h-[140px] text-lg font-black text-[#1A1A2E] rounded-[32px] border-none bg-slate-50 focus:bg-white p-8 leading-tight transition-all shadow-inner focus:ring-0 placeholder:text-slate-300 uppercase tracking-tight"
+                                                                value={newPromptText}
+                                                                onChange={(e) => setNewPromptText(e.target.value)}
+                                                            />
+                                                        </div>
+                                                        <div className="flex justify-end gap-4">
+                                                            {selectedTopic?.activePrompt && (
+                                                                <Button variant="outline" className="rounded-2xl font-black text-[10px] uppercase tracking-widest h-14 px-10 border-slate-100 text-slate-400" onClick={() => setIsEditing(false)}>Cancel Sequence</Button>
+                                                            )}
+                                                            <Button 
+                                                                className="bg-[#006BFF] hover:bg-[#1A1A2E] text-white rounded-2xl px-12 h-14 shadow-2xl shadow-blue-500/20 font-black text-[10px] uppercase tracking-[0.3em] transition-all"
+                                                                disabled={!newPromptText.trim() || updatePromptMutation.isPending}
+                                                                onClick={() => updatePromptMutation.mutate({ topicId: selectedTopicId, promptText: newPromptText })}
+                                                            >
+                                                                {updatePromptMutation.isPending ? "Syncing..." : "Launch Topic Dispatch"}
+                                                            </Button>
+                                                        </div>
+                                                    </motion.div>
+                                                ) : (
+                                                    <motion.div
+                                                        initial={{ opacity: 0, scale: 0.95 }}
+                                                        animate={{ opacity: 1, scale: 1 }}
+                                                        key="display"
+                                                        className="space-y-6"
+                                                    >
+                                                        <div className="relative p-10 rounded-[48px] bg-[#1A1A2E] shadow-2xl shadow-navy-900/20 overflow-hidden group">
+                                                            <div className="absolute top-0 right-0 p-12 opacity-5 group-hover:scale-110 transition-transform duration-1000">
+                                                                <MessageSquare className="w-40 h-40 text-[#006BFF]" />
+                                                            </div>
+                                                            <div className="relative z-10 space-y-6">
+                                                               <div className="p-3 bg-[#006BFF] rounded-2xl w-fit shadow-2xl shadow-blue-500/40">
+                                                                  <MessageSquare className="w-6 h-6 text-white" />
+                                                               </div>
+                                                               <p className="text-3xl font-black text-white leading-[1.1] relative z-10 italic uppercase tracking-tighter">
+                                                                  "{selectedTopic.activePrompt.promptText}"
+                                                               </p>
+                                                            </div>
+                                                        </div>
+                                                        <div className="flex items-center justify-between px-6 pt-4">
+                                                            <div className="flex items-center gap-6">
+                                                                <div className="flex items-center gap-3">
+                                                                    <Clock className="w-4 h-4 text-slate-300" />
+                                                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{new Date(selectedTopic.activePrompt.createdAt).toLocaleDateString()}</span>
+                                                                </div>
+                                                                <div className="flex items-center gap-3 py-2 px-6 bg-blue-50 rounded-full border border-blue-100">
+                                                                    <div className="w-2 h-2 rounded-full bg-[#006BFF] animate-pulse" />
+                                                                    <span className="text-[9px] font-black text-[#006BFF] uppercase tracking-[0.3em]">Live Sequence Active</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </motion.div>
+                                                )}
+                                            </AnimatePresence>
                                         </CardContent>
-                                    </ScrollArea>
-                                </Card>
-                            </>
-                        )}
+                                    </Card>
+
+                                    {/* Learner Transmission Feed */}
+                                    <Card className="flex-1 min-h-[450px] border-none shadow-2xl rounded-[56px] overflow-hidden bg-white ring-1 ring-slate-100 flex flex-col">
+                                        <CardHeader className="px-12 py-10 border-b border-slate-50 flex flex-row items-center justify-between shrink-0 bg-white/80 backdrop-blur-3xl sticky top-0 z-20">
+                                            <div className="flex items-center gap-12">
+                                                <div>
+                                                   <h3 className="text-3xl font-black text-[#1A1A2E] tracking-tighter uppercase mb-1">Transmission Feed</h3>
+                                                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest opacity-60">Real-time debate analysis</p>
+                                                </div>
+                                                <div className="h-10 w-px bg-slate-100 hidden sm:block" />
+                                                <Select value={selectedCohortId} onValueChange={setSelectedCohortId}>
+                                                    <SelectTrigger className="w-[240px] h-12 bg-slate-50 border-none rounded-2xl px-6 font-black text-[10px] uppercase tracking-widest text-slate-600 focus:ring-0 shadow-inner">
+                                                        <SelectValue placeholder="All Cohorts" />
+                                                    </SelectTrigger>
+                                                    <SelectContent className="rounded-2xl border-slate-100 shadow-2xl">
+                                                        <SelectItem value="all">All Global Cohorts</SelectItem>
+                                                        {cohorts.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+                                            <div className="px-8 py-3 bg-[#1A1A2E] rounded-[24px] flex items-center gap-4 shadow-xl shadow-navy-900/10">
+                                                <Users className="w-4 h-4 text-[#006BFF]" />
+                                                <span className="text-[10px] font-black text-white uppercase tracking-[0.2em]">{filteredResponses.length} NODES ENGAGED</span>
+                                            </div>
+                                        </CardHeader>
+                                        <ScrollArea className="flex-1 px-8 custom-scrollbar">
+                                            <CardContent className="px-4 py-8">
+                                                {responsesLoading ? (
+                                                    <div className="py-32 flex flex-col items-center justify-center gap-8 animate-pulse text-slate-400">
+                                                        <div className="w-16 h-16 border-[6px] border-[#006BFF] border-t-transparent rounded-full animate-spin shadow-2xl shadow-blue-500/20" />
+                                                        <p className="text-[10px] font-black uppercase tracking-[0.5em]">De-encrypting Signals...</p>
+                                                    </div>
+                                                ) : filteredResponses.length === 0 ? (
+                                                    <div className="py-40 text-center flex flex-col items-center gap-8">
+                                                        <div className="p-12 bg-slate-50 rounded-[48px] shadow-inner border border-slate-100 opacity-20">
+                                                            <MessageSquare className="w-24 h-24 text-slate-400" />
+                                                        </div>
+                                                        <div className="space-y-2">
+                                                            <p className="font-black text-[#1A1A2E] uppercase tracking-[0.4em] text-xs">Awaiting Global Response</p>
+                                                            <p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest opacity-60">Manifesting debate signals in progress.</p>
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <div className="space-y-6 pb-12">
+                                                        {filteredResponses.map((res) => (
+                                                            <div key={res.messageId} className="group relative bg-[#F8FAFF] rounded-[40px] border border-slate-100 shadow-sm hover:shadow-2xl hover:shadow-blue-500/10 hover:bg-white transition-all duration-500 p-8 flex flex-col gap-6 overflow-hidden">
+                                                                <div className="flex justify-between items-start relative z-10">
+                                                                    <div className="flex items-center gap-6">
+                                                                        <div className={cn(
+                                                                            "w-16 h-16 rounded-[24px] flex items-center justify-center font-black text-2xl shadow-2xl transition-all group-hover:-rotate-3 duration-500",
+                                                                            getAvatarColor(res.user.fullName)
+                                                                        )}>
+                                                                            {res.user.fullName[0].toUpperCase()}
+                                                                        </div>
+                                                                        <div className="space-y-1">
+                                                                            <div className="font-black text-[#1A1A2E] text-2xl tracking-tighter uppercase leading-none">
+                                                                                {res.user.fullName}
+                                                                            </div>
+                                                                            <div className="flex items-center gap-4">
+                                                                                <Badge className="bg-[#006BFF] text-white border-none text-[9px] font-black uppercase px-4 py-1.5 rounded-xl shadow-lg shadow-blue-500/20 tracking-widest">
+                                                                                    {res.cohort.name}
+                                                                                </Badge>
+                                                                                <span className="text-[10px] text-slate-300 font-bold tracking-widest uppercase">
+                                                                                    {new Date(res.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                                                </span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div className="flex items-center gap-3 py-3 px-6 bg-white rounded-3xl border border-slate-50 shadow-sm group-hover:bg-[#006BFF] group-hover:text-white transition-all duration-500">
+                                                                        <Star className="w-5 h-5 fill-amber-400 text-amber-400 group-hover:fill-white group-hover:text-white transition-colors" />
+                                                                        <span className="font-black text-xl tabular-nums leading-none">{res._count.stars}</span>
+                                                                    </div>
+                                                                </div>
+                                                                
+                                                                <div className="relative pl-2">
+                                                                    <p className="text-slate-600 text-lg font-bold leading-relaxed tracking-tight italic opacity-90">
+                                                                        "{res.body}"
+                                                                    </p>
+                                                                    
+                                                                    {viewMode === 'history' && (
+                                                                        <div className="mt-8 flex items-center gap-3 py-4 px-6 bg-slate-50 rounded-2xl border border-slate-100 opacity-60">
+                                                                            <AlertCircle className="w-4 h-4 text-[#006BFF]" />
+                                                                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest truncate">Signal Context: "{res.prompt.promptText}"</span>
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </CardContent>
+                                        </ScrollArea>
+                                    </Card>
+                                </>
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>

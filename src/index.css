@@ -12,73 +12,48 @@
   --elevate-1: rgba(0, 0, 0, .03);
   --elevate-2: rgba(0, 0, 0, .06);
 
-  --background: 154 21% 96%;
-  --foreground: 222 30% 20%;
-  --border: 214 20% 85%;
+  --background: 210 20% 98%;
+  --foreground: 222 47% 11%;
+  --border: 215 20% 92%;
   --card: 0 0% 100%;
-  --card-foreground: 222 30% 20%;
-  --card-border: 154 10% 85%;
-  --sidebar: 210 25% 97%;
-  --sidebar-foreground: 222 30% 20%;
-  --sidebar-border: 214 20% 88%;
-  --sidebar-primary: 221 83% 53%;
+  --card-foreground: 222 47% 11%;
+  --card-border: 215 20% 92%;
+  --sidebar: 215 30% 99%;
+  --sidebar-foreground: 222 47% 15%;
+  --sidebar-border: 215 20% 94%;
+  --sidebar-primary: 215 100% 50%;
   --sidebar-primary-foreground: 210 40% 98%;
-  --sidebar-accent: 210 30% 95%;
-  --sidebar-accent-foreground: 222 30% 25%;
-  --sidebar-ring: 221 83% 53%;
+  --sidebar-accent: 215 100% 96%;
+  --sidebar-accent-foreground: 215 100% 40%;
+  --sidebar-ring: 215 100% 50%;
   --popover: 0 0% 100%;
-  --popover-foreground: 222 30% 20%;
-  --popover-border: 214 20% 88%;
-  --primary: 221 83% 53%;
+  --popover-foreground: 222 47% 11%;
+  --popover-border: 214 20% 92%;
+  --primary: 215 100% 50%;
   --primary-foreground: 210 40% 98%;
-  --secondary: 210 30% 96%;
-  --secondary-foreground: 222 30% 25%;
-  --muted: 210 30% 96%;
+  --secondary: 215 100% 96%;
+  --secondary-foreground: 215 100% 40%;
+  --muted: 215 20% 95%;
   --muted-foreground: 215 15% 45%;
-  --accent: 210 30% 96%;
-  --accent-foreground: 222 30% 25%;
+  --accent: 215 100% 96%;
+  --accent-foreground: 215 100% 40%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 210 40% 98%;
-  --input: 214 20% 88%;
-  --ring: 221 83% 53%;
-  --chart-1: 142 76% 36%;
-  --chart-2: 221 83% 53%;
-  --chart-3: 38 92% 50%;
-  --chart-4: 280 65% 60%;
-  --chart-5: 15 80% 50%;
+  --input: 214 20% 92%;
+  --ring: 215 100% 50%;
 
-  --gradient-ai-ml-from: 280 40% 45%;
-  --gradient-ai-ml-to: 320 40% 50%;
-  --gradient-frontend-from: 200 45% 45%;
-  --gradient-frontend-to: 180 45% 50%;
-  --gradient-python-from: 120 35% 45%;
-  --gradient-python-to: 140 40% 50%;
-  --gradient-javascript-from: 45 50% 50%;
-  --gradient-javascript-to: 25 45% 55%;
-  --gradient-devops-from: 250 40% 45%;
-  --gradient-devops-to: 270 45% 50%;
-  --gradient-default-from: 210 15% 40%;
-  --gradient-default-to: 220 20% 45%;
+  /* Modern Blue Palette Highlights */
+  --retro-teal: 215 100% 50%; /* Replaced with Main Blue */
+  --retro-salmon: 215 100% 40%; /* Replaced with Darker Blue */
+  --retro-bg: 210 20% 98%; /* Clean Light Blue BG */
+  --retro-cyan: 200 100% 50%; /* Sky Blue for variety */
+  --retro-sage: 215 100% 94%; 
+  --retro-yellow: 215 100% 50%;
 
-  /* Ottolearn palette */
-  --retro-teal: 36 72 85;
-  /* #244855 */
-  --retro-salmon: 230 72 51;
-  /* #E64833 */
-  --retro-brown: 135 79 65;
-  /* #874F41 */
-  --retro-cyan: 144 174 173;
-  /* #90AEAD */
-  --retro-bg: 251 233 208;
-  /* #FBE9D0 */
-  /* #FBE9D0 */
-  --retro-sage: 216 234 211;
-  --retro-yellow: 245 158 11;
-
-  --font-sans: Inter, sans-serif;
-  --font-serif: Georgia, serif;
-  --font-mono: JetBrains Mono, monospace;
-  --radius: .5rem;
+  --font-sans: 'Inter', sans-serif;
+  --font-serif: 'Inter', sans-serif; /* Moving away from Serif entirely as per tech aesthetic */
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius: 1rem;
 }
 
 /* DARK THEME */
@@ -223,7 +198,7 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-serif;
+    @apply font-sans font-black tracking-tight;
   }
 
   body {
@@ -649,7 +624,7 @@
     left: 0;
     width: 100%;
     height: 95%;
-    background: #B24531;
+    background: #006BFF;
     transform: skewX(-12deg);
     z-index: -1;
   }
@@ -1139,7 +1114,7 @@
 }
 /* PREMIUM FORM STYLES */
 .form-premium-input {
-  @apply w-full bg-white border border-[#1E3A47]/10 focus:border-[#B24531]/20 rounded-lg px-3 py-1.5 text-[12px] text-[#1E3A47] font-bold placeholder-[#1E3A47]/20 focus:outline-none focus:ring-1 focus:ring-[#B24531]/5 transition-all;
+  @apply w-full bg-white border border-[#1A1A2E]/10 focus:border-[#006BFF]/20 rounded-lg px-3 py-1.5 text-[12px] text-[#1A1A2E] font-bold placeholder-[#1A1A2E]/20 focus:outline-none focus:ring-1 focus:ring-[#006BFF]/5 transition-all;
 }
 
 select.form-premium-input {
@@ -1151,7 +1126,7 @@ select.form-premium-input {
 }
 
 .step-active {
-  @apply bg-[#B24531] text-white scale-110 shadow-lg;
+  @apply bg-[#006BFF] text-white scale-110 shadow-lg;
 }
 
 .step-complete {
@@ -1159,6 +1134,6 @@ select.form-premium-input {
 }
 
 .step-inactive {
-  @apply bg-[#1E3A47]/10 text-[#1E3A47]/40;
+  @apply bg-[#1A1A2E]/10 text-[#1A1A2E]/40;
 }
 

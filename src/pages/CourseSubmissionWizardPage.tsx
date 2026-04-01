@@ -41,7 +41,8 @@ import {
   PlayCircle,
   FolderOpen,
   ShieldCheck,
-  ExternalLink
+  ExternalLink,
+  GitMerge
 } from "lucide-react";
 
 const STEPS = [
@@ -354,65 +355,88 @@ export default function CourseSubmissionWizardPage() {
       </SiteLayout>
     );
   }
-
   // Dashboard View (List of proposals)
   if (submissions.length > 0 && !isCreatingNew) {
     return (
       <SiteLayout headerProps={{ onLogout: () => logoutAndRedirect("/") }}>
-        <div className="min-h-screen bg-slate-50/50 py-12 px-4 shadow-sm">
-          <div className="max-w-4xl mx-auto">
-            <Button
-              variant="ghost"
-              onClick={() => setLocation("/tutors")}
-              className="mb-8 flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors p-0 hover:bg-transparent -ml-1 group"
-            >
-              <ChevronLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-              Back to Dashboard
-            </Button>
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mb-12">
-              <div>
-                <h1 className="text-[40px] font-black tracking-tight text-slate-900 leading-tight">My Proposals</h1>
-                <p className="text-lg text-slate-500 mt-1">Track and manage your submitted course ideas.</p>
+        <div className="min-h-screen bg-[#F8FAFF] py-16 px-6">
+          <div className="max-w-7xl mx-auto">
+            {/* Header / Breadcrumb */}
+            <div className="flex items-center gap-3 mb-10 overflow-hidden">
+               <Button
+                 variant="ghost"
+                 onClick={() => setLocation("/tutors")}
+                 className="flex items-center gap-2 text-slate-400 hover:text-[#006BFF] transition-all p-0 hover:bg-transparent -ml-1 group font-black text-[10px] uppercase tracking-widest"
+               >
+                 <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+                 Back to Command Center
+               </Button>
+               <span className="text-slate-200">/</span>
+               <span className="text-[10px] font-black text-[#006BFF] uppercase tracking-widest">Architect Manifest</span>
+            </div>
+
+            {/* Hero Section */}
+            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-10 mb-20">
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 mb-4">
+                   <div className="w-14 h-14 rounded-2xl bg-[#006BFF] flex items-center justify-center shadow-2xl shadow-blue-500/20"><Layout className="w-6 h-6 text-white" /></div>
+                   <div className="h-0.5 w-12 bg-slate-200" />
+                   <p className="text-[10px] font-black text-[#006BFF] uppercase tracking-[0.4em]">Section / Blueprints</p>
+                </div>
+                <h1 className="text-6xl font-black tracking-tighter text-[#1A1A2E] leading-none uppercase">Curriculum<br/>Blueprints</h1>
+                <p className="text-sm font-black text-slate-400 uppercase tracking-widest mt-6 opacity-60 max-w-xl leading-relaxed">
+                  Architect and manifest your educational signals. Monitor the validation state of your curriculum frameworks in real-time.
+                </p>
               </div>
               <Button
                 onClick={() => setIsCreatingNew(true)}
-                className="bg-slate-900 hover:bg-slate-800 text-white rounded-full px-8 flex items-center gap-2 h-14 shadow-2xl transition-all hover:scale-105 active:scale-95"
+                className="bg-[#006BFF] hover:bg-[#1A1A2E] text-white rounded-2xl px-12 flex items-center gap-4 h-16 shadow-2xl shadow-blue-500/30 transition-all hover:-translate-y-1 active:scale-95 font-black text-[13px] uppercase tracking-widest lg:mb-2"
               >
-                <Plus className="w-5 h-5" />
-                Create Another Course
+                <Plus className="w-5 h-5 stroke-[4]" />
+                Initialize New Blueprint
               </Button>
             </div>
 
-            <div className="grid grid-cols-1 gap-6">
+            {/* Grid of Blueprints */}
+            <div className="grid grid-cols-1 gap-8">
               {submissions.map((sub: any) => {
                 const isExpanded = expandedSubmissionId === sub.submissionId;
                 return (
-                <Card 
-                  key={sub.submissionId} 
-                  className="border-none shadow-xl bg-white/80 backdrop-blur-md hover:shadow-2xl transition-all duration-300 overflow-hidden group rounded-[24px] cursor-pointer"
-                  onClick={() => setExpandedSubmissionId(isExpanded ? null : sub.submissionId)}
-                >
-                  <div className="h-1.5 w-full bg-slate-100 group-hover:bg-gradient-to-r group-hover:from-[#244855] group-hover:to-[#E64833] transition-all duration-500" />
-                  <CardContent className="p-8">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
-                      <div className="space-y-3">
-                        <h3 className="text-2xl font-black text-slate-900 group-hover:text-[#244855] transition-colors leading-tight font-serif uppercase tracking-tight">{sub.courseName}</h3>
-                        <div className="flex flex-wrap items-center gap-5 text-sm font-medium text-slate-500">
-                          <span className="flex items-center gap-2 bg-slate-100/50 px-3 py-1.5 rounded-lg">
-                            <Briefcase className="w-4 h-4 text-slate-400" /> 
-                            {sub.submissionMode === 'advanced' ? 'Advanced Tree' : 'Simple Mode'}
+                  <Card 
+                    key={sub.submissionId} 
+                    className={`border-none shadow-[0_8px_30px_rgb(0,0,0,0.02)] bg-white hover:shadow-[0_48px_80px_-24px_rgba(0,107,255,0.15)] transition-all duration-700 overflow-hidden group rounded-[40px] cursor-pointer ${isExpanded ? 'ring-2 ring-[#006BFF]/20 shadow-[0_48px_80px_-24px_rgba(0,107,255,0.1)]' : ''}`}
+                    onClick={() => setExpandedSubmissionId(isExpanded ? null : sub.submissionId)}
+                  >
+                    <div className={`h-2 w-full bg-slate-50 group-hover:bg-[#006BFF] transition-all duration-700 ${isExpanded ? 'bg-[#006BFF]' : ''}`} />
+                    <CardContent className="p-10 lg:p-14">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-12">
+                      <div className="space-y-6 flex-1">
+                        <div className="flex items-center gap-3">
+                           <h3 className="text-3xl font-black text-[#1A1A2E] group-hover:text-[#006BFF] transition-colors leading-tight uppercase tracking-tighter">{sub.courseName}</h3>
+                           {sub.submissionMode === 'advanced' && <Badge className="bg-blue-50 text-[#006BFF] border-none text-[9px] font-black px-3 py-1 rounded-lg shadow-sm">ADVANCED</Badge>}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-6 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                          <span className="flex items-center gap-2 px-1 py-1 group-hover:text-[#1A1A2E] transition-colors">
+                            <Globe className="w-3.5 h-3.5 opacity-40" /> 
+                            {sub.category} 
                           </span>
-                          <span className="flex items-center gap-2 bg-slate-100/50 px-3 py-1.5 rounded-lg"><Globe className="w-4 h-4 text-slate-400" /> {sub.category}</span>
-                          <span className="flex items-center gap-2 bg-slate-100/50 px-3 py-1.5 rounded-lg"><Clock className="w-4 h-4 text-slate-400" /> {new Date(sub.createdAt).toLocaleDateString()}</span>
-                          <span className="flex items-center gap-2 bg-[#E64833]/5 text-[#E64833] px-3 py-1.5 rounded-lg border border-[#E64833]/10">
-                            <Sparkles className="w-4 h-4 text-[#E64833]/60" /> 
-                            ₹{sub.priceLow} - ₹{sub.priceHigh}
+                          <span className="h-1 w-1 bg-slate-200 rounded-full" />
+                          <span className="flex items-center gap-2 group-hover:text-[#1A1A2E] transition-colors">
+                             <Clock className="w-3.5 h-3.5 opacity-40" /> 
+                             {new Date(sub.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                          </span>
+                          <span className="h-1 w-1 bg-slate-200 rounded-full" />
+                          <span className="flex items-center gap-2 bg-slate-50 text-[#1A1A2E] px-4 py-2 rounded-xl border border-slate-100 shadow-sm font-black group-hover:border-[#006BFF]/20 group-hover:bg-blue-50/30 transition-all">
+                            <Sparkles className="w-3.5 h-3.5 text-[#006BFF]" /> 
+                            ₹{sub.priceLow} — ₹{sub.priceHigh}
                           </span>
                         </div>
                       </div>
-                      <div className="flex items-center gap-6">
-                        <div className="scale-110">{renderStatusBadge(sub.status)}</div>
-                        <ChevronDown className={`w-6 h-6 text-slate-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                      <div className="flex items-center justify-between lg:justify-end gap-10">
+                        <div className="scale-125 transform-gpu">{renderStatusBadge(sub.status)}</div>
+                        <div className={`w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-300 transition-all duration-700 shadow-inner group-hover/card:bg-blue-50 group-hover/card:text-[#006BFF] ${isExpanded ? 'rotate-180 bg-[#1A1A2E] text-white ring-8 ring-slate-50' : ''}`}>
+                          <ChevronDown size={24} strokeWidth={3} />
+                        </div>
                       </div>
                     </div>
 
@@ -420,200 +444,224 @@ export default function CourseSubmissionWizardPage() {
                       <motion.div 
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
-                        className="mt-8 pt-8 border-t border-slate-100"
+                        className="mt-14 pt-14 border-t-2 border-slate-50"
                       >
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                          <div className="space-y-6">
-                            <div>
-                              <h4 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Target Audience</h4>
-                              <p className="font-semibold text-slate-800">{sub.learnerLevel}</p>
+                        <div className="grid grid-cols-1 xl:grid-cols-12 gap-16">
+                          {/* Left Column: Metadata & Objectives (4/12) */}
+                          <div className="xl:col-span-4 space-y-12">
+                            <div className="space-y-6">
+                              <div className="flex items-center gap-3">
+                                <p className="text-[10px] font-black text-[#006BFF] uppercase tracking-[0.4em]">Mission Parameters</p>
+                                <div className="h-px flex-1 bg-blue-50" />
+                              </div>
+                              <div className="flex flex-col gap-4">
+                                <div className="bg-slate-50 border border-slate-100 p-6 rounded-3xl group/param hover:border-[#006BFF]/30 transition-all">
+                                   <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">Learner Ingress Level</p>
+                                   <p className="text-xl font-black text-[#1A1A2E] group-hover/param:text-[#006BFF] transition-colors uppercase tracking-tight">{sub.learnerLevel}</p>
+                                </div>
+                                <div className="bg-slate-50 border border-slate-100 p-6 rounded-3xl group/param hover:border-[#006BFF]/30 transition-all">
+                                   <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">Category Manifest</p>
+                                   <p className="text-xl font-black text-[#1A1A2E] group-hover/param:text-[#006BFF] transition-colors uppercase tracking-tight">{sub.category}</p>
+                                </div>
+                              </div>
                             </div>
-                            <div>
-                              <h4 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Course Objectives</h4>
-                              <p className="text-slate-600 leading-relaxed text-sm whitespace-pre-wrap">
+
+                            <div className="space-y-6">
+                              <div className="flex items-center gap-3">
+                                <p className="text-[10px] font-black text-[#006BFF] uppercase tracking-[0.4em]">Core Directives</p>
+                                <div className="h-px flex-1 bg-blue-50" />
+                              </div>
+                              <p className="text-base font-bold text-slate-500 leading-relaxed border-l-4 border-[#006BFF] pl-8 py-2 italic bg-slate-50/50 rounded-r-2xl">
                                 {sub.courseObjectives || 'No objectives provided.'}
                               </p>
                             </div>
+
                             {sub.requiresApiKey && (
-                              <div>
-                                <h4 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">API Requirements</h4>
-                                <Badge variant="secondary" className="bg-amber-100 text-amber-700">Requires Custom API Key</Badge>
-                              </div>
-                            )}
-                          </div>
-                          {sub.submissionMode === 'simple' ? (
-                              <div className="bg-slate-50 rounded-[32px] p-8 border border-slate-100 space-y-8 relative overflow-hidden">
-                                <div className="absolute top-0 right-0 p-8 opacity-5">
-                                  <Layout className="w-24 h-24" />
+                              <div className="p-6 bg-slate-900 rounded-[32px] border border-white/5 shadow-2xl relative overflow-hidden group">
+                                <div className="absolute -top-4 -right-4 opacity-10 group-hover:scale-110 transition-transform">
+                                   <ShieldCheck className="w-24 h-24 text-[#006BFF]" />
                                 </div>
-                                <div>
-                                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Submission Summary</h4>
-                                  <div className="flex items-center justify-between p-4 bg-white rounded-2xl shadow-sm border border-slate-100 relative z-10">
-                                    <div className="flex items-center gap-3">
-                                      <div className="p-2 bg-[#244855]/5 rounded-lg">
-                                        <Layout className="w-5 h-5 text-[#244855]" />
-                                      </div>
-                                      <span className="text-slate-600 font-bold uppercase text-xs tracking-wider">Modules Requested</span>
-                                    </div>
-                                    <span className="font-black text-slate-900 text-xl">{sub.moduleCount}</span>
-                                  </div>
-                                </div>
-
-                                {sub.uploadedDocuments && Array.isArray(sub.uploadedDocuments) && sub.uploadedDocuments.length > 0 && (
-                                  <div className="space-y-4">
-                                    <h5 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Reference Documents</h5>
-                                    <div className="grid grid-cols-1 gap-2 relative z-10">
-                                      {sub.uploadedDocuments.map((doc: any, i: number) => (
-                                        <div key={i} className="flex items-center justify-between p-3 bg-white border border-slate-100 rounded-xl group hover:border-[#244855]/30 transition-colors shadow-sm">
-                                          <div className="flex items-center gap-2 overflow-hidden">
-                                            <FileText className="w-4 h-4 text-[#244855]/60" />
-                                            <span className="text-sm font-bold text-slate-700 truncate">{doc?.name || 'Document'}</span>
-                                          </div>
-                                          {doc?.url && (
-                                            <a href={doc.url} target="_blank" rel="noreferrer" className="p-1.5 hover:bg-slate-50 rounded-lg transition-colors text-indigo-500">
-                                              <ExternalLink className="w-4 h-4" />
-                                            </a>
-                                          )}
-                                        </div>
-                                      ))}
-                                    </div>
-                                  </div>
-                                )}
-
-                                {sub.videoLinks && Array.isArray(sub.videoLinks) && sub.videoLinks.length > 0 && (
-                                  <div className="space-y-4">
-                                    <h5 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Video References</h5>
-                                    <div className="grid grid-cols-1 gap-2 relative z-10">
-                                      {sub.videoLinks.map((link: string, i: number) => (
-                                        <div key={i} className="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-xl overflow-hidden shadow-sm">
-                                          <div className="p-1.5 bg-red-50 rounded-lg">
-                                            <Video className="w-3.5 h-3.5 text-[#E64833]" />
-                                          </div>
-                                          <a href={link} target="_blank" rel="noreferrer" className="text-sm font-bold text-[#244855] truncate hover:underline">
-                                            {link}
-                                          </a>
-                                        </div>
-                                      ))}
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
-                            ) : (
-                              <div className="bg-slate-50 rounded-[32px] p-8 border border-slate-100 space-y-6">
-                                <div className="flex items-center justify-between mb-2">
-                                  <h5 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Curriculum Blueprint</h5>
-                                  <Badge className="bg-[#244855] text-white border-none text-[10px] px-3 py-1 font-black">{(sub.structuredCurriculum || []).length} MODULES</Badge>
-                                </div>
-                                <div className="space-y-5 max-h-[600px] overflow-y-auto pr-3 custom-scrollbar">
-                                  {(sub.structuredCurriculum || []).map((module: any, mIdx: number) => (
-                                    <div key={module.id || mIdx} className="space-y-4">
-                                      <div className="flex items-center gap-3 py-3 px-4 bg-white rounded-2xl border border-slate-100 shadow-sm">
-                                        <div className="w-8 h-8 rounded-xl bg-[#244855] text-white flex items-center justify-center font-black text-sm shadow-lg shadow-[#244855]/10">
-                                          {mIdx + 1}
-                                        </div>
-                                        <div className="font-black text-slate-900 text-base">{module.title}</div>
-                                      </div>
-                                      <div className="ml-5 pl-5 border-l-2 border-[#244855]/10 space-y-4">
-                                        {module.children?.map((topic: any, tIdx: number) => (
-                                          <div key={topic.id || tIdx} className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm hover:shadow-md transition-shadow space-y-4">
-                                            <div className="flex justify-between items-start gap-4">
-                                              <div className="font-bold text-slate-800 text-lg">{topic.title}</div>
-                                              <Badge variant="outline" className="text-[10px] h-6 bg-slate-50 border-slate-200 whitespace-nowrap px-2 font-bold text-slate-500">
-                                                <Clock className="w-3 h-3 mr-1.5" /> {topic.duration} HRS
-                                              </Badge>
-                                            </div>
-                                            
-                                            {topic.tutorNotes && (
-                                              <p className="text-xs text-slate-500 leading-relaxed font-medium bg-slate-50/50 p-3 rounded-xl italic">
-                                                {topic.tutorNotes}
-                                              </p>
-                                            )}
-
-                                            <div className="flex flex-wrap gap-2">
-                                              {topic.deliveryFormat && <span className="bg-[#244855]/5 text-[#244855] text-[9px] px-2.5 py-1 rounded-lg font-black uppercase tracking-wider border border-[#244855]/10">{topic.deliveryFormat}</span>}
-                                              {topic.hostType && <span className="bg-[#E64833]/5 text-[#E64833] text-[9px] px-2.5 py-1 rounded-lg font-black uppercase tracking-wider border border-[#E64833]/10">{topic.hostType}</span>}
-                                            </div>
-
-                                            {(topic.resources?.length > 0 || topic.videoLinks?.length > 0) && (
-                                              <div className="pt-4 border-t border-slate-50 space-y-3">
-                                                {topic.resources?.map((res: any, rIdx: number) => (
-                                                  <div key={rIdx} className="flex items-center gap-3 text-xs font-semibold text-slate-600 bg-slate-50/50 p-2 rounded-lg">
-                                                    <div className="p-1 bg-white rounded-md shadow-sm">
-                                                      <FileText className="w-3 h-3 text-[#244855]" />
-                                                    </div>
-                                                    <span className="truncate">{res.name}</span>
-                                                  </div>
-                                                ))}
-                                                {topic.videoLinks?.map((vlink: string, vIdx: number) => (
-                                                  <div key={vIdx} className="flex items-center gap-3 text-xs font-semibold text-[#244855] bg-[#244855]/5 p-2 rounded-lg group/link">
-                                                    <div className="p-1 bg-white rounded-md shadow-sm">
-                                                      <PlayCircle className="w-3 h-3 text-[#E64833]" />
-                                                    </div>
-                                                    <span className="truncate group-hover/link:underline cursor-pointer">{vlink}</span>
-                                                  </div>
-                                                ))}
-                                              </div>
-                                            )}
-                                          </div>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  ))}
+                                <div className="relative z-10">
+                                   <div className="flex items-center gap-3 mb-4">
+                                      <div className="p-2 bg-[#006BFF] rounded-lg shadow-lg shadow-blue-500/20"><ShieldCheck className="w-4 h-4 text-white" /></div>
+                                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.4em]">Security Manifest</p>
+                                   </div>
+                                   <p className="text-sm font-black text-white uppercase tracking-widest leading-snug">Private Encryption Key<br/><span className="text-[#006BFF]">Enabled for Ingress</span></p>
                                 </div>
                               </div>
                             )}
-
-                            <div className="bg-slate-900 rounded-[32px] p-10 text-white col-span-1 md:col-span-2 shadow-2xl relative overflow-hidden border border-slate-800">
-                               <div className="absolute top-0 right-0 p-12 opacity-10">
-                                 <Sparkles className="w-48 h-48" />
-                               </div>
-                               <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-8">Business Strategy & Commercials</h4>
-                               <div className="flex flex-wrap items-center gap-16 relative z-10">
-                                  <div>
-                                     <p className="text-[10px] text-slate-400 uppercase font-black tracking-widest mb-3">Lowest Target Price</p>
-                                     <p className="text-5xl font-black text-white flex items-baseline gap-2">
-                                        <span className="text-2xl text-[#E64833] font-medium">₹</span>{sub.priceLow || '0'}
-                                     </p>
-                                  </div>
-                                  <div className="h-20 w-px bg-slate-800 hidden lg:block" />
-                                  <div>
-                                     <p className="text-[10px] text-slate-400 uppercase font-black tracking-widest mb-3">Highest Target Price</p>
-                                     <p className="text-5xl font-black text-white flex items-baseline gap-2">
-                                        <span className="text-2xl text-[#E64833] font-medium">₹</span>{sub.priceHigh || '0'}
-                                     </p>
-                                  </div>
-                                  <div className="ml-auto flex items-center gap-2 bg-white/5 px-6 py-4 rounded-3xl border border-white/5 backdrop-blur-sm">
-                                     <div className="p-2 bg-[#244855] rounded-xl">
-                                        <ShieldCheck className="w-5 h-5 text-white" />
-                                     </div>
-                                     <div>
-                                        <p className="text-[10px] text-slate-400 font-black uppercase tracking-wider">Content Rights</p>
-                                        <p className="text-sm font-bold">Retained by Tutor</p>
-                                     </div>
-                                  </div>
-                               </div>
-                            </div>
                           </div>
-                        </motion.div>
-                      )}
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
+
+                          {/* Right Column: Curriculum & Pricing (8/12) */}
+                          <div className="xl:col-span-8 space-y-12">
+                             {/* Curriculum Map */}
+                             <div className="bg-slate-50/80 rounded-[48px] p-10 border border-slate-100 space-y-10 relative overflow-hidden">
+                                <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
+                                   <Cpu className="w-64 h-64 text-[#006BFF]" />
+                                </div>
+                                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+                                   <div className="space-y-1">
+                                      <h5 className="text-[10px] font-black text-[#006BFF] uppercase tracking-[0.4em]">Structural Roadmap</h5>
+                                      <h6 className="text-3xl font-black text-[#1A1A2E] tracking-tighter uppercase">Curriculum Framework</h6>
+                                   </div>
+                                   <Badge className="bg-[#1A1A2E] text-white border-none text-[10px] px-6 py-2.5 rounded-2xl font-black uppercase tracking-widest shadow-xl shadow-navy-900/10">
+                                      {(sub.structuredCurriculum || []).length} Sequence Clusters
+                                   </Badge>
+                                </div>
+
+                                <div className="space-y-6 max-h-[700px] overflow-y-auto pr-4 custom-scrollbar-blue relative z-10">
+                                   {sub.submissionMode === 'simple' ? (
+                                      <div className="space-y-8">
+                                         <div className="bg-white p-8 rounded-[32px] border border-slate-100 shadow-sm flex items-center justify-between">
+                                            <div className="flex items-center gap-6">
+                                               <div className="w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center border border-blue-100"><Layout className="w-8 h-8 text-[#006BFF]" /></div>
+                                               <div>
+                                                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Signals</p>
+                                                  <p className="text-2xl font-black text-[#1A1A2E] uppercase tracking-tighter">{sub.moduleCount} Primary Modules</p>
+                                               </div>
+                                            </div>
+                                         </div>
+                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            {(sub.uploadedDocuments || []).map((doc: any, i: number) => (
+                                               <div key={i} className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between group hover:border-[#006BFF]/30 transition-all">
+                                                  <div className="flex items-center gap-3 overflow-hidden">
+                                                     <FileText className="w-4 h-4 text-[#006BFF]/60" />
+                                                     <span className="text-sm font-bold text-slate-700 truncate">{doc?.name || 'Document'}</span>
+                                                  </div>
+                                                  <a href={doc.url} target="_blank" rel="noreferrer" className="p-2 hover:bg-blue-50 rounded-lg text-[#006BFF] transition-all"><ExternalLink className="w-4 h-4" /></a>
+                                               </div>
+                                            ))}
+                                         </div>
+                                      </div>
+                                   ) : (
+                                      (sub.structuredCurriculum || []).map((module: any, mIdx: number) => (
+                                         <div key={module.id || mIdx} className="space-y-6">
+                                            <div className="flex items-center gap-5 py-5 px-8 bg-[#1A1A2E] rounded-[32px] shadow-2xl shadow-navy-900/10 border border-white/5 group hover:translate-x-1 transition-all">
+                                               <div className="w-12 h-12 rounded-2xl bg-[#006BFF] text-white flex items-center justify-center font-black text-lg shadow-xl shadow-blue-500/20">{mIdx + 1}</div>
+                                               <div className="font-black text-white text-xl tracking-tighter uppercase">{module.title}</div>
+                                               <div className="ml-auto w-2 h-2 rounded-full bg-[#006BFF] animate-pulse" />
+                                            </div>
+                                            <div className="ml-8 pl-10 border-l-[3px] border-blue-100/50 space-y-6 py-2">
+                                               {module.children?.map((topic: any, tIdx: number) => (
+                                                  <div key={topic.id || tIdx} className="bg-white border border-slate-100 rounded-[32px] p-8 shadow-sm hover:shadow-xl hover:shadow-blue-500/5 transition-all duration-300 space-y-6 group/topic">
+                                                     <div className="flex justify-between items-start gap-4">
+                                                        <div className="space-y-1">
+                                                           <p className="text-[9px] font-black text-[#006BFF] uppercase tracking-[0.2em] opacity-60">Terminal {tIdx + 1}</p>
+                                                           <div className="font-black text-[#1A1A2E] text-xl tracking-tight group-hover/topic:text-[#006BFF] transition-colors uppercase">{topic.title}</div>
+                                                        </div>
+                                                        <Badge variant="outline" className="h-10 px-6 rounded-xl border-slate-100 text-[#1A1A2E] font-black uppercase tracking-widest text-[10px] gap-2 shadow-sm bg-slate-50">
+                                                           <Clock className="w-4 h-4 text-[#006BFF]" /> {topic.duration}T Units
+                                                        </Badge>
+                                                     </div>
+                                                     
+                                                     {topic.tutorNotes && (
+                                                        <div className="bg-slate-50/80 p-6 rounded-[24px] border border-slate-100">
+                                                           <p className="text-[11px] font-bold text-slate-500 leading-loose italic opacity-80">{topic.tutorNotes}</p>
+                                                        </div>
+                                                     )}
+
+                                                     <div className="flex flex-wrap gap-3 pt-2">
+                                                        <span className="bg-blue-50 text-[#006BFF] text-[9px] px-4 py-2 rounded-xl font-black uppercase tracking-widest border border-blue-100 shadow-sm">{topic.deliveryFormat} PROTOCOL</span>
+                                                        <span className="bg-[#1A1A2E] text-white text-[9px] px-4 py-2 rounded-xl font-black uppercase tracking-widest shadow-xl shadow-navy-900/10">{topic.hostType} ENGINE</span>
+                                                     </div>
+
+                                                     {(topic.resources?.length > 0 || topic.videoLinks?.length > 0) && (
+                                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-4">
+                                                           {topic.resources?.map((res: any, rIdx: number) => (
+                                                              <div key={rIdx} className="flex items-center justify-between bg-slate-50/50 p-4 rounded-2xl border border-slate-100 group/res hover:bg-white hover:border-[#006BFF]/20 transition-all">
+                                                                 <div className="flex items-center gap-3 overflow-hidden">
+                                                                    <div className="p-2 bg-white rounded-lg shadow-sm border border-slate-100"><FileText className="w-3.5 h-3.5 text-slate-400 group-hover/res:text-[#006BFF] transition-colors" /></div>
+                                                                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest truncate">{res.name}</span>
+                                                                 </div>
+                                                                 <ExternalLink className="w-3.5 h-3.5 opacity-20" />
+                                                              </div>
+                                                           ))}
+                                                           {topic.videoLinks?.map((vlink: string, vIdx: number) => (
+                                                              <div key={vIdx} className="flex items-center gap-4 bg-blue-50/30 p-4 rounded-2xl border border-blue-100/30 group/vid cursor-pointer hover:bg-[#006BFF] transition-all duration-300">
+                                                                 <div className="p-2 bg-white rounded-lg shadow-sm"><PlayCircle className="w-4 h-4 text-[#006BFF]" /></div>
+                                                                 <span className="text-[10px] font-black text-[#006BFF] uppercase tracking-widest truncate group-hover/vid:text-white transition-colors">{vlink}</span>
+                                                              </div>
+                                                           ))}
+                                                        </div>
+                                                     )}
+                                                  </div>
+                                               ))}
+                                            </div>
+                                         </div>
+                                      ))
+                                   )}
+                                </div>
+                             </div>
+
+                             {/* Pricing Protocol */}
+                             <div className="bg-[#1A1A2E] rounded-[56px] p-12 lg:p-16 text-white shadow-2xl relative overflow-hidden border border-white/5 group/pricing">
+                                <div className="absolute top-0 right-0 p-20 opacity-5 group-hover:scale-105 transition-transform duration-1000 pointer-events-none">
+                                   <Sparkles className="w-72 h-72 text-[#006BFF]" />
+                                </div>
+                                <div className="flex flex-col gap-12 relative z-10">
+                                   <div className="space-y-2">
+                                      <p className="text-[10px] font-black text-[#006BFF] uppercase tracking-[0.5em]">Monetary Protocol</p>
+                                      <h6 className="text-4xl font-black tracking-tighter uppercase">Commercial Value Analysis</h6>
+                                   </div>
+                                   
+                                   <div className="flex flex-wrap lg:flex-nowrap items-center gap-16">
+                                      <div className="space-y-4">
+                                         <p className="text-[10px] text-slate-400 uppercase font-black tracking-[0.3em] opacity-60">Alpha Ingress Floor</p>
+                                         <div className="flex items-baseline gap-4">
+                                            <span className="text-4xl text-[#006BFF] font-black italic">₹</span>
+                                            <p className="text-8xl font-black text-white tracking-tighter tabular-nums leading-none">
+                                               {(sub.priceLow || 0).toLocaleString()}
+                                            </p>
+                                         </div>
+                                      </div>
+
+                                      <div className="hidden lg:block w-px h-32 bg-white/10" />
+
+                                      <div className="space-y-4">
+                                         <p className="text-[10px] text-slate-400 uppercase font-black tracking-[0.3em] opacity-60">Omega Ceiling Threshold</p>
+                                         <div className="flex items-baseline gap-4">
+                                            <span className="text-4xl text-[#006BFF] font-black italic">₹</span>
+                                            <p className="text-8xl font-black text-white tracking-tighter tabular-nums leading-none">
+                                               {(sub.priceHigh || 0).toLocaleString()}
+                                            </p>
+                                         </div>
+                                      </div>
+
+                                      <div className="lg:ml-auto w-full lg:w-auto bg-white/5 backdrop-blur-3xl px-10 py-8 rounded-[40px] border border-white/10 flex items-center gap-6 shadow-2xl">
+                                         <div className="p-4 bg-[#006BFF] rounded-2xl shadow-2xl shadow-blue-500/40 transform -rotate-3">
+                                            <ShieldCheck className="w-8 h-8 text-white" />
+                                         </div>
+                                         <div className="space-y-1">
+                                            <p className="text-[10px] text-slate-400 font-black uppercase tracking-[0.3em]">Validation State</p>
+                                            <p className="text-lg font-black uppercase tracking-widest text-[#006BFF]">Manifest Authenticated</p>
+                                         </div>
+                                      </div>
+                                   </div>
+                                </div>
+                             </div>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                   </CardContent>
+                 </Card>
+                 );
+               })}
+             </div>
             
-            <div className="mt-16 p-10 bg-gradient-to-br from-[#FBE9D0] to-white rounded-[40px] border border-[#244855]/10 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden shadow-2xl shadow-[#244855]/5">
-              <div className="absolute top-0 right-0 p-12 opacity-5 scale-150">
-                <Sparkles className="w-32 h-32" />
+            <div className="mt-20 p-12 bg-white rounded-[48px] border border-slate-100 flex flex-col md:flex-row items-center gap-10 relative overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.05)]">
+              <div className="p-6 bg-[#006BFF] rounded-3xl shadow-2xl shadow-blue-500/30">
+                <Sparkles className="w-10 h-10 text-white animate-pulse" />
               </div>
-              <div className="p-5 bg-white rounded-3xl shadow-xl shadow-[#244855]/10">
-                <Sparkles className="w-10 h-10 text-[#244855] animate-pulse" />
-              </div>
-              <div>
-                <h4 className="font-black text-xl text-slate-900 mb-2">Platform Engine Is Processing</h4>
-                <p className="text-slate-600 leading-relaxed text-lg max-w-2xl">
-                  Our curriculum designer team is currently reviewing your drafts. You'll be notified once accepted.
+              <div className="flex-1">
+                <h4 className="font-black text-2xl text-[#1A1A2E] uppercase tracking-tighter mb-2">Signal Processing In-Progress</h4>
+                <p className="text-slate-400 font-bold leading-relaxed text-sm max-w-2xl opacity-80 uppercase tracking-widest">
+                  Our curriculum architecture team is currently validating your blueprints. Access will be granted upon clearance.
                 </p>
+              </div>
+              <div className="flex items-center gap-2 px-5 py-3 bg-blue-50 rounded-2xl border border-blue-100">
+                <div className="w-2 h-2 bg-[#006BFF] rounded-full animate-ping" />
+                <span className="text-[9px] font-black text-[#006BFF] uppercase tracking-[0.2em]">Queue Position: Alpha</span>
               </div>
             </div>
           </div>
@@ -628,41 +676,41 @@ export default function CourseSubmissionWizardPage() {
 
   return (
     <SiteLayout headerProps={{ onLogout: () => logoutAndRedirect("/") }}>
-      <div className="min-h-screen bg-slate-50/50 py-12 px-4 shadow-sm">
-        <div className="max-w-6xl mx-auto mb-12">
+      <div className="min-h-screen bg-[#F8FAFF] py-20 px-4">
+        <div className="max-w-6xl mx-auto mb-16">
           <Button
             variant="ghost"
             onClick={() => setLocation("/tutors")}
-            className="mb-8 flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors p-0 hover:bg-transparent -ml-1 group"
+            className="mb-12 flex items-center gap-2 text-slate-400 hover:text-[#006BFF] transition-all p-0 hover:bg-transparent -ml-1 group font-black text-[10px] uppercase tracking-widest"
           >
-            <ChevronLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-            Back to Dashboard
+            <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+            Back to Command Center
           </Button>
-          <div className="text-center mb-8">
-            <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 mb-2">
-              Course Submission Wizard
+          <div className="text-center mb-16">
+            <h1 className="text-5xl font-black tracking-tighter text-[#1A1A2E] uppercase mb-4">
+              Curriculum Architect
             </h1>
-            <p className="text-lg text-slate-600">
-              Complete the Blueprint to propose your curriculum.
+            <p className="text-sm font-black text-slate-400 uppercase tracking-widest opacity-60">
+              Prototype and manifest your course blueprints.
             </p>
           </div>
 
-          <div className="relative flex justify-between items-center px-4 max-w-4xl mx-auto mb-12">
+          <div className="relative flex justify-between items-center px-4 max-w-4xl mx-auto mb-20">
             <div className="absolute top-1/2 left-0 w-full h-0.5 bg-slate-200 -translate-y-1/2 z-0" />
             {STEPS.map((step) => (
               <div key={step.id} className="relative z-10 flex flex-col items-center">
                 <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 border-2 ${currentStep === step.id
-                    ? "bg-[#244855] border-[#244855] shadow-lg scale-110"
+                  className={`w-12 h-12 rounded-[18px] flex items-center justify-center transition-all duration-500 border-2 shadow-sm ${currentStep === step.id
+                    ? "bg-[#006BFF] border-[#006BFF] shadow-xl shadow-blue-500/30 scale-110"
                     : currentStep > step.id
-                      ? "bg-[#E64833] border-[#E64833]"
-                      : "bg-white border-slate-200"
+                      ? "bg-[#1A1A2E] border-[#1A1A2E] shadow-lg shadow-navy-900/10"
+                      : "bg-white border-slate-100"
                     }`}
                 >
                   {renderStepIcon(step.id)}
                 </div>
-                <span className={`text-xs mt-2 font-medium hidden sm:block ${currentStep === step.id ? "text-slate-900" : "text-muted-foreground"}`}>
-                  {step.title}
+                <span className={`text-[10px] mt-4 font-black uppercase tracking-widest hidden sm:block ${currentStep === step.id ? "text-[#006BFF]" : "text-slate-400 opacity-60"}`}>
+                  {step.id}. {step.title}
                 </span>
               </div>
             ))}
@@ -688,39 +736,34 @@ export default function CourseSubmissionWizardPage() {
                 <CardContent className="p-8">
                   {/* STEP 1: METADATA */}
                   {currentStep === 1 && (
-                    <div className="max-w-4xl mx-auto">
-                      <h2 className="text-2xl font-bold text-slate-900 mb-1">Course Initialization</h2>
-                      <p className="text-slate-500 mb-8 text-sm text-slate-400">Fill in the basic details for your new course blueprint.</p>
+                    <div className="max-w-4xl mx-auto py-6">
+                      <div className="flex items-center gap-4 mb-10">
+                         <div className="w-2 h-8 bg-[#006BFF] rounded-full shadow-lg shadow-blue-500/20"></div>
+                         <h2 className="text-2xl font-black text-[#1A1A2E] uppercase tracking-tighter">Blueprint Initialization</h2>
+                      </div>
                       
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-12">
                         {/* Left Column: Core Details */}
-                        <div className="space-y-6">
-                           <div className="flex items-center gap-2 mb-2">
-                             <div className="w-1 h-5 bg-slate-800 rounded-full"></div>
-                             <h3 className="text-base font-bold text-slate-800">Core Details</h3>
-                           </div>
-                           
-                           <div className="space-y-1.5">
-                             <Label htmlFor="courseName" className="text-sm font-bold text-slate-800">Course Title*</Label>
-                             <p className="text-xs text-slate-400">Give your course a clear, descriptive name.</p>
+                        <div className="space-y-10">
+                           <div className="space-y-4">
+                             <Label htmlFor="courseName" className="text-[10px] font-black uppercase tracking-[0.3em] text-[#1A1A2E] ml-1">Blueprint Cipher / Title*</Label>
                              <Input
                                id="courseName"
-                               placeholder="Science"
+                               placeholder="e.g. DARK MATTER PHYSICS"
                                value={formData.courseName}
                                onChange={(e) => updateFormData("courseName", e.target.value)}
-                               className="h-10 border-slate-200 rounded-lg text-sm"
+                               className="h-14 border-slate-100 bg-slate-50 rounded-2xl text-sm font-black tracking-tight focus:border-[#006BFF]/30 focus:ring-[#006BFF]/10 transition-all"
                              />
                            </div>
                            
-                           <div className="space-y-1.5">
-                             <Label htmlFor="category" className="text-sm font-bold text-slate-800">Category</Label>
-                             <p className="text-xs text-slate-400">Choose the subject area for your course.</p>
+                           <div className="space-y-4">
+                             <Label htmlFor="category" className="text-[10px] font-black uppercase tracking-[0.3em] text-[#1A1A2E] ml-1">Expertise Cluster / Category</Label>
                              <div className="space-y-3">
                                <Select value={formData.category} onValueChange={(val) => updateFormData("category", val)}>
-                                 <SelectTrigger className="h-10 border-slate-200 rounded-lg text-sm">
-                                   <SelectValue placeholder="Select a category" />
+                                 <SelectTrigger className="h-14 border-slate-100 bg-slate-50 rounded-2xl text-sm font-black tracking-tight focus:border-[#006BFF]/30 focus:ring-[#006BFF]/10 transition-all">
+                                   <SelectValue placeholder="Select expertise node" />
                                  </SelectTrigger>
-                                 <SelectContent>
+                                 <SelectContent className="rounded-2xl border-slate-100">
                                    <SelectItem value="Fullstack Development">Fullstack Development</SelectItem>
                                    <SelectItem value="Artificial Intelligence">Artificial Intelligence</SelectItem>
                                    <SelectItem value="Data Science">Data Science</SelectItem>
@@ -736,68 +779,44 @@ export default function CourseSubmissionWizardPage() {
                              </div>
                            </div>
 
-                           <div className="space-y-1.5">
-                             <Label className="text-sm font-bold text-slate-800">Learner Level</Label>
-                             <p className="text-xs text-slate-400">Who is this course designed for?</p>
-                             <div className="flex gap-3">
+                           <div className="space-y-4">
+                             <Label className="text-[10px] font-black uppercase tracking-[0.3em] text-[#1A1A2E] ml-1">Learner Complexity / Level</Label>
+                             <div className="flex gap-4">
                                {["Beginner", "Intermediate", "Advanced"].map((lvl) => (
                                  <Button
                                    key={lvl}
                                    variant="outline"
                                    onClick={() => updateFormData("learnerLevel", lvl)}
                                    className={cn(
-                                      "h-9 flex-1 rounded-full border-slate-200 text-slate-600 bg-white justify-start pl-3 gap-2 font-normal text-xs transition-all",
-                                      formData.learnerLevel === lvl ? "border-slate-800 ring-1 ring-slate-800 bg-slate-50 font-medium" : "hover:bg-slate-50"
+                                      "h-12 flex-1 rounded-2xl border-slate-100 text-slate-400 bg-slate-50 justify-center gap-2 font-black text-[10px] uppercase tracking-widest transition-all hover:bg-slate-100",
+                                      formData.learnerLevel === lvl ? "border-[#006BFF] bg-blue-50 text-[#006BFF] ring-2 ring-[#006BFF]/10 shadow-sm" : ""
                                    )}
                                  >
-                                   <div className={cn(
-                                      "w-3 h-3 rounded-full border border-slate-300 flex items-center justify-center transition-colors",
-                                      formData.learnerLevel === lvl ? "border-slate-800" : ""
-                                   )}>
-                                     {formData.learnerLevel === lvl && <div className="w-1.5 h-1.5 rounded-full bg-slate-800" />}
-                                   </div>
                                    {lvl}
                                  </Button>
                                ))}
                              </div>
                            </div>
 
-                           <div className="space-y-1.5">
-                             <Label className="text-sm font-bold text-slate-800">API Key</Label>
-                             <p className="text-xs text-slate-400">Does this course require a third-party API key?</p>
-                             <div className="flex gap-3">
-                               <Button
-                                 variant="outline"
-                                 onClick={() => updateFormData("requiresApiKey", true)}
-                                 className={cn(
-                                      "h-9 w-20 rounded-full border-slate-200 text-slate-600 bg-white justify-start pl-3 gap-2 font-normal text-xs transition-all",
-                                      formData.requiresApiKey === true ? "border-slate-800 ring-1 ring-slate-800 bg-slate-50 font-medium" : "hover:bg-slate-50"
-                                 )}
-                               >
-                                 <div className={cn(
-                                      "w-3 h-3 rounded-full border border-slate-300 flex items-center justify-center transition-colors",
-                                      formData.requiresApiKey === true ? "border-slate-800" : ""
-                                 )}>
-                                     {formData.requiresApiKey === true && <div className="w-1.5 h-1.5 rounded-full bg-slate-800" />}
-                                 </div>
-                                 Yes
-                               </Button>
-                               <Button
-                                 variant="outline"
-                                 onClick={() => updateFormData("requiresApiKey", false)}
-                                 className={cn(
-                                      "h-9 w-20 rounded-full border-slate-200 text-slate-600 bg-white justify-start pl-3 gap-2 font-normal text-xs transition-all",
-                                      formData.requiresApiKey === false ? "border-slate-800 ring-1 ring-slate-800 bg-slate-50 font-medium" : "hover:bg-slate-50"
-                                 )}
-                               >
-                                 <div className={cn(
-                                      "w-3 h-3 rounded-full border border-slate-300 flex items-center justify-center transition-colors",
-                                      formData.requiresApiKey === false ? "border-slate-800" : ""
-                                 )}>
-                                     {formData.requiresApiKey === false && <div className="w-1.5 h-1.5 rounded-full bg-slate-800" />}
-                                 </div>
-                                 No
-                               </Button>
+                           <div className="space-y-4">
+                             <Label className="text-[10px] font-black uppercase tracking-[0.3em] text-[#1A1A2E] ml-1">Access Protocol / API Key</Label>
+                             <div className="flex gap-4">
+                               {[
+                                 { label: 'Required', val: true },
+                                 { label: 'Not Required', val: false }
+                               ].map((opt) => (
+                                 <Button
+                                   key={opt.label}
+                                   variant="outline"
+                                   onClick={() => updateFormData("requiresApiKey", opt.val)}
+                                   className={cn(
+                                        "h-12 flex-1 rounded-2xl border-slate-100 text-slate-400 bg-slate-50 justify-center gap-2 font-black text-[10px] uppercase tracking-widest transition-all hover:bg-slate-100",
+                                        formData.requiresApiKey === opt.val ? "border-[#006BFF] bg-blue-50 text-[#006BFF] ring-2 ring-[#006BFF]/10 shadow-sm" : ""
+                                   )}
+                                 >
+                                   {opt.label}
+                                 </Button>
+                               ))}
                              </div>
                              
                              {formData.requiresApiKey && (
@@ -824,8 +843,8 @@ export default function CourseSubmissionWizardPage() {
                         {/* Right Column: Course Objectives */}
                         <div className="space-y-6">
                            <div className="flex items-center gap-2 mb-2">
-                             <div className="w-1 h-5 bg-teal-400 rounded-full"></div>
-                             <h3 className="text-base font-bold text-slate-800">Course Objectives</h3>
+                             <div className="w-1 h-5 bg-[#006BFF] rounded-full shadow-lg shadow-blue-500/20"></div>
+                             <h3 className="text-[10px] font-black text-[#1A1A2E] uppercase tracking-[0.3em]">Course Objectives</h3>
                            </div>
                            
                            <div className="space-y-1.5">
@@ -846,428 +865,447 @@ export default function CourseSubmissionWizardPage() {
 
                   {/* STEP 2: CHOOSE MODE */}
                   {currentStep === 2 && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto py-8">
-                      <motion.div
-                        whileHover={{ y: -5 }}
-                        whileTap={{ scale: 0.98 }}
-                        onClick={() => updateFormData("submissionMode", "simple")}
-                        className={cn(
-                          "cursor-pointer border-2 rounded-3xl p-8 hover:shadow-2xl transition-all relative overflow-hidden group",
-                          formData.submissionMode === "simple" ? "border-[#244855] bg-[#244855]/5" : "border-slate-200 bg-white"
-                        )}
-                      >
-                        {formData.submissionMode === "simple" && (
-                          <motion.div 
-                            initial={{ scale: 0 }} 
-                            animate={{ scale: 1 }} 
-                            className="absolute top-4 right-4 bg-[#244855] text-white p-1 rounded-full shadow-lg"
-                          >
-                            <Check className="w-5 h-5" />
-                          </motion.div>
-                        )}
-                        <div className={cn(
-                          "w-16 h-16 rounded-2xl flex items-center justify-center mb-6 transition-colors",
-                          formData.submissionMode === "simple" ? "bg-[#244855] text-white shadow-xl shadow-[#244855]/20" : "bg-[#244855]/10 text-[#244855] group-hover:bg-[#244855]/20"
-                        )}>
-                          <Upload className="w-8 h-8" />
-                        </div>
-                        <h3 className="text-2xl font-black mb-3 text-slate-900 font-serif">Simple Mode</h3>
-                        <p className="text-slate-600 leading-relaxed min-h-[80px]">
-                          <strong className="text-slate-800">We will help you in designing the course curriculum.</strong> Hand off your raw materials to our expert content-creation team. This is a premium paid service, but you maintain full rights to your content.
-                        </p>
-                        
-                        <div className="mt-6 flex flex-col gap-2 bg-white p-4 rounded-xl border border-[#244855]/10 shadow-sm relative overflow-hidden transition-all duration-300 opacity-0 h-0 group-hover:opacity-100 group-hover:h-[80px]">
-                          <div className="absolute top-0 left-0 w-1 h-full bg-[#244855] rounded-l-xl"></div>
-                          <div className="flex items-center gap-3">
-                            <motion.div 
-                              animate={{ rotate: [0, -10, 10, -10, 10, 0] }} 
-                              transition={{ duration: 2, repeat: Infinity, repeatDelay: 1 }}
-                            >
-                              <Briefcase className="text-[#244855] w-5 h-5" />
-                            </motion.div>
-                            <p className="text-sm font-bold text-[#244855]">Content-Creation Service</p>
+                    <div className="max-w-4xl mx-auto py-6">
+                      <div className="flex items-center gap-4 mb-10">
+                        <div className="w-2 h-8 bg-[#006BFF] rounded-full shadow-lg shadow-blue-500/20"></div>
+                        <h2 className="text-2xl font-black text-[#1A1A2E] uppercase tracking-tighter">Manifestation Path</h2>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <Card 
+                          className={cn(
+                            "cursor-pointer border-2 transition-all duration-500 p-10 rounded-[40px] flex flex-col gap-6 relative overflow-hidden group",
+                            formData.submissionMode === "advanced" 
+                              ? "border-[#006BFF] bg-blue-50/30 shadow-2xl shadow-blue-500/10" 
+                              : "border-slate-100 hover:border-slate-200"
+                          )}
+                          onClick={() => updateFormData("submissionMode", "advanced")}
+                        >
+                          <div className={cn(
+                            "w-16 h-16 rounded-[22px] flex items-center justify-center transition-all duration-500",
+                            formData.submissionMode === "advanced" ? "bg-[#006BFF] text-white shadow-xl shadow-blue-500/30 scale-110" : "bg-slate-50 text-slate-300 group-hover:bg-blue-50 group-hover:text-[#006BFF]"
+                          )}>
+                            <GitMerge className="w-8 h-8" />
                           </div>
-                          <p className="text-xs font-medium text-slate-500 ml-8 flex items-center gap-1">
-                             <ShieldCheck className="w-3 h-3 text-green-500"/> You retain 100% content rights
-                          </p>
-                        </div>
-                      </motion.div>
-
-                      <motion.div
-                        whileHover={{ y: -5 }}
-                        whileTap={{ scale: 0.98 }}
-                        onClick={() => updateFormData("submissionMode", "advanced")}
-                        className={cn(
-                          "cursor-pointer border-2 rounded-3xl p-8 hover:shadow-2xl transition-all relative overflow-hidden group",
-                          formData.submissionMode === "advanced" ? "border-[#E64833] bg-[#E64833]/5" : "border-slate-200 bg-white"
-                        )}
-                      >
-                        {formData.submissionMode === "advanced" && (
-                          <motion.div 
-                            initial={{ scale: 0 }} 
-                            animate={{ scale: 1 }} 
-                            className="absolute top-4 right-4 bg-[#E64833] text-white p-1 rounded-full shadow-lg"
-                          >
-                            <Check className="w-5 h-5" />
-                          </motion.div>
-                        )}
-                        <div className={cn(
-                          "w-16 h-16 rounded-2xl flex items-center justify-center mb-6 transition-colors",
-                          formData.submissionMode === "advanced" ? "bg-[#E64833] text-white shadow-xl shadow-[#E64833]/20" : "bg-[#E64833]/10 text-[#E64833] group-hover:bg-[#E64833]/20"
-                        )}>
-                          <Layout className="w-8 h-8" />
-                        </div>
-                        <h3 className="text-2xl font-black mb-3 text-slate-900 font-serif">Advanced Mode</h3>
-                        <p className="text-slate-600 leading-relaxed min-h-[80px]">
-                          <strong className="text-slate-800">Design your own curriculum powered by Market-Intelligence.</strong> Manually build out your hierarchy using our dynamic tree editor, accelerated by AI that suggests booming job-market skills.
-                        </p>
-
-                        <div className="mt-6 flex flex-col gap-2 bg-white p-4 rounded-xl border border-[#E64833]/10 shadow-sm relative overflow-hidden transition-all duration-300 opacity-0 h-0 group-hover:opacity-100 group-hover:h-[80px]">
-                          <div className="absolute top-0 left-0 w-1 h-full bg-[#E64833] rounded-l-xl"></div>
-                          <div className="flex items-center gap-3">
-                            <motion.div 
-                              animate={{ scale: [1, 1.2, 1] }} 
-                              transition={{ duration: 2, repeat: Infinity }}
-                            >
-                              <Sparkles className="text-[#E64833] w-5 h-5" />
-                            </motion.div>
-                            <p className="text-sm font-bold text-[#E64833]">AI-Powered Driver's Seat</p>
+                          <div>
+                            <h3 className="text-xl font-black text-[#1A1A2E] uppercase tracking-tighter mb-2">Curriculum Architecture</h3>
+                            <p className="text-sm font-bold text-slate-400 leading-relaxed uppercase tracking-widest opacity-60">Full hierarchical node mapping with AI transformation.</p>
                           </div>
-                          <p className="text-xs font-medium text-slate-500 ml-8 flex items-center gap-1">
-                             <Cpu className="w-3 h-3 text-[#E64833]/60"/> Live job-market aware curriculum engine
-                          </p>
-                        </div>
-                      </motion.div>
+                          <div className={cn(
+                            "mt-auto flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.2em]",
+                            formData.submissionMode === "advanced" ? "text-[#006BFF]" : "text-slate-300"
+                          )}>
+                             <Sparkles className="w-3.5 h-3.5" /> Manifest Deep Signal
+                          </div>
+                        </Card>
+ 
+                        <Card 
+                          className={cn(
+                            "cursor-pointer border-2 transition-all duration-500 p-10 rounded-[40px] flex flex-col gap-6 relative overflow-hidden group",
+                            formData.submissionMode === "simple" 
+                              ? "border-[#006BFF] bg-blue-50/30 shadow-2xl shadow-blue-500/10" 
+                              : "border-slate-100 hover:border-slate-200"
+                          )}
+                          onClick={() => updateFormData("submissionMode", "simple")}
+                        >
+                          <div className={cn(
+                            "w-16 h-16 rounded-[22px] flex items-center justify-center transition-all duration-500",
+                            formData.submissionMode === "simple" ? "bg-[#006BFF] text-white shadow-xl shadow-blue-500/30 scale-110" : "bg-slate-50 text-slate-300 group-hover:bg-blue-50 group-hover:text-[#006BFF]"
+                          )}>
+                            <FileText className="w-8 h-8" />
+                          </div>
+                          <div>
+                            <h3 className="text-xl font-black text-[#1A1A2E] uppercase tracking-tighter mb-2">Direct Initialization</h3>
+                            <p className="text-sm font-bold text-slate-400 leading-relaxed uppercase tracking-widest opacity-60">Upload existing blueprints and manifests for manual review.</p>
+                          </div>
+                          <div className={cn(
+                            "mt-auto flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.2em]",
+                            formData.submissionMode === "simple" ? "text-[#006BFF]" : "text-slate-300"
+                          )}>
+                             <ShieldCheck className="w-3.5 h-3.5" /> Standard Protocol
+                          </div>
+                        </Card>
+                      </div>
                     </div>
                   )}
 
                   {/* STEP 3: STRUCTURE */}
                   {currentStep === 3 && (
-                    <div>
+                    <div className="pb-10">
                       {formData.submissionMode === "simple" ? (
-                        <div className="space-y-8 max-w-3xl mx-auto py-8">
-                          <div className="bg-[#244855]/5 rounded-2xl p-8 border border-[#244855]/10">
-                            <h3 className="text-xl font-bold mb-2">Auto-Generate Structure</h3>
-                            <p className="text-slate-500 mb-6">How many modules do you need for this course?</p>
-                            
-                            <div className="flex items-center gap-4">
-                              <Button
-                                variant="outline"
-                                onClick={() => updateFormData("moduleCount", Math.max(1, formData.moduleCount - 1))}
-                                className="h-14 w-14 rounded-xl shadow-sm text-xl"
-                              >
-                                -
-                              </Button>
-                              <Input
-                                type="number"
-                                value={formData.moduleCount}
-                                onChange={(e) => updateFormData("moduleCount", parseInt(e.target.value) || 1)}
-                                className="h-14 w-32 text-center text-3xl font-bold bg-white"
-                              />
-                              <Button
-                                variant="outline"
-                                onClick={() => updateFormData("moduleCount", formData.moduleCount + 1)}
-                                className="h-14 w-14 rounded-xl shadow-sm text-xl"
-                              >
-                                +
-                              </Button>
+                        <div className="space-y-12 max-w-4xl mx-auto py-10">
+                          <div className="bg-[#1A1A2E] rounded-[48px] p-12 text-white relative overflow-hidden shadow-2xl border border-white/5 group">
+                            <div className="absolute top-0 right-0 p-16 opacity-5 group-hover:scale-110 transition-transform duration-1000">
+                               <Layout className="w-64 h-64" />
+                            </div>
+                            <div className="relative z-10 space-y-8">
+                               <div>
+                                  <h3 className="text-[10px] font-black text-[#006BFF] uppercase tracking-[0.5em] mb-3">Signal Quantization</h3>
+                                  <h4 className="text-4xl font-black tracking-tighter uppercase leading-none">Module Frequency</h4>
+                                  <p className="text-slate-400 font-bold mt-4 text-sm max-w-md opacity-80 uppercase tracking-widest leading-relaxed">Define the structural module count for your curriculum. AI will transform these into standard nodes.</p>
+                               </div>
+                               
+                               <div className="flex items-center gap-6">
+                                 <Button
+                                   variant="outline"
+                                   onClick={() => updateFormData("moduleCount", Math.max(1, formData.moduleCount - 1))}
+                                   className="h-20 w-20 rounded-3xl border-white/10 bg-white/5 hover:bg-[#006BFF] hover:border-[#006BFF] transition-all text-2xl font-black text-white"
+                                 >
+                                   —
+                                 </Button>
+                                 <div className="h-24 w-40 bg-white/5 rounded-[32px] border border-white/10 flex items-center justify-center shadow-inner">
+                                    <span className="text-6xl font-black text-[#006BFF] tabular-nums tracking-tighter">{formData.moduleCount}</span>
+                                 </div>
+                                 <Button
+                                   variant="outline"
+                                   onClick={() => updateFormData("moduleCount", formData.moduleCount + 1)}
+                                   className="h-20 w-20 rounded-3xl border-white/10 bg-white/5 hover:bg-[#006BFF] hover:border-[#006BFF] transition-all text-2xl font-black text-white"
+                                 >
+                                   +
+                                 </Button>
+                               </div>
                             </div>
                           </div>
 
-                          <div className="border border-slate-200 rounded-2xl p-8 bg-white">
-                            <div className="flex justify-between items-center mb-6">
-                              <div>
-                                <h3 className="text-xl font-bold">Bulk Material Upload</h3>
-                                <p className="text-slate-500 text-sm">Attach all related PDFs, slide decks, and zips.</p>
-                              </div>
-                              <Button variant="outline" onClick={() => document.getElementById("simple-bulk")?.click()}>
-                                <Upload className="w-4 h-4 mr-2" /> Upload Files
-                              </Button>
-                              <input id="simple-bulk" type="file" multiple hidden onChange={handleSimpleFileChange} />
-                            </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                             <div className="bg-white border-2 border-slate-50 rounded-[48px] p-12 shadow-sm hover:shadow-xl hover:border-[#006BFF]/20 transition-all group">
+                               <div className="flex justify-between items-start mb-10">
+                                 <div className="space-y-1">
+                                   <p className="text-[10px] font-black text-[#006BFF] uppercase tracking-widest">Protocol / Input</p>
+                                   <h3 className="text-2xl font-black text-[#1A1A2E] uppercase tracking-tighter">Bulk Manifest</h3>
+                                   <p className="text-slate-400 font-bold text-xs uppercase tracking-widest opacity-60 mt-1">Attach all PDF/Slide assets.</p>
+                                 </div>
+                                 <Button 
+                                    onClick={() => document.getElementById("simple-bulk")?.click()}
+                                    className="bg-slate-50 text-[#1A1A2E] hover:bg-[#006BFF] hover:text-white rounded-2xl h-14 px-8 font-black text-[10px] uppercase tracking-widest transition-all shadow-sm"
+                                 >
+                                   <Upload className="w-4 h-4 mr-3 stroke-[3]" /> Ingest
+                                 </Button>
+                                 <input id="simple-bulk" type="file" multiple hidden onChange={handleSimpleFileChange} />
+                               </div>
 
-                            {formData.uploadedDocuments.length > 0 ? (
-                              <div className="space-y-3">
-                                {formData.uploadedDocuments.map((doc, i) => (
-                                  <div key={i} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
-                                    <div className="flex items-center gap-3">
-                                      <FileText className="text-[#244855] w-5 h-5"/>
-                                      <span className="font-medium">{doc.name}</span>
-                                    </div>
-                                    <Button variant="ghost" size="sm" onClick={() => updateFormData("uploadedDocuments", formData.uploadedDocuments.filter((_, idx) => idx !== i))}>
-                                      <Trash2 className="text-red-500 w-4 h-4"/>
-                                    </Button>
-                                  </div>
-                                ))}
-                              </div>
-                            ) : (
-                              <div className="text-center p-8 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50">
-                                <p className="text-slate-400">No files uploaded yet.</p>
-                              </div>
-                            )}
-                          </div>
+                               <div className="space-y-3 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+                                 {formData.uploadedDocuments.length > 0 ? (
+                                   formData.uploadedDocuments.map((doc, i) => (
+                                     <div key={i} className="flex items-center justify-between p-4 bg-slate-50/50 rounded-2xl border border-slate-100 group/item hover:bg-white transition-all">
+                                       <div className="flex items-center gap-4 overflow-hidden">
+                                         <div className="p-2 bg-white rounded-xl shadow-sm"><FileText className="text-[#006BFF] w-4 h-4"/></div>
+                                         <span className="font-black text-[#1A1A2E] text-[10px] uppercase tracking-widest truncate max-w-[120px]">{doc.name}</span>
+                                       </div>
+                                       <Button variant="ghost" size="sm" onClick={() => updateFormData("uploadedDocuments", formData.uploadedDocuments.filter((_, idx) => idx !== i))} className="h-8 w-8 text-slate-300 hover:text-red-500 hover:bg-red-50 transition-all">
+                                         <Trash2 className="w-3.5 h-3.5"/>
+                                       </Button>
+                                     </div>
+                                   ))
+                                 ) : (
+                                   <div className="text-center py-12 px-6 border-2 border-dashed border-slate-100 rounded-3xl bg-slate-50/30">
+                                     <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest">No signals ingested yet</p>
+                                   </div>
+                                 )}
+                               </div>
+                             </div>
 
-                          <div className="border border-slate-200 rounded-2xl p-8 bg-white">
-                            <div className="flex justify-between items-center mb-6">
-                              <div>
-                                <h3 className="text-xl font-bold">Video Links</h3>
-                                <p className="text-slate-500 text-sm">Attach external URLs for your course context (e.g. Youtube, Vimeo).</p>
-                              </div>
-                            </div>
-                            
-                            <div className="flex gap-2 mb-6">
-                              <Input 
-                                placeholder="https://youtube.com/..." 
-                                value={simpleVideoInput} 
-                                onChange={e => setSimpleVideoInput(e.target.value)} 
-                                onKeyDown={(e) => {
-                                  if(e.key === 'Enter' && simpleVideoInput) {
-                                    updateFormData("videoLinks", [...formData.videoLinks, simpleVideoInput]);
-                                    setSimpleVideoInput("");
-                                  }
-                                }}
-                                className="h-12 bg-slate-50 border-slate-200"
-                              />
-                              <Button 
-                                onClick={() => {
-                                  if(simpleVideoInput) {
-                                    updateFormData("videoLinks", [...formData.videoLinks, simpleVideoInput]);
-                                    setSimpleVideoInput("");
-                                  }
-                                }}
-                                className="h-12 px-6"
-                              >
-                                Add URL
-                              </Button>
-                            </div>
+                             <div className="bg-white border-2 border-slate-50 rounded-[48px] p-12 shadow-sm hover:shadow-xl hover:border-[#006BFF]/20 transition-all group">
+                               <div className="flex justify-between items-start mb-10">
+                                 <div className="space-y-1">
+                                   <p className="text-[10px] font-black text-[#006BFF] uppercase tracking-widest">Visual / Signals</p>
+                                   <h3 className="text-2xl font-black text-[#1A1A2E] uppercase tracking-tighter">Video Links</h3>
+                                   <p className="text-slate-400 font-bold text-xs uppercase tracking-widest opacity-60 mt-1">External course context.</p>
+                                 </div>
+                               </div>
+                               
+                               <div className="flex gap-3 mb-8">
+                                 <Input 
+                                   placeholder="https://youtube.com/..." 
+                                   value={simpleVideoInput} 
+                                   onChange={e => setSimpleVideoInput(e.target.value)} 
+                                   onKeyDown={(e) => {
+                                     if(e.key === 'Enter' && simpleVideoInput) {
+                                       updateFormData("videoLinks", [...formData.videoLinks, simpleVideoInput]);
+                                       setSimpleVideoInput("");
+                                     }
+                                   }}
+                                   className="h-14 bg-slate-50 border-slate-100 rounded-2xl text-[11px] font-bold px-6 focus:bg-white transition-all"
+                                 />
+                                 <Button 
+                                   onClick={() => {
+                                     if(simpleVideoInput) {
+                                       updateFormData("videoLinks", [...formData.videoLinks, simpleVideoInput]);
+                                       setSimpleVideoInput("");
+                                     }
+                                   }}
+                                   className="h-14 w-14 rounded-2xl bg-[#006BFF] text-white shadow-lg shadow-blue-500/20"
+                                 >
+                                   <Plus className="w-5 h-5 stroke-[4]" />
+                                 </Button>
+                               </div>
 
-                            {formData.videoLinks.length > 0 ? (
-                              <div className="space-y-3">
-                                {formData.videoLinks.map((url, i) => (
-                                  <div key={i} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
-                                    <div className="flex items-center gap-3 overflow-hidden">
-                                      <Video className="text-[#244855] w-5 h-5 flex-shrink-0"/>
-                                      <span className="font-medium truncate text-[#244855] max-w-sm">{url}</span>
-                                    </div>
-                                    <Button variant="ghost" size="sm" onClick={() => updateFormData("videoLinks", formData.videoLinks.filter((_, idx) => idx !== i))}>
-                                      <Trash2 className="text-red-500 w-4 h-4"/>
-                                    </Button>
-                                  </div>
-                                ))}
-                              </div>
-                            ) : (
-                              <div className="text-center p-8 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50">
-                                <p className="text-slate-400">No video links added yet.</p>
-                              </div>
-                            )}
+                               <div className="space-y-3 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+                                 {formData.videoLinks.length > 0 ? (
+                                   formData.videoLinks.map((url, i) => (
+                                     <div key={i} className="flex items-center justify-between p-4 bg-slate-50/50 rounded-2xl border border-slate-100 hover:bg-white transition-all">
+                                       <div className="flex items-center gap-4 overflow-hidden">
+                                         <div className="p-2 bg-white rounded-xl shadow-sm"><Video className="text-[#006BFF] w-4 h-4"/></div>
+                                         <span className="font-black text-[#1A1A2E] truncate text-[10px] uppercase tracking-widest max-w-[120px]">{url}</span>
+                                       </div>
+                                       <Button variant="ghost" size="sm" onClick={() => updateFormData("videoLinks", formData.videoLinks.filter((_, idx) => idx !== i))} className="h-8 w-8 text-slate-300 hover:text-red-500 hover:bg-red-50 transition-all">
+                                         <Trash2 className="w-3.5 h-3.5"/>
+                                       </Button>
+                                     </div>
+                                   ))
+                                 ) : (
+                                   <div className="text-center py-12 px-6 border-2 border-dashed border-slate-100 rounded-3xl bg-slate-50/30">
+                                     <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest">No visual links added</p>
+                                   </div>
+                                 )}
+                               </div>
+                             </div>
                           </div>
                         </div>
                       ) : (
                         // ADVANCED MODE - TREE AND EDITOR
-                        <div className="flex flex-col lg:flex-row gap-6 -mx-4 h-[600px]">
-                          {/* Tree View Left */}
-                          <div className="w-full lg:w-1/3 bg-slate-50 border border-slate-200 rounded-2xl p-4 overflow-y-auto">
-                            <div className="flex items-center justify-between mb-4">
-                              <h3 className="font-bold text-slate-700">Curriculum Tree</h3>
-                              <div className="flex gap-2">
-                                <Button size="sm" onClick={handleAIGenerate} disabled={isGeneratingAI} className="h-8 rounded-lg text-xs bg-[#244855] hover:bg-[#244855]/90">
-                                  {isGeneratingAI ? <Loader2 className="w-3 h-3 mr-1 animate-spin"/> : <Sparkles className="w-3 h-3 mr-1"/>}
-                                  AI Generate
-                                </Button>
-                                <Button size="sm" variant="outline" onClick={() => addNode(null, 'module')} className="h-8 rounded-lg text-xs">
-                                  <Plus className="w-3 h-3 mr-1"/> Module
-                                </Button>
-                              </div>
-                            </div>
-                            
-                            <div className="space-y-2">
-                              {formData.structuredCurriculum.length === 0 && !isGeneratingAI && (
-                                <div className="text-center py-10 px-4 bg-white rounded-xl border border-dashed border-slate-200">
-                                  <Cpu className="w-8 h-8 text-indigo-300 mx-auto mb-3" />
-                                  <p className="text-sm font-medium text-slate-600 mb-1">Empty Curriculum</p>
-                                  <p className="text-xs text-slate-400 mb-4">You can manually add a module or use AI to instantly build a skeleton.</p>
-                                  <Button size="sm" onClick={handleAIGenerate} disabled={isGeneratingAI} className="bg-[#244855]/5 text-[#244855] hover:bg-[#244855]/10 border border-[#244855]/20 w-full">
-                                    <Sparkles className="w-3 h-3 mr-2" /> Auto-Generate via AI
-                                  </Button>
-                                </div>
-                              )}
-                              {isGeneratingAI && (
-                                <div className="text-center py-12 px-4">
-                                  <motion.div animate={{ rotate: 360 }} transition={{ duration: 2, repeat: Infinity, ease: "linear" }} className="inline-block">
-                                    <Sparkles className="w-8 h-8 text-[#244855] mb-4 mx-auto" />
-                                  </motion.div>
-                                  <p className="text-sm font-bold text-slate-700 animate-pulse">AI is searching for latest job-market trends...</p>
-                                  <p className="text-xs text-slate-400 mt-2">Fetching blooming skills and latest tech pillars</p>
-                                </div>
-                              )}
-                              
-                              {formData.structuredCurriculum.map(node => {
-                                const renderNode = (n: CourseNode, depth: number) => {
-                                  const isExpanded = expandedNodes.has(n.id);
-                                  const isSelected = selectedNodeId === n.id;
-                                  
-                                  return (
-                                    <div key={n.id} className="w-full">
-                                      <div 
-                                        className={cn(
-                                          "flex items-center gap-2 py-2 px-2 rounded-lg cursor-pointer transition-colors group",
-                                          isSelected ? "bg-[#244855]/10 text-[#244855] font-bold" : "hover:bg-[#244855]/5"
-                                        )}
-                                        style={{ paddingLeft: `${depth * 1 + 0.5}rem` }}
-                                        onClick={(e) => {
-                                          setSelectedNodeId(n.id);
-                                          if (n.children.length > 0) toggleNodeExpansion(e, n.id);
-                                        }}
-                                      >
-                                        <div onClick={(e) => n.children.length > 0 && toggleNodeExpansion(e, n.id)} className="w-4 flex justify-center text-slate-400">
-                                          {n.children.length > 0 ? (
-                                             isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />
-                                          ) : <span className="w-4"/>}
-                                        </div>
-                                        
-                                        {n.type === 'module' && <FolderOpen className="w-4 h-4 shrink-0" />}
-                                        {n.type === 'topic' && <Layout className="w-4 h-4 shrink-0" />}
-
-                                        
-                                        <span className="truncate flex-1 text-sm">{n.title}</span>
-                                        
-                                        {/* Hover Actions */}
-                                        <div className="hidden group-hover:flex items-center gap-1 shrink-0">
-                                          {n.type === 'module' && (
-                                            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={(e) => { e.stopPropagation(); addNode(n.id, 'topic'); }}>
-                                              <Plus className="w-3 h-3" />
-                                            </Button>
-                                          )}
-                                          {n.type === 'topic' && (
-                                            <div className="w-6 h-6" /> // Placeholder to maintain spacing
-                                          )}
-                                          <Button variant="ghost" size="icon" className="h-6 w-6 text-red-400" onClick={(e) => { e.stopPropagation(); deleteNode(n.id); }}>
-                                            <Trash2 className="w-3 h-3" />
+                        <div className="flex flex-col lg:flex-row gap-8 -mx-6 h-[750px]">
+                           {/* Tree View Left */}
+                           <div className="w-full lg:w-[380px] bg-[#1A1A2E] rounded-[48px] p-10 flex flex-col shadow-2xl relative overflow-hidden border border-white/5">
+                              <div className="absolute -top-10 -left-10 w-40 h-40 bg-[#006BFF] rounded-full blur-[100px] opacity-10" />
+                              <div className="relative z-10 flex flex-col h-full">
+                                 <div className="flex items-center justify-between mb-10 overflow-hidden">
+                                    <div className="space-y-1">
+                                       <p className="text-[#006BFF] font-black text-[9px] uppercase tracking-[0.4em]">Structural</p>
+                                       <h3 className="font-black text-white uppercase tracking-tighter text-2xl leading-none">Node Map</h3>
+                                    </div>
+                                    <div className="flex gap-2">
+                                       <Button size="icon" onClick={() => addNode(null, 'module')} className="w-10 h-10 rounded-xl bg-white/5 hover:bg-[#006BFF] text-white transition-all shadow-sm">
+                                          <Plus className="w-4 h-4" />
+                                       </Button>
+                                       <Button size="icon" onClick={handleAIGenerate} disabled={isGeneratingAI} className="w-10 h-10 rounded-xl bg-[#006BFF] hover:bg-blue-600 text-white shadow-lg shadow-blue-500/20">
+                                          {isGeneratingAI ? <Loader2 className="w-4 h-4 animate-spin"/> : <Sparkles className="w-4 h-4"/>}
+                                       </Button>
+                                    </div>
+                                 </div>
+                                 
+                                 <div className="flex-1 overflow-y-auto pr-4 custom-scrollbar-dark space-y-4">
+                                    {formData.structuredCurriculum.length === 0 && !isGeneratingAI && (
+                                       <div className="text-center py-16 px-6 bg-white/5 rounded-3xl border border-dashed border-white/10">
+                                          <Cpu className="w-10 h-10 text-white/10 mx-auto mb-4" />
+                                          <p className="text-xs font-black text-white/60 uppercase tracking-widest mb-6 leading-relaxed">System awaiting blueprint initialization.</p>
+                                          <Button onClick={handleAIGenerate} className="bg-white/5 text-white border border-white/10 w-full rounded-2xl h-12 uppercase tracking-widest font-black text-[9px] hover:bg-white hover:text-[#1A1A2E] transition-all">
+                                             <Sparkles className="w-3.5 h-3.5 mr-2" /> AI Architecture
                                           </Button>
-                                        </div>
-                                      </div>
-                                      
-                                      {isExpanded && n.children.length > 0 && (
-                                        <div className="flex flex-col">
-                                          {n.children.map(child => renderNode(child, depth + 1))}
-                                        </div>
-                                      )}
-                                    </div>
-                                  );
-                                };
-                                return renderNode(node, 0);
-                              })}
-                            </div>
-                          </div>
+                                       </div>
+                                    )}
 
-                          {/* Editor Right */}
-                          <div className="w-full lg:w-2/3 bg-white border border-slate-200 rounded-2xl p-6 overflow-y-auto shadow-inner">
-                            {selectedNode ? (
-                              <div className="space-y-6 animate-in fade-in zoom-in-95 duration-200">
-                                <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
-                                  <Badge className="uppercase tracking-widest bg-slate-900">{selectedNode.type}</Badge>
-                                  <span className="text-slate-400 text-sm">ID: {selectedNode.id}</span>
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-4">
-                                  <div className="col-span-2 space-y-2">
-                                    <Label>Title</Label>
-                                    <Input value={selectedNode.title} onChange={e => updateSelectedNode({ title: e.target.value })} />
-                                  </div>
-                                  <div className="col-span-2 md:col-span-1 space-y-2">
-                                    <Label>Duration (Hours)</Label>
-                                    <Input type="number" step="0.5" value={selectedNode.duration} onChange={e => updateSelectedNode({ duration: parseFloat(e.target.value) || 0 })} />
-                                  </div>
-                                </div>
-
-                                {selectedNode.type === 'topic' && (
-                                  <>
-                                    <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-100">
-                                      <div className="space-y-2">
-                                        <Label>Host Type</Label>
-                                        <Select value={selectedNode.hostType} onValueChange={v => updateSelectedNode({ hostType: v })}>
-                                          <SelectTrigger><SelectValue/></SelectTrigger>
-                                          <SelectContent>
-                                            <SelectItem value="Human">Human Host</SelectItem>
-                                            <SelectItem value="AI Narrator">AI Narrator</SelectItem>
-                                            <SelectItem value="No Voice">No Voice (Text/Slides)</SelectItem>
-                                          </SelectContent>
-                                        </Select>
-                                      </div>
-                                      <div className="space-y-2">
-                                        <Label>Delivery Format</Label>
-                                        <Select value={selectedNode.deliveryFormat} onValueChange={v => updateSelectedNode({ deliveryFormat: v })}>
-                                          <SelectTrigger><SelectValue/></SelectTrigger>
-                                          <SelectContent>
-                                            <SelectItem value="Video">Video</SelectItem>
-                                            <SelectItem value="Slides">Slides</SelectItem>
-                                            <SelectItem value="Text">Text Article</SelectItem>
-                                            <SelectItem value="PDF">PDF Only</SelectItem>
-                                            <SelectItem value="Live Session">Live Session</SelectItem>
-                                          </SelectContent>
-                                        </Select>
-                                      </div>
-                                    </div>
-
-                                    <div className="space-y-2">
-                                      <Label>Tutor Notes</Label>
-                                      <Textarea 
-                                        rows={3} 
-                                        placeholder="Specific instructions for content team..." 
-                                        value={selectedNode.tutorNotes} 
-                                        onChange={e => updateSelectedNode({ tutorNotes: e.target.value })}
-                                      />
-                                    </div>
-
-                                    <div className="space-y-4 pt-4 border-t border-slate-100">
-                                      <h4 className="font-bold flex items-center gap-2"><Video className="w-4 h-4 text-[#E64833]"/> External Videos</h4>
-                                      <div className="flex gap-2">
-                                        <Input placeholder="youtube link..." value={videoInput} onChange={e => setVideoInput(e.target.value)} onKeyDown={(e) => {
-                                          if(e.key === 'Enter' && videoInput) {
-                                            updateSelectedNode({ videoLinks: [...(selectedNode.videoLinks||[]), videoInput]});
-                                            setVideoInput("");
-                                          }
-                                        }}/>
-                                        <Button onClick={() => {
-                                            if(videoInput) {
-                                              updateSelectedNode({ videoLinks: [...(selectedNode.videoLinks||[]), videoInput]});
-                                              setVideoInput("");
-                                            }
-                                        }}>Add</Button>
-                                      </div>
-                                      {selectedNode.videoLinks?.map((vl, i) => (
-                                        <div key={i} className="flex justify-between p-2 bg-slate-50 border rounded text-sm items-center">
-                                          <span className="truncate mr-4 text-[#244855]">{vl}</span>
-                                          <Trash2 className="w-4 h-4 text-red-500 cursor-pointer" onClick={() => updateSelectedNode({ videoLinks: selectedNode.videoLinks?.filter((_, idx)=>idx!==i) })}/>
-                                        </div>
-                                      ))}
-                                    </div>
-
-                                    <div className="space-y-4 pt-4 border-t border-slate-100">
-                                      <div className="flex justify-between items-center">
-                                        <h4 className="font-bold flex items-center gap-2"><FileText className="w-4 h-4 text-[#244855]"/> Local Resources</h4>
-                                        <Button size="sm" variant="outline" onClick={() => document.getElementById('node-file-upload')?.click()}>Upload File</Button>
-                                        <input type="file" id="node-file-upload" multiple hidden onChange={handleSubTopicFileChange}/>
-                                      </div>
-                                      <div className="grid grid-cols-2 gap-3">
-                                        {selectedNode.resources?.map((res, i) => (
-                                          <div key={i} className="flex items-center justify-between p-2 bg-slate-50 border rounded-lg group">
-                                            <span className="truncate text-sm font-medium pr-2" title={res.name}>{res.name}</span>
-                                            <Trash2 onClick={() => updateSelectedNode({ resources: selectedNode.resources?.filter((_, idx)=>idx!==i) })} className="w-4 h-4 text-red-500 cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    {isGeneratingAI && (
+                                       <div className="text-center py-20 px-6">
+                                          <div className="relative w-16 h-16 mx-auto mb-8">
+                                             <div className="absolute inset-0 bg-[#006BFF] rounded-full animate-ping opacity-20" />
+                                             <div className="relative w-16 h-16 bg-[#006BFF] rounded-2xl flex items-center justify-center shadow-2xl shadow-blue-500/30">
+                                                <Sparkles className="w-8 h-8 text-white" />
+                                             </div>
                                           </div>
-                                        ))}
-                                      </div>
+                                          <p className="text-[10px] font-black text-white uppercase tracking-[0.4em] animate-pulse">Processing Job Signals</p>
+                                          <p className="text-[9px] text-slate-500 uppercase tracking-widest mt-3 leading-relaxed">Synthesizing market pillars into nodes...</p>
+                                       </div>
+                                    )}
+                                    
+                                    <div className="space-y-1">
+                                       {formData.structuredCurriculum.map(node => {
+                                          const renderNode = (n: CourseNode, depth: number) => {
+                                             const isExpanded = expandedNodes.has(n.id);
+                                             const isSelected = selectedNodeId === n.id;
+                                             
+                                             return (
+                                                <div key={n.id} className="w-full">
+                                                   <div 
+                                                      className={cn(
+                                                         "group flex items-center gap-3 py-4 px-4 rounded-2xl cursor-pointer transition-all border border-transparent",
+                                                         isSelected 
+                                                            ? "bg-[#006BFF] text-white shadow-2xl shadow-blue-500/30 border-blue-400/20" 
+                                                            : "text-slate-400 hover:bg-white/5 hover:text-white"
+                                                      )}
+                                                      style={{ marginLeft: `${depth * 1}rem`, width: `calc(100% - ${depth * 1}rem)` }}
+                                                      onClick={(e) => {
+                                                         setSelectedNodeId(n.id);
+                                                         if (n.children.length > 0) toggleNodeExpansion(e, n.id);
+                                                      }}
+                                                   >
+                                                      <div className="relative z-10 flex items-center gap-3 w-full overflow-hidden">
+                                                         {n.type === 'module' ? (
+                                                            <div className={cn("w-2 h-2 rounded-full", isSelected ? "bg-white" : "bg-[#006BFF]")} />
+                                                         ) : (
+                                                            <div className="w-1.5 h-1.5 rounded-full bg-slate-600 ml-0.5" />
+                                                         )}
+                                                         
+                                                         <span className="truncate flex-1 text-[11px] font-black uppercase tracking-widest">{n.title}</span>
+                                                         
+                                                         {/* Action Buttons (Visible only on hover or selection) */}
+                                                         <div className={cn(
+                                                            "flex items-center gap-2 transition-opacity",
+                                                            isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                                                         )}>
+                                                            {n.type === 'module' && (
+                                                               <Button size="icon" className="w-6 h-6 rounded-lg bg-white/20 text-white hover:bg-white hover:text-[#006BFF] transition-all" onClick={(e) => { e.stopPropagation(); addNode(n.id, 'topic'); }}>
+                                                                  <Plus className="w-3.5 h-3.5" />
+                                                               </Button>
+                                                            )}
+                                                            <Button size="icon" className="w-6 h-6 rounded-lg bg-white/20 text-white hover:bg-red-500 transition-all" onClick={(e) => { e.stopPropagation(); deleteNode(n.id); }}>
+                                                               <Trash2 className="w-3.5 h-3.5" />
+                                                            </Button>
+                                                         </div>
+                                                      </div>
+                                                   </div>
+                                                   
+                                                   {isExpanded && n.children.length > 0 && (
+                                                      <div className="flex flex-col mt-1 mb-2 relative">
+                                                         <div className="absolute left-4 top-0 bottom-0 w-px bg-white/5" style={{ marginLeft: `${depth * 1}rem` }} />
+                                                         {n.children.map(child => renderNode(child, depth + 1))}
+                                                      </div>
+                                                   )}
+                                                </div>
+                                             );
+                                          };
+                                          return renderNode(node, 0);
+                                       })}
                                     </div>
-                                  </>
-                                )}
+                                 </div>
                               </div>
-                            ) : (
-                              <div className="h-full flex flex-col items-center justify-center text-slate-400 gap-4">
-                                <Layout className="w-12 h-12 opacity-20" />
-                                <p>Select a node in the tree to edit its properties.</p>
+                           </div>
+
+                           {/* Editor Right */}
+                           <div className="flex-1 bg-white rounded-[48px] p-12 border-2 border-slate-50 shadow-sm relative overflow-hidden flex flex-col">
+                              <div className="flex items-center justify-between mb-12 border-b border-slate-50 pb-8">
+                                 <div className="space-y-1">
+                                    <p className="text-[#006BFF] font-black text-[10px] uppercase tracking-[0.4em]">Blueprint Node</p>
+                                    <h4 className="text-3xl font-black text-[#1A1A2E] uppercase tracking-tighter">Terminal Editor</h4>
+                                 </div>
+                                 {selectedNode && (
+                                    <Badge className="bg-[#1A1A2E] text-white border-none py-2 px-6 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-navy-900/10">
+                                       Status: Open for Revision
+                                    </Badge>
+                                 )}
                               </div>
-                            )}
-                          </div>
+
+                              {selectedNode ? (
+                                 <div className="space-y-10 overflow-y-auto pr-6 custom-scrollbar flex-1">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+                                       <div className="col-span-2 space-y-4">
+                                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Terminal Objective / Title</Label>
+                                          <Input 
+                                             value={selectedNode.title} 
+                                             onChange={e => updateSelectedNode({ title: e.target.value })} 
+                                             className="h-16 bg-slate-50 border-slate-100 rounded-3xl text-lg font-black text-[#1A1A2E] tracking-tighter uppercase px-8 focus:bg-white transition-all shadow-inner"
+                                          />
+                                       </div>
+
+                                       <div className="space-y-4">
+                                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Transmission Duration (T Units)</Label>
+                                          <div className="flex items-center gap-4">
+                                             <div className="flex-1 h-14 bg-slate-50 border border-slate-100 rounded-2xl flex items-center px-6 shadow-inner">
+                                                <Input 
+                                                   type="number" 
+                                                   step="0.5" 
+                                                   value={selectedNode.duration} 
+                                                   onChange={e => updateSelectedNode({ duration: parseFloat(e.target.value) || 0 })} 
+                                                   className="bg-transparent border-none text-xl font-black text-[#1A1A2E] p-0 focus:ring-0"
+                                                />
+                                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">HRS</span>
+                                             </div>
+                                          </div>
+                                       </div>
+
+                                       {selectedNode.type === 'topic' && (
+                                          <div className="space-y-4">
+                                             <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Delivery Protocol</Label>
+                                             <Select value={selectedNode.deliveryFormat} onValueChange={v => updateSelectedNode({ deliveryFormat: v })}>
+                                                <SelectTrigger className="h-14 bg-slate-50 border-slate-100 rounded-2xl px-6 font-black text-[11px] uppercase tracking-widest text-[#1A1A2E] focus:bg-white">
+                                                   <SelectValue/>
+                                                </SelectTrigger>
+                                                <SelectContent className="rounded-2xl shadow-2xl">
+                                                   <SelectItem value="Video">Video Interface</SelectItem>
+                                                   <SelectItem value="Slides">Static Projections</SelectItem>
+                                                   <SelectItem value="Text">Literal Stream</SelectItem>
+                                                   <SelectItem value="PDF">Binary Document</SelectItem>
+                                                   <SelectItem value="Live Session">Real-time Node</SelectItem>
+                                                </SelectContent>
+                                             </Select>
+                                          </div>
+                                       )}
+                                    </div>
+
+                                    {selectedNode.type === 'topic' && (
+                                       <>
+                                          <div className="space-y-4">
+                                             <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Instructional Directives / Tutor Notes</Label>
+                                             <Textarea 
+                                                rows={4} 
+                                                placeholder="Enter mission instructions for the curriculum team..." 
+                                                value={selectedNode.tutorNotes} 
+                                                onChange={e => updateSelectedNode({ tutorNotes: e.target.value })}
+                                                className="bg-slate-50 border-slate-100 rounded-[32px] p-8 text-sm font-bold text-slate-600 focus:bg-white transition-all shadow-inner leading-relaxed resize-none"
+                                             />
+                                          </div>
+
+                                          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                             <div className="space-y-6">
+                                                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2"><Video className="w-3.5 h-3.5 text-[#006BFF]"/> Sub-Visual Signals</Label>
+                                                <div className="flex gap-2">
+                                                   <Input 
+                                                      placeholder="URL Protocol..." 
+                                                      value={videoInput} 
+                                                      onChange={e => setVideoInput(e.target.value)} 
+                                                      onKeyDown={(e) => {
+                                                         if(e.key === 'Enter' && videoInput) {
+                                                            updateSelectedNode({ videoLinks: [...(selectedNode.videoLinks||[]), videoInput]});
+                                                            setVideoInput("");
+                                                         }
+                                                      }}
+                                                      className="h-12 bg-slate-50 border-slate-100 rounded-xl text-[10px] font-bold px-4"
+                                                   />
+                                                   <Button size="icon" className="w-12 h-12 bg-[#006BFF] text-white rounded-xl shadow-lg shadow-blue-500/20" onClick={() => { if(videoInput) { updateSelectedNode({ videoLinks: [...(selectedNode.videoLinks||[]), videoInput]}); setVideoInput(""); } }}>
+                                                      <Plus className="w-4 h-4" />
+                                                   </Button>
+                                                </div>
+                                                <div className="space-y-2">
+                                                   {selectedNode.videoLinks?.map((vl, i) => (
+                                                      <div key={i} className="flex justify-between p-3 bg-slate-50/50 border border-slate-100 rounded-xl text-[9px] font-black uppercase tracking-widest items-center group/v">
+                                                         <span className="truncate text-[#006BFF]">{vl}</span>
+                                                         <Trash2 className="w-3.5 h-3.5 text-slate-300 hover:text-red-500 cursor-pointer transition-colors" onClick={() => updateSelectedNode({ videoLinks: selectedNode.videoLinks?.filter((_, idx)=>idx!==i) })}/>
+                                                      </div>
+                                                   ))}
+                                                </div>
+                                             </div>
+
+                                             <div className="space-y-6">
+                                                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2"><FileText className="w-3.5 h-3.5 text-[#006BFF]"/> Node Repositories</Label>
+                                                <Button variant="outline" className="w-full h-12 rounded-xl border-dashed border-slate-200 text-slate-400 font-black text-[9px] uppercase tracking-widest hover:border-[#006BFF] hover:text-[#006BFF] transition-all" onClick={() => document.getElementById('node-file-upload')?.click()}>
+                                                   Upload Document Manifest
+                                                </Button>
+                                                <input type="file" id="node-file-upload" multiple hidden onChange={handleSubTopicFileChange}/>
+                                                <div className="grid grid-cols-1 gap-2">
+                                                   {selectedNode.resources?.map((res, i) => (
+                                                      <div key={i} className="flex items-center justify-between p-3 bg-slate-50/50 border border-slate-100 rounded-xl group/res">
+                                                         <span className="truncate text-[9px] font-black text-slate-500 uppercase tracking-widest">{res.name}</span>
+                                                         <Trash2 onClick={() => updateSelectedNode({ resources: selectedNode.resources?.filter((_, idx)=>idx!==i) })} className="w-3.5 h-3.5 text-slate-300 hover:text-red-500 cursor-pointer transition-colors" />
+                                                      </div>
+                                                   ))}
+                                                </div>
+                                             </div>
+                                          </div>
+                                       </>
+                                    )}
+                                 </div>
+                              ) : (
+                                 <div className="h-full flex flex-col items-center justify-center text-slate-400 gap-8 animate-in fade-in duration-700">
+                                    <div className="w-32 h-32 bg-slate-50 rounded-full flex items-center justify-center border border-slate-100/50 shadow-inner">
+                                       <Layout className="w-12 h-12 opacity-10" />
+                                    </div>
+                                    <div className="text-center space-y-2">
+                                       <p className="text-[10px] font-black text-[#1A1A2E] uppercase tracking-[0.4em]">Node Selection Required</p>
+                                       <p className="text-[9px] text-slate-400 uppercase tracking-widest">Engage a node in the map to activate terminal.</p>
+                                    </div>
+                                 </div>
+                              )}
+                           </div>
                         </div>
                       )}
                     </div>
@@ -1275,83 +1313,117 @@ export default function CourseSubmissionWizardPage() {
 
                   {/* STEP 4: REVIEW */}
                   {currentStep === 4 && (
-                    <div className="space-y-8 max-w-4xl mx-auto">
-                      <div className="grid grid-cols-3 gap-6">
-                        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center">
-                          <p className="text-slate-500 text-sm uppercase font-bold mb-1">Modules</p>
-                          <p className="text-4xl font-black text-slate-900">{totals.modules}</p>
+                    <div className="space-y-16 max-w-5xl mx-auto py-10">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div className="bg-white border-2 border-slate-50 rounded-[48px] p-10 text-center shadow-sm relative group overflow-hidden">
+                           <div className="absolute -bottom-6 -right-6 opacity-5 group-hover:scale-110 transition-transform"><Layout className="w-24 h-24" /></div>
+                           <p className="text-[#006BFF] text-[10px] uppercase font-black tracking-[0.4em] mb-4">Quantity Clusters</p>
+                           <p className="text-5xl font-black text-[#1A1A2E] tracking-tighter tabular-nums">{totals.modules}</p>
+                           <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-2">Modules Manifested</p>
                         </div>
-                        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center">
-                          <p className="text-slate-500 text-sm uppercase font-bold mb-1">Topics</p>
-                          <p className="text-4xl font-black text-slate-900">{formData.submissionMode==='advanced' ? totals.topics : 'Auto'}</p>
+                        <div className="bg-white border-2 border-slate-50 rounded-[48px] p-10 text-center shadow-sm relative group overflow-hidden">
+                           <div className="absolute -bottom-6 -right-6 opacity-5 group-hover:scale-110 transition-transform"><Cpu className="w-24 h-24" /></div>
+                           <p className="text-[#006BFF] text-[10px] uppercase font-black tracking-[0.4em] mb-4">Signal Nodes</p>
+                           <p className="text-5xl font-black text-[#1A1A2E] tracking-tighter tabular-nums">{formData.submissionMode==='advanced' ? totals.topics : 'AUTO'}</p>
+                           <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-2">Unique Topics Mapping</p>
                         </div>
-                        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center">
-                          <p className="text-slate-500 text-sm uppercase font-bold mb-1">Resources</p>
-                          <p className="text-4xl font-black text-slate-900">{totals.resources}</p>
-                        </div>
-                      </div>
-
-                      <div className="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm">
-                        <h3 className="text-xl font-bold mb-6 flex items-center gap-2 text-slate-800">
-                          <Check className="w-5 h-5 text-[#244855]"/> Pricing Configuration
-                        </h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                          <div className="space-y-3">
-                            <Label className="text-slate-600 font-bold">Lowest Intended Selling Price (₹)</Label>
-                            <Input 
-                              type="number" 
-                              placeholder="e.g. 499" 
-                              className="h-12 text-lg border-slate-200 focus:ring-indigo-500"
-                              value={formData.priceLow ?? ""} 
-                              onChange={e => updateFormData("priceLow", parseFloat(e.target.value) || undefined)} 
-                            />
-                            <p className="text-xs text-slate-400">The minimum price you're willing to accept.</p>
-                          </div>
-                          <div className="space-y-3">
-                            <Label className="text-slate-600 font-bold">Highest Intended Selling Price (₹)</Label>
-                            <Input 
-                              type="number" 
-                              placeholder="e.g. 1999" 
-                              className="h-12 text-lg border-slate-200 focus:ring-indigo-500"
-                              value={formData.priceHigh ?? ""} 
-                              onChange={e => updateFormData("priceHigh", parseFloat(e.target.value) || undefined)} 
-                            />
-                            <p className="text-xs text-slate-400">The standard/premium price for the course content.</p>
-                          </div>
+                        <div className="bg-white border-2 border-slate-50 rounded-[48px] p-10 text-center shadow-sm relative group overflow-hidden">
+                           <div className="absolute -bottom-6 -right-6 opacity-5 group-hover:scale-110 transition-transform"><FileText className="w-24 h-24" /></div>
+                           <p className="text-[#006BFF] text-[10px] uppercase font-black tracking-[0.4em] mb-4">Asset Signals</p>
+                           <p className="text-5xl font-black text-[#1A1A2E] tracking-tighter tabular-nums">{totals.resources}</p>
+                           <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-2">Reference Artifacts</p>
                         </div>
                       </div>
 
-                      <div className="bg-slate-900 rounded-3xl p-8 text-white relative overflow-hidden shadow-2xl">
-                        <div className="absolute top-0 right-0 p-8 opacity-10 scale-150">
-                          <Globe className="w-32 h-32" />
+                      <div className="bg-white border-2 border-slate-50 rounded-[56px] p-12 lg:p-16 shadow-xl shadow-slate-200/50">
+                        <div className="flex items-center justify-between mb-12 border-b border-slate-50 pb-8">
+                           <div className="space-y-1">
+                              <p className="text-[#006BFF] font-black text-[10px] uppercase tracking-[0.5em]">Commercial Logic</p>
+                              <h3 className="text-4xl font-black text-[#1A1A2E] tracking-tighter uppercase leading-none">Valuation Protocol</h3>
+                           </div>
+                           <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 shadow-inner">
+                              <Sparkles className="w-6 h-6 text-[#006BFF]" />
+                           </div>
                         </div>
-                        <h3 className="text-2xl font-black mb-6 flex items-center gap-2 font-serif">
-                          <Briefcase className="w-6 h-6 text-[#E64833]"/> Blueprint Summary
-                        </h3>
-                        <div className="grid grid-cols-2 gap-y-6 gap-x-8 relative z-10">
-                          <div>
-                            <p className="text-slate-400 text-xs uppercase font-bold mb-1">Course Title</p>
-                            <p className="text-lg font-semibold">{formData.courseName || "Untitled Course"}</p>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-16">
+                          <div className="space-y-6">
+                            <Label className="text-[11px] font-black text-[#1A1A2E] uppercase tracking-widest ml-1">Alpha Ingress Floor (₹)</Label>
+                            <div className="relative group">
+                               <div className="absolute left-6 top-1/2 -translate-y-1/2 text-[#006BFF] font-black text-xl italic group-hover:scale-110 transition-transform">₹</div>
+                               <Input 
+                                  type="number" 
+                                  placeholder="499" 
+                                  className="h-20 pl-14 bg-slate-50 border-slate-100 rounded-3xl text-3xl font-black text-[#1A1A2E] tracking-tight focus:bg-white transition-all shadow-inner tabular-nums"
+                                  value={formData.priceLow ?? ""} 
+                                  onChange={e => updateFormData("priceLow", parseFloat(e.target.value) || undefined)} 
+                               />
+                            </div>
+                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-4 opacity-60">Architect's minimum acceptable clearance.</p>
                           </div>
-                          <div>
-                            <p className="text-slate-400 text-xs uppercase font-bold mb-1">Category & Level</p>
-                            <p className="text-lg font-semibold">{formData.category} • {formData.learnerLevel}</p>
+                          
+                          <div className="space-y-6">
+                            <Label className="text-[11px] font-black text-[#1A1A2E] uppercase tracking-widest ml-1">Omega Ceiling Threshold (₹)</Label>
+                            <div className="relative group">
+                               <div className="absolute left-6 top-1/2 -translate-y-1/2 text-[#006BFF] font-black text-xl italic group-hover:scale-110 transition-transform">₹</div>
+                               <Input 
+                                  type="number" 
+                                  placeholder="1999" 
+                                  className="h-20 pl-14 bg-slate-50 border-slate-100 rounded-3xl text-3xl font-black text-[#1A1A2E] tracking-tight focus:bg-white transition-all shadow-inner tabular-nums"
+                                  value={formData.priceHigh ?? ""} 
+                                  onChange={e => updateFormData("priceHigh", parseFloat(e.target.value) || undefined)} 
+                               />
+                            </div>
+                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-4 opacity-60">Standard premium architectural value.</p>
                           </div>
-                          <div>
-                            <p className="text-slate-400 text-xs uppercase font-bold mb-1">Workflow Mode</p>
-                            <Badge className="bg-[#244855]/20 text-[#244855] border-[#244855]/30 uppercase tracking-widest">{formData.submissionMode}</Badge>
+                        </div>
+                      </div>
+
+                      <div className="bg-[#1A1A2E] rounded-[64px] p-16 text-white shadow-2xl relative overflow-hidden ring-1 ring-white/10">
+                        <div className="absolute -top-32 -right-32 w-[600px] h-[600px] bg-[#006BFF] rounded-full blur-[200px] opacity-10" />
+                        <div className="absolute bottom-0 right-0 p-20 opacity-5 pointer-events-none">
+                          <Globe className="w-80 h-80" />
+                        </div>
+                        
+                        <div className="flex items-center gap-6 mb-16 relative z-10 border-b border-white/5 pb-10">
+                           <div className="w-16 h-16 rounded-[22px] bg-[#006BFF] flex items-center justify-center shadow-2xl shadow-blue-500/40 transform -rotate-6">
+                              <ShieldCheck className="w-8 h-8 text-white stroke-[2.5]" />
+                           </div>
+                           <div>
+                              <p className="text-[10px] font-black text-[#006BFF] uppercase tracking-[0.6em] mb-1">Authenticity Manifest</p>
+                              <h3 className="text-4xl font-black tracking-tighter uppercase font-serif">Blueprint Clearance</h3>
+                           </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-y-16 gap-x-20 relative z-10">
+                          <div className="space-y-2">
+                            <p className="text-slate-500 text-[10px] uppercase font-black tracking-[0.3em] mb-1">Signal Identifier</p>
+                            <p className="text-3xl font-black text-white tracking-tighter uppercase">{formData.courseName || "Untitled Manifest"}</p>
                           </div>
-                          <div>
-                            <p className="text-slate-400 text-xs uppercase font-bold mb-1">API Integration</p>
-                            {formData.requiresApiKey ? <Badge className="bg-amber-500/20 text-amber-300">Required</Badge> : <span className="text-slate-300">Not required</span>}
+                          <div className="space-y-2">
+                            <p className="text-slate-500 text-[10px] uppercase font-black tracking-[0.3em] mb-1">Operational Tier</p>
+                            <p className="text-3xl font-black text-white tracking-tighter uppercase">{formData.category} <span className="text-[#006BFF]">/</span> {formData.learnerLevel}</p>
                           </div>
-                          <div className="col-span-2">
-                            <p className="text-slate-400 text-xs uppercase font-bold mb-1">Primary Objective</p>
-                            <p className="text-sm font-medium text-slate-300 line-clamp-2 italic">"{formData.courseObjectives || "Not provided."}"</p>
+                          <div className="space-y-2">
+                            <p className="text-slate-500 text-[10px] uppercase font-black tracking-[0.3em] mb-1">Encryption Protocol</p>
+                            <div className="flex items-center gap-3">
+                               {formData.requiresApiKey 
+                                  ? <Badge className="bg-[#006BFF] text-white border-none py-2 px-6 rounded-xl font-black uppercase text-[10px] tracking-widest shadow-xl shadow-blue-500/20">Alpha Key Required</Badge> 
+                                  : <Badge className="bg-white/5 text-white/40 border-none py-2 px-6 rounded-xl font-black uppercase text-[10px] tracking-widest">Public Access Enabled</Badge>
+                               }
+                            </div>
                           </div>
-                          <div>
-                            <p className="text-slate-400 text-xs uppercase font-bold mb-1">Target Price Range</p>
-                            <p className="text-lg font-bold text-[#E64833]">₹{formData.priceLow || '0'} — ₹{formData.priceHigh || '0'}</p>
+                          <div className="space-y-2">
+                            <p className="text-slate-500 text-[10px] uppercase font-black tracking-[0.3em] mb-1">Target Valuation</p>
+                            <p className="text-3xl font-black text-[#006BFF] tracking-tighter tabular-nums">₹{formData.priceLow || '0'} — ₹{formData.priceHigh || '0'}</p>
+                          </div>
+                          <div className="col-span-1 md:col-span-2 space-y-4">
+                            <p className="text-slate-500 text-[10px] uppercase font-black tracking-[0.3em] mb-1">Mission Briefing</p>
+                            <div className="p-8 bg-white/5 rounded-[40px] border border-white/5 backdrop-blur-3xl italic">
+                               <p className="text-xl font-bold text-slate-300 leading-relaxed font-serif opacity-90">
+                                  "{formData.courseObjectives || "Structural intent not yet manifested."}"
+                               </p>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -1365,44 +1437,21 @@ export default function CourseSubmissionWizardPage() {
                   </div>
 
                   <div className="flex items-center gap-4">
-                    {currentStep > 1 && (
-                      <Button
-                        variant="ghost"
-                        onClick={prevStep}
-                        disabled={isSubmitting}
-                        className="text-slate-500 hover:text-slate-800 font-bold h-10 px-4 rounded-lg group"
-                      >
-                        <ChevronLeft className="w-4 h-4 mr-1 group-hover:-translate-x-0.5 transition-transform" />
-                        Back
-                      </Button>
-                    )}
-
                     <Button
                       variant="outline"
-                      onClick={() => setLocation("/tutors/pending")}
-                      disabled={isSubmitting}
-                      className="border-slate-200 text-slate-700 hover:bg-slate-50 font-bold h-10 px-6 rounded-lg"
+                      onClick={prevStep}
+                      disabled={currentStep === 1 || isSubmitting}
+                      className="h-14 px-10 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] border-slate-100 text-slate-400 hover:bg-slate-50 transition-all"
                     >
-                      Save Draft
+                      Previous Node
                     </Button>
-
-                    {currentStep === STEPS.length ? (
-                      <Button
-                        onClick={handleSubmit}
-                        disabled={isSubmitting}
-                        className="bg-slate-900 hover:bg-slate-800 text-white font-bold h-10 px-8 rounded-lg"
-                      >
-                        {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
-                        Submit
-                      </Button>
-                    ) : (
-                      <Button
-                        onClick={nextStep}
-                        className="bg-slate-900 hover:bg-slate-800 text-white font-bold h-10 px-8 rounded-lg"
-                      >
-                        Save & Next
-                      </Button>
-                    )}
+                    <Button
+                      onClick={currentStep === STEPS.length ? handleSubmit : nextStep}
+                      disabled={isSubmitting}
+                      className="h-14 px-10 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] bg-[#006BFF] hover:bg-[#1A1A2E] text-white shadow-xl shadow-blue-500/20 transition-all hover:-translate-y-1 active:scale-95"
+                    >
+                      {currentStep === STEPS.length ? "Manifest Blueprint" : "Save & Synchronize"}
+                    </Button>
                   </div>
                 </CardFooter>
               </Card>

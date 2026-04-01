@@ -131,21 +131,21 @@ const AdminDashboardPage = () => {
   if (!session) return null;
 
   return (
-    <div className="flex h-screen bg-[#F8FAFB] text-[#1E3A47] font-sans">
+    <div className="flex h-screen bg-[#F8FAFF] text-[#1A1A2E] font-sans overflow-hidden">
       {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-[#1E3A47]/5 flex flex-col pt-8">
+      <aside className="w-68 bg-white border-r border-slate-100 flex flex-col pt-10 shadow-[4px_0_24px_rgba(0,0,0,0.02)] z-20">
         <div className="px-8 mb-12">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-8 h-8 bg-[#B24531] rounded-lg flex items-center justify-center text-white font-black italic">O</div>
-            <span className="font-black text-xl tracking-tighter uppercase">Ottolearn</span>
+          <div className="flex items-center gap-3 mb-2 group cursor-pointer">
+            <div className="w-9 h-9 bg-[#006BFF] rounded-xl flex items-center justify-center text-white font-black italic shadow-lg shadow-[#006BFF]/20 group-hover:scale-110 transition-transform">O</div>
+            <span className="font-black text-2xl tracking-tighter uppercase text-[#1A1A2E]">Ottolearn</span>
           </div>
-          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#B24531] opacity-50 px-1">Admin Portal</span>
+          <span className="text-[9px] font-black uppercase tracking-[0.4em] text-[#006BFF] opacity-60 px-1">Admin Signal Center</span>
         </div>
 
-        <nav className="flex-1 px-4 space-y-1">
+        <nav className="flex-1 px-4 space-y-1.5">
           {[
             { name: 'Dashboard', icon: LayoutDashboard },
-            { name: 'Applications', icon: ClipboardListIcon }, // Fallback to Users if needed
+            { name: 'Applications', icon: ClipboardListIcon },
             { name: 'Active Tutors', icon: UserCheck },
             { name: 'Students', icon: Users },
             { name: 'Analytics', icon: TrendingUp },
@@ -154,25 +154,29 @@ const AdminDashboardPage = () => {
             <button
               key={item.name}
               onClick={() => setActiveTab(item.name)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all ${
+              className={`w-full flex items-center gap-3 px-5 py-3.5 rounded-2xl font-black text-[13px] uppercase tracking-widest transition-all duration-300 ${
                 activeTab === item.name 
-                  ? 'bg-[#1E3A47] text-white shadow-lg shadow-[#1E3A47]/10' 
-                  : 'text-[#1E3A47]/40 hover:bg-[#1E3A47]/5 hover:text-[#1E3A47]'
+                  ? 'bg-[#006BFF] text-white shadow-xl shadow-[#006BFF]/20' 
+                  : 'text-slate-400 hover:bg-slate-50 hover:text-[#006BFF]'
               }`}
             >
-              <item.icon size={18} />
+              <item.icon size={18} className={activeTab === item.name ? 'text-white' : 'opacity-60'} />
               {item.name}
               {item.name === 'Applications' && stats.pending > 0 && (
-                <span className="ml-auto bg-[#B24531] text-white text-[10px] px-2 py-0.5 rounded-full">{stats.pending}</span>
+                <span className={`ml-auto text-[10px] px-2 py-0.5 rounded-full font-black ${
+                  activeTab === item.name ? 'bg-white text-[#006BFF]' : 'bg-[#006BFF] text-white'
+                }`}>
+                  {stats.pending}
+                </span>
               )}
             </button>
           ))}
         </nav>
 
-        <div className="p-4 border-t border-[#1E3A47]/5">
+        <div className="p-6 border-t border-slate-50">
           <button 
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm text-[#B24531] hover:bg-[#B24531]/5 transition-all"
+            className="w-full flex items-center gap-3 px-5 py-4 rounded-2xl font-black text-[11px] uppercase tracking-[0.2em] text-rose-500 hover:bg-rose-50 transition-all duration-300"
           >
             <LogOut size={18} />
             Sign Out
@@ -181,23 +185,25 @@ const AdminDashboardPage = () => {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col overflow-hidden">
+      <main className="flex-1 flex flex-col overflow-hidden relative">
         {/* Header */}
-        <header className="h-20 bg-white border-b border-[#1E3A47]/5 flex items-center justify-between px-8 shrink-0">
-          <h1 className="text-xl font-black uppercase tracking-tight">{activeTab}</h1>
-          <div className="flex items-center gap-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#1E3A47]/40" size={16} />
+        <header className="h-24 bg-white/80 backdrop-blur-md border-b border-slate-100 flex items-center justify-between px-10 shrink-0 z-10">
+          <h1 className="text-2xl font-black text-[#1A1A2E] tracking-tighter uppercase">{activeTab}</h1>
+          <div className="flex items-center gap-6">
+            <div className="relative group">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-[#006BFF] transition-colors" size={16} />
               <input 
                 type="text" 
-                placeholder="Search candidates..." 
+                placeholder="Search telemetry..." 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-4 py-2 bg-[#F8FAFB] border border-[#1E3A47]/5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A47]/10 w-64"
+                className="pl-12 pr-6 py-2.5 bg-slate-50 border border-slate-100 rounded-2xl text-[13px] font-bold focus:outline-none focus:ring-2 focus:ring-[#006BFF]/20 focus:bg-white w-72 transition-all"
               />
             </div>
-            <div className="w-10 h-10 rounded-full bg-[#1E3A47]/5 flex items-center justify-center font-black text-[#1E3A47]">
-              {session.user.fullName.charAt(0)}
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#006BFF] to-blue-700 p-0.5 shadow-lg shadow-blue-500/20">
+              <div className="w-full h-full bg-white rounded-[14px] flex items-center justify-center font-black text-[#006BFF] text-lg">
+                {session.user.fullName.charAt(0)}
+              </div>
             </div>
           </div>
         </header>
@@ -209,39 +215,42 @@ const AdminDashboardPage = () => {
               {/* Stats Grid */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                 {[
-                  { label: 'Total', value: stats.total, icon: ClipboardListIcon, color: '#1E3A47' },
-                  { label: 'Pending', value: stats.pending, icon: Clock, color: '#B24531' },
-                  { label: 'Approved', value: stats.approved, icon: CheckCircle2, color: '#10B981' },
-                  { label: 'Rejected', value: stats.rejected, icon: XCircle, color: '#64748B' },
+                  { label: 'Total', value: stats.total, icon: ClipboardListIcon, color: '#006BFF', bg: 'bg-blue-50' },
+                  { label: 'Pending', value: stats.pending, icon: Clock, color: '#D97706', bg: 'bg-amber-50' },
+                  { label: 'Approved', value: stats.approved, icon: CheckCircle2, color: '#059669', bg: 'bg-emerald-50' },
+                  { label: 'Rejected', value: stats.rejected, icon: XCircle, color: '#E11D48', bg: 'bg-rose-50' },
                 ].map((stat) => (
                   <motion.div 
                     key={stat.label}
-                    whileHover={{ y: -4 }}
-                    className="bg-white p-6 rounded-[2rem] shadow-sm border border-[#1E3A47]/5"
+                    whileHover={{ y: -8, boxShadow: '0 20px 40px -12px rgba(0,0,0,0.08)' }}
+                    className="bg-white p-7 rounded-[32px] shadow-sm border border-slate-50 transition-all duration-300"
                   >
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="p-3 rounded-2xl bg-[#F8FAFB]" style={{ color: stat.color }}>
-                        <stat.icon size={20} />
+                    <div className="flex items-center justify-between mb-6">
+                      <div className={`p-4 rounded-2xl ${stat.bg}`} style={{ color: stat.color }}>
+                        <stat.icon size={22} strokeWidth={2.5} />
+                      </div>
+                      <div className="h-10 w-10 rounded-full bg-slate-50 flex items-center justify-center">
+                        <TrendingUp size={14} className="text-slate-300" />
                       </div>
                     </div>
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-widest text-[#1E3A47]/40 mb-1">{stat.label} Proposals</p>
-                      <h3 className="text-3xl font-black italic">{stat.value}</h3>
+                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">{stat.label} Proposals</p>
+                      <h3 className="text-4xl font-black text-[#1A1A2E] tracking-tighter tabular-nums">{stat.value}</h3>
                     </div>
                   </motion.div>
                 ))}
               </div>
 
               {/* Status Filters */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 mt-12 mb-6">
                 {['all', 'pending', 'approved', 'rejected'].map((status) => (
                   <button
                     key={status}
                     onClick={() => setFilterStatus(status as any)}
-                    className={`px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest transition-all border ${
+                    className={`px-5 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-300 border ${
                       filterStatus === status 
-                        ? 'bg-[#1E3A47] text-white border-transparent' 
-                        : 'bg-white text-[#1E3A47]/40 border-[#1E3A47]/5 hover:border-[#1E3A47]/20'
+                        ? 'bg-[#1A1A2E] text-white border-transparent shadow-lg shadow-navy-900/10' 
+                        : 'bg-white text-slate-400 border-slate-100 hover:border-[#006BFF] hover:text-[#006BFF]'
                     }`}
                   >
                     {status}
@@ -250,16 +259,16 @@ const AdminDashboardPage = () => {
               </div>
 
               {/* Applications Table/List */}
-              <div className="bg-white rounded-[2.5rem] shadow-sm border border-[#1E3A47]/5 overflow-hidden">
+              <div className="bg-white rounded-[32px] shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-slate-50 overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-[#F8FAFB]/50 border-b border-[#1E3A47]/5">
-                        <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-[#1E3A47]/40">Candidate</th>
-                        <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-[#1E3A47]/40">Expertise</th>
-                        <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-[#1E3A47]/40">Course Proposal</th>
-                        <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-[#1E3A47]/40">Status</th>
-                        <th className="px-8 py-5 text-right text-[10px] font-black uppercase tracking-widest text-[#1E3A47]/40">Actions</th>
+                      <tr className="bg-slate-50/50 border-b border-slate-50">
+                        <th className="px-10 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Candidate</th>
+                        <th className="px-6 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Expertise</th>
+                        <th className="px-6 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Proposal</th>
+                        <th className="px-6 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Status</th>
+                        <th className="px-10 py-6 text-right text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -271,64 +280,66 @@ const AdminDashboardPage = () => {
                         filteredApps.map((app) => (
                           <React.Fragment key={app.applicationId}>
                             <tr 
-                              className={`group cursor-pointer hover:bg-[#F8FAFB] transition-colors border-b border-[#1E3A47]/5 ${expandedRow === app.applicationId ? 'bg-[#F8FAFB]' : ''}`}
+                              className={`group cursor-pointer hover:bg-blue-50/30 transition-all duration-300 border-b border-slate-50 ${expandedRow === app.applicationId ? 'bg-blue-50/50' : ''}`}
                               onClick={() => setExpandedRow(expandedRow === app.applicationId ? null : app.applicationId)}
                             >
-                              <td className="px-8 py-4">
-                                <div className="flex items-center gap-3">
-                                  <div className="w-10 h-10 rounded-full bg-[#1E3A47]/5 flex items-center justify-center font-black text-[#1E3A47] group-hover:bg-[#B24531] group-hover:text-white transition-all">
+                              <td className="px-10 py-5">
+                                <div className="flex items-center gap-4">
+                                  <div className="w-11 h-11 rounded-xl bg-slate-50 flex items-center justify-center font-black text-[#006BFF] group-hover:bg-[#006BFF] group-hover:text-white transition-all duration-300 shadow-sm">
                                     {app.fullName.charAt(0)}
                                   </div>
                                   <div>
-                                    <p className="font-black text-sm">{app.fullName}</p>
-                                    <p className="text-[10px] font-bold text-[#1E3A47]/40">{app.email}</p>
+                                    <p className="font-black text-sm text-[#1A1A2E] tracking-tight">{app.fullName}</p>
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest opacity-60">{app.email}</p>
                                   </div>
                                 </div>
                               </td>
-                              <td className="px-6 py-4">
-                                <span className="inline-block px-3 py-1 bg-[#1E3A47]/5 rounded-lg text-[10px] font-black uppercase tracking-wider text-[#1E3A47]">
+                              <td className="px-6 py-5">
+                                <span className="inline-block px-3 py-1.5 bg-slate-50 rounded-lg text-[9px] font-black uppercase tracking-widest text-slate-500 border border-slate-100 group-hover:border-[#006BFF]/20 group-hover:text-[#006BFF] transition-colors">
                                   {app.expertiseArea}
                                 </span>
                               </td>
-                              <td className="px-6 py-4">
-                                <p className="text-sm font-bold truncate max-w-[200px]">{app.courseTitle || 'Untitled'}</p>
-                                <p className="text-[10px] text-[#1E3A47]/40">{new Date(app.createdAt).toLocaleDateString()}</p>
+                              <td className="px-6 py-5">
+                                <p className="text-sm font-black text-[#1A1A2E] tracking-tight truncate max-w-[200px] mb-0.5">{app.courseTitle || 'Untitled'}</p>
+                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest opacity-60">{new Date(app.createdAt).toLocaleDateString()}</p>
                               </td>
-                              <td className="px-6 py-4">
-                                <div className={`flex items-center gap-2 text-[10px] font-black uppercase tracking-widest ${
-                                  app.status === 'pending' ? 'text-[#B24531]' :
-                                  app.status === 'approved' ? 'text-[#10B981]' : 'text-slate-400'
+                              <td className="px-6 py-5">
+                                <div className={`flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.2em] ${
+                                  app.status === 'pending' ? 'text-[#D97706]' :
+                                  app.status === 'approved' ? 'text-[#059669]' : 'text-slate-400'
                                 }`}>
                                   <div className={`w-1.5 h-1.5 rounded-full ${
-                                    app.status === 'pending' ? 'bg-[#B24531]' :
-                                    app.status === 'approved' ? 'bg-[#10B981]' : 'bg-slate-400'
+                                    app.status === 'pending' ? 'bg-[#D97706] animate-pulse' :
+                                    app.status === 'approved' ? 'bg-[#059669]' : 'bg-slate-400'
                                   }`} />
                                   {app.status}
                                 </div>
                               </td>
-                              <td className="px-8 py-4 text-right">
+                              <td className="px-10 py-5 text-right">
                                 <div className="flex items-center justify-end gap-2" onClick={e => e.stopPropagation()}>
                                   {app.status === 'pending' && (
                                     <>
                                       <button 
                                         disabled={approveMutation.isPending}
                                         onClick={() => approveMutation.mutate(app.applicationId)}
-                                        className="p-2 hover:bg-[#10B981]/10 text-[#10B981] rounded-lg transition-colors"
+                                        className="p-2.5 bg-emerald-50 hover:bg-emerald-500 text-emerald-600 hover:text-white rounded-xl transition-all duration-300 shadow-sm"
                                         title="Approve"
                                       >
-                                        <CheckCircle2 size={18} />
+                                        <CheckCircle2 size={18} strokeWidth={2.5} />
                                       </button>
                                       <button 
                                         disabled={rejectMutation.isPending}
                                         onClick={() => rejectMutation.mutate(app.applicationId)}
-                                        className="p-2 hover:bg-[#DC2626]/10 text-[#DC2626] rounded-lg transition-colors"
+                                        className="p-2.5 bg-rose-50 hover:bg-rose-500 text-rose-600 hover:text-white rounded-xl transition-all duration-300 shadow-sm"
                                         title="Reject"
                                       >
-                                        <XCircle size={18} />
+                                        <XCircle size={18} strokeWidth={2.5} />
                                       </button>
                                     </>
                                   )}
-                                  <ChevronRight size={16} className={`text-[#1E3A47]/20 transition-transform ${expandedRow === app.applicationId ? 'rotate-90' : ''}`} />
+                                  <div className={`p-2 rounded-lg transition-transform duration-300 ${expandedRow === app.applicationId ? 'rotate-90 bg-blue-50 text-[#006BFF]' : 'text-slate-300'}`}>
+                                    <ChevronRight size={18} strokeWidth={3} />
+                                  </div>
                                 </div>
                               </td>
                             </tr>
@@ -342,40 +353,40 @@ const AdminDashboardPage = () => {
                                       exit={{ height: 0, opacity: 0 }}
                                       className="overflow-hidden"
                                     >
-                                      <div className="py-8 grid grid-cols-2 gap-12 border-b border-[#1E3A47]/5">
+                                      <div className="py-10 grid grid-cols-2 gap-16 border-b border-slate-50">
                                         {/* Profile Info */}
-                                        <div className="space-y-6">
+                                        <div className="space-y-8">
                                           <div>
-                                            <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-[#B24531] mb-2">Detailed Profile</h4>
-                                            <p className="text-sm font-medium leading-relaxed italic text-[#1E3A47]">
-                                              "{app.bio || 'No bio provided.'}"
+                                            <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-[#006BFF] mb-3">Professional Bio</h4>
+                                            <p className="text-sm font-black italic leading-loose text-[#1A1A2E]/80 border-l-4 border-blue-100 pl-4">
+                                              "{app.bio || 'No bio provided for this candidate.'}"
                                             </p>
                                           </div>
-                                          <div className="grid grid-cols-2 gap-4">
-                                            <div className="flex items-center gap-2 text-xs font-bold text-[#1E3A47]/60">
-                                              <MapPin size={14} className="text-[#B24531]" />
-                                              {app.city || 'Location N/A'}
+                                          <div className="grid grid-cols-2 gap-5">
+                                            <div className="flex items-center gap-3 text-[11px] font-black uppercase tracking-widest text-slate-400">
+                                              <MapPin size={14} className="text-[#006BFF]" />
+                                              {app.city || 'Global Remote'}
                                             </div>
-                                            <div className="flex items-center gap-2 text-xs font-bold text-[#1E3A47]/60">
-                                              <Clock size={14} className="text-[#B24531]" />
-                                              {app.timezone || 'Timezone N/A'}
+                                            <div className="flex items-center gap-3 text-[11px] font-black uppercase tracking-widest text-slate-400">
+                                              <Clock size={14} className="text-[#006BFF]" />
+                                              {app.timezone || 'UTC Standard'}
                                             </div>
-                                            <div className="flex items-center gap-2 text-xs font-bold text-[#1E3A47]/60 text-emerald-600">
+                                            <div className="flex items-center gap-3 text-[11px] font-black uppercase tracking-widest text-emerald-500">
                                               <Briefcase size={14} />
                                               {app.experienceYears || 0} Years Exp.
                                             </div>
                                             {app.linkedinUrl && (
-                                              <a href={app.linkedinUrl} target="_blank" className="flex items-center gap-2 text-xs font-bold text-blue-600 hover:underline">
+                                              <a href={app.linkedinUrl} target="_blank" className="flex items-center gap-3 text-[11px] font-black uppercase tracking-widest text-[#006BFF] hover:underline decoration-2 underline-offset-4">
                                                 <Linkedin size={14} />
-                                                LinkedIn Profile
+                                                LinkedIn
                                               </a>
                                             )}
                                           </div>
                                           <div>
-                                            <p className="text-[10px] font-black uppercase tracking-widest text-[#1E3A47]/40 mb-2">Expertise Streams</p>
+                                            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-300 mb-3">Skills Hub</p>
                                             <div className="flex flex-wrap gap-2">
                                               {app.expertiseStreams.map(s => (
-                                                <span key={s} className="px-2 py-1 bg-white border border-[#1E3A47]/10 rounded-md text-[9px] font-black uppercase tracking-wider">
+                                                <span key={s} className="px-3 py-1.5 bg-blue-50/50 border border-blue-100 rounded-lg text-[9px] font-black uppercase tracking-widest text-[#006BFF]">
                                                   {s}
                                                 </span>
                                               ))}
@@ -384,28 +395,28 @@ const AdminDashboardPage = () => {
                                         </div>
 
                                         {/* Course Proposal */}
-                                        <div className="space-y-6 bg-[#F8FAFB] p-6 rounded-3xl">
+                                        <div className="space-y-8 bg-slate-50/50 p-8 rounded-[32px] border border-slate-100">
                                           <div>
-                                            <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-[#B24531] mb-2">Curriculum Proposal</h4>
-                                            <h5 className="text-lg font-black mb-3">{app.courseTitle}</h5>
-                                            <div className="max-h-40 overflow-y-auto pr-2 custom-scrollbar">
-                                              <p className="text-xs font-medium leading-relaxed text-[#1E3A47]/80">
+                                            <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-[#006BFF] mb-4">Curriculum Concept</h4>
+                                            <h5 className="text-xl font-black text-[#1A1A2E] tracking-tighter mb-4 leading-tight">{app.courseTitle}</h5>
+                                            <div className="max-h-52 overflow-y-auto pr-3 custom-scrollbar">
+                                              <p className="text-[13px] font-bold text-slate-500 leading-relaxed">
                                                 {app.courseDescription}
                                               </p>
                                             </div>
                                           </div>
-                                          <div className="pt-4 border-t border-[#1E3A47]/5 flex items-center justify-between">
+                                          <div className="pt-6 border-t border-slate-100 flex items-center justify-between">
                                             <div>
-                                              <p className="text-[9px] font-black uppercase tracking-widest text-[#1E3A47]/40 mb-1">Target Audience</p>
-                                              <p className="text-xs font-bold">{app.targetAudience}</p>
+                                              <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Target Audience</p>
+                                              <p className="text-[11px] font-black text-[#1A1A2E] uppercase tracking-wider">{app.targetAudience}</p>
                                             </div>
                                             {app.status === 'pending' && (
                                               <div className="flex gap-4">
                                                 <button 
                                                   onClick={() => approveMutation.mutate(app.applicationId)}
-                                                  className="bg-[#1E3A47] text-white px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[#B24531] transition-all shadow-lg"
+                                                  className="bg-[#006BFF] text-white px-8 py-3 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-[#1A1A2E] transition-all shadow-xl shadow-blue-500/20"
                                                 >
-                                                  Approve Account
+                                                  Approve Signal
                                                 </button>
                                               </div>
                                             )}
@@ -426,10 +437,12 @@ const AdminDashboardPage = () => {
               </div>
             </div>
           ) : (
-            <div className="h-full flex flex-center flex-col items-center justify-center opacity-20">
-              <Users size={80} className="mb-4" />
-              <p className="font-black italic text-2xl uppercase tracking-tighter">Coming Soon</p>
-              <p className="text-sm font-bold">Module under construction</p>
+            <div className="h-full flex flex-col items-center justify-center py-20">
+              <div className="w-24 h-24 rounded-[32px] bg-slate-50 flex items-center justify-center text-[#006BFF] mb-6 shadow-sm border border-slate-100 italic font-black text-4xl">
+                !
+              </div>
+              <p className="font-black text-2xl text-[#1A1A2E] uppercase tracking-tighter">Module Offline</p>
+              <p className="text-[11px] font-black uppercase tracking-widest text-slate-400 mt-2">Telemetry streaming soon</p>
             </div>
           )}
         </div>
@@ -437,17 +450,17 @@ const AdminDashboardPage = () => {
 
       <style>{`
         .custom-scrollbar::-webkit-scrollbar {
-          width: 4px;
+          width: 5px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
           background: transparent;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: rgba(30, 58, 71, 0.1);
-          border-radius: 10px;
+          background: rgba(0, 107, 255, 0.1);
+          border-radius: 20px;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: rgba(30, 58, 71, 0.2);
+          background: rgba(0, 107, 255, 0.3);
         }
       `}</style>
     </div>

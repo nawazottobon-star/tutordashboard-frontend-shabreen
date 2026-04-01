@@ -3,9 +3,9 @@ import { motion } from 'framer-motion';
 import { Briefcase, Presentation, ArrowRight } from 'lucide-react';
 
 const TutorTypesSection: React.FC = () => {
-  const accentColor = '#C94B2C';
+  const accentColor = '#006BFF';
   const navyColor = '#1A1A2E';
-  const bgColor = '#F0E6D3';
+  const bgColor = '#F8FAFF';
 
   return (
     <section className="py-20 px-6 md:px-12 relative overflow-hidden" style={{ backgroundColor: bgColor }}>
@@ -32,7 +32,7 @@ const TutorTypesSection: React.FC = () => {
           <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-8 shadow-sm">
             <Briefcase className="w-6 h-6" style={{ color: accentColor }} />
           </div>
-          <span className="text-[11px] font-black uppercase tracking-[0.2em] text-[#C94B2C] mb-4">
+          <span className="text-[11px] font-black uppercase tracking-[0.2em] text-[#006BFF] mb-4">
             Already crushing it in your field?
           </span>
           <h3 className="text-3xl md:text-4xl font-black mb-6 text-[#1A1A2E] leading-tight">
@@ -54,7 +54,7 @@ const TutorTypesSection: React.FC = () => {
           <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-8 shadow-sm">
             <Presentation className="w-6 h-6" style={{ color: accentColor }} />
           </div>
-          <span className="text-[11px] font-black uppercase tracking-[0.2em] text-[#C94B2C] mb-4">
+          <span className="text-[11px] font-black uppercase tracking-[0.2em] text-[#006BFF] mb-4">
             Been teaching in person for years?
           </span>
           <h3 className="text-3xl md:text-4xl font-black mb-6 text-[#1A1A2E] leading-tight">
@@ -71,7 +71,7 @@ const TutorTypesSection: React.FC = () => {
           Whichever path you're on — Ottolearn is built for you.
         </p>
         <button
-          className="px-10 py-5 bg-[#C94B2C] text-white rounded-2xl font-black uppercase tracking-widest text-xs transition-all hover:bg-[#A63D24] shadow-xl shadow-[#C94B2C]/30 flex items-center gap-2 group"
+          className="px-10 py-5 bg-[#006BFF] text-white rounded-2xl font-black uppercase tracking-widest text-xs transition-all hover:bg-[#0052CC] shadow-xl shadow-[#006BFF]/30 flex items-center gap-2 group"
         >
           See How It Works
           <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />

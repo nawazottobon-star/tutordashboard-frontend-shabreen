@@ -51,10 +51,10 @@ export default function CourseCreationPendingPage() {
 
   return (
     <SiteLayout fixedHeight={true}>
-      <div className="h-full bg-[#FDFCFB] flex items-center justify-center px-4 overflow-hidden relative">
+      <div className="h-full bg-[#F8FAFF] flex items-center justify-center px-4 overflow-hidden relative">
         {/* Subtle Background Elements */}
-        <div className="absolute top-0 left-0 w-full h-[300px] bg-[radial-gradient(circle_at_top_right,_#24485508_0%,_transparent_70%)] opacity-70 pointer-events-none" />
-        <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-[radial-gradient(circle_at_bottom_left,_#E6483308_0%,_transparent_70%)] opacity-50 pointer-events-none" />
+        <div className="absolute top-0 left-0 w-full h-[300px] bg-[radial-gradient(circle_at_top_right,_#006BFF0D_0%,_transparent_70%)] opacity-70 pointer-events-none" />
+        <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-[radial-gradient(circle_at_bottom_left,_#1A1A2E0D_0%,_transparent_70%)] opacity-50 pointer-events-none" />
 
         <div className="max-w-2xl w-full relative z-10">
           <motion.div
@@ -62,76 +62,76 @@ export default function CourseCreationPendingPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
           >
-            <Card className="border-none shadow-[0_32px_120px_rgba(36,72,85,0.08)] bg-white/90 backdrop-blur-xl overflow-hidden rounded-[40px]">
-              <div className="h-1.5 bg-gradient-to-r from-[#244855] to-[#E64833] w-full" />
-              <CardContent className="p-8 text-center">
-                <div className="relative w-20 h-20 mx-auto mb-6">
-                   <div className="absolute inset-0 bg-[#244855]/10 rounded-full animate-ping" />
-                   <div className="relative bg-white rounded-full w-full h-full shadow-lg flex items-center justify-center border-2 border-[#244855]/10">
-                      <Sparkles className="w-8 h-8 text-[#244855] animate-pulse" />
+            <Card className="border-none shadow-[0_32px_120px_rgba(0,107,255,0.08)] bg-white/90 backdrop-blur-xl overflow-hidden rounded-[40px]">
+              <div className="h-2 bg-gradient-to-r from-[#006BFF] to-[#1A1A2E] w-full" />
+              <CardContent className="p-12 text-center">
+                <div className="relative w-20 h-20 mx-auto mb-8">
+                   <div className="absolute inset-0 bg-[#006BFF]/10 rounded-full animate-ping" />
+                   <div className="relative bg-white rounded-full w-full h-full shadow-lg flex items-center justify-center border-2 border-[#006BFF]/10">
+                      <Sparkles className="w-8 h-8 text-[#006BFF]" />
                    </div>
                 </div>
 
-                <h1 className="text-[32px] font-black text-slate-900 mb-2 leading-tight font-serif italic">
-                  Course Crafting in Progress{dots}
+                <h1 className="text-[44px] font-black text-[#1A1A2E] mb-3 leading-none uppercase tracking-tighter">
+                   Signal Crafting{dots}
                 </h1>
-                <p className="text-base text-slate-500 mb-8 max-w-md mx-auto leading-relaxed">
-                  We've received your proposal for <strong className="text-[#244855]">"{latestSubmission?.courseName || "your new course"}"</strong>. 
-                  Our content team is now designing your curriculum.
+                <p className="text-[10px] font-black text-slate-400 mb-10 max-w-md mx-auto leading-relaxed uppercase tracking-[0.3em] opacity-60">
+                   Architecting your manifest: <span className="text-[#006BFF]">"{latestSubmission?.courseName || "UNNAMED SIGNAL"}"</span>
                 </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-                   <div className="p-5 bg-white border border-slate-50 rounded-3xl shadow-sm space-y-2 group hover:border-[#244855]/20 transition-colors">
-                      <div className="p-2.5 bg-[#244855]/5 w-fit rounded-xl mx-auto">
-                        <Clock className="w-5 h-5 text-[#244855]" />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12">
+                   <div className="p-6 bg-white border border-slate-50 rounded-[32px] shadow-sm space-y-3 group hover:border-[#006BFF]/20 transition-all">
+                      <div className="p-3 bg-[#006BFF]/5 w-fit rounded-2xl mx-auto shadow-sm">
+                        <Clock className="w-5 h-5 text-[#006BFF]" />
                       </div>
-                      <p className="text-xs font-bold text-slate-700">Reviewing Idea</p>
-                      <Badge className="bg-[#244855]/10 text-[#244855] border-none">Completed</Badge>
+                      <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest">Protocol Review</p>
+                      <Badge className="bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest text-[9px] font-black shadow-sm">Verified</Badge>
                    </div>
-                   <div className="p-5 bg-white border border-slate-50 rounded-3xl shadow-sm space-y-2 group hover:border-[#E64833]/20 transition-colors">
-                      <div className="p-2.5 bg-[#E64833]/5 w-fit rounded-xl mx-auto">
-                        <Layout className="w-5 h-5 text-[#E64833]" />
+                   <div className="p-6 bg-white border border-slate-50 rounded-[32px] shadow-sm space-y-3 group border-[#006BFF]/10 shadow-[0_4px_20px_rgba(0,107,255,0.05)] transition-all">
+                      <div className="p-3 bg-[#006BFF]/10 w-fit rounded-2xl mx-auto shadow-sm">
+                        <Layout className="w-5 h-5 text-[#006BFF]" />
                       </div>
-                      <p className="text-xs font-bold text-slate-700">Designing Modules</p>
-                      <Badge className="bg-[#E64833]/10 text-[#E64833] border-none animate-pulse">In Progress</Badge>
+                      <p className="text-[10px] font-black text-[#006BFF] uppercase tracking-widest">Designing Nodes</p>
+                      <Badge className="bg-blue-50 text-[#006BFF] border border-blue-100 uppercase tracking-widest text-[9px] font-black animate-pulse shadow-sm">Active</Badge>
                    </div>
-                   <div className="p-5 bg-white border border-slate-50 rounded-3xl shadow-sm space-y-2 opacity-60">
-                      <div className="p-2.5 bg-slate-50 w-fit rounded-xl mx-auto">
-                        <CheckCircle2 className="w-5 h-5 text-slate-400" />
+                   <div className="p-6 bg-white border border-slate-50 rounded-[32px] shadow-sm space-y-3 opacity-40">
+                      <div className="p-3 bg-slate-50 w-fit rounded-2xl mx-auto">
+                        <CheckCircle2 className="w-5 h-5 text-slate-300" />
                       </div>
-                      <p className="text-xs font-bold text-slate-400">Draft Ready</p>
-                      <Badge className="bg-slate-100 text-slate-400 border-none">Pending</Badge>
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Manifest Ready</p>
+                      <Badge className="bg-slate-50 text-slate-300 border border-slate-100 uppercase tracking-widest text-[9px] font-black">Queued</Badge>
                    </div>
                 </div>
 
-                <div className="bg-[#244855] rounded-[32px] p-6 text-white flex flex-col md:flex-row items-center gap-6 justify-between shadow-2xl shadow-[#244855]/10">
-                   <div className="text-left">
-                      <h4 className="font-bold text-base mb-1 flex items-center gap-2">
-                        <MessageSquare className="w-4 h-4 text-[#E64833]" /> Questions?
-                      </h4>
-                      <p className="text-slate-400 text-xs">Our team will reach out via email for clarification.</p>
+                <div className="bg-[#1A1A2E] rounded-[48px] p-8 text-white flex flex-col md:flex-row items-center gap-8 justify-between shadow-2xl relative overflow-hidden border border-white/5">
+                   <div className="absolute top-0 right-0 p-8 opacity-5">
+                      <MessageSquare className="w-16 h-16" />
                    </div>
-                   <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+                   <div className="text-left relative z-10">
+                      <h4 className="font-black text-xs uppercase tracking-[0.4em] text-[#006BFF] mb-2">Protocol Assistance</h4>
+                      <p className="text-slate-400 font-bold text-xs max-w-[200px]">Our signals team will contact you for data verification.</p>
+                   </div>
+                   <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto relative z-10">
                       <Button 
-                        onClick={() => setLocation("/tutors")}
-                        className="bg-white text-slate-900 hover:bg-slate-50 font-bold rounded-2xl h-10 px-6 flex items-center gap-2 transition-all shadow-xl border-none text-xs w-full sm:w-auto"
+                         onClick={() => setLocation("/tutors")}
+                         className="bg-[#006BFF] text-white hover:bg-[#006BFF]/90 font-black rounded-2xl h-12 px-8 flex items-center gap-3 transition-all shadow-xl shadow-blue-500/20 text-[10px] uppercase tracking-widest w-full sm:w-auto border-none"
                       >
-                         <Layout className="w-3.5 h-3.5" />
-                         Dashboard
+                         <Layout className="w-4 h-4" />
+                         Command Center
                       </Button>
                       <Button 
-                        variant="outline"
-                        onClick={() => refetch()}
-                        className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:border-white/40 rounded-2xl h-10 px-6 flex items-center gap-2 transition-all text-xs w-full sm:w-auto"
+                         variant="outline"
+                         onClick={() => refetch()}
+                         className="border-white/10 bg-white/5 text-white hover:bg-white/10 hover:border-white/20 rounded-2xl h-12 px-8 flex items-center gap-3 transition-all text-[10px] font-black uppercase tracking-widest w-full sm:w-auto"
                       >
-                         {isFetching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
-                         Refresh
+                         {isFetching ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+                         Resync
                       </Button>
                    </div>
                 </div>
 
-                <div className="mt-8 pt-6 border-t border-slate-50 text-slate-400 text-[10px] uppercase font-black tracking-widest">
-                   Estimated turnaround: <span className="text-[#244855]">24-48 hours</span>
+                <div className="mt-12 pt-8 border-t border-slate-50 text-slate-400 text-[10px] uppercase font-black tracking-[0.4em] ml-1">
+                   Estimated Manifestation: <span className="text-[#006BFF]">24-48 CYCLES</span>
                 </div>
               </CardContent>
             </Card>
@@ -144,7 +144,7 @@ export default function CourseCreationPendingPage() {
 
 function Badge({ children, variant, className }: any) {
   return (
-    <div className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${className}`}>
+    <div className={`px-4 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest border transition-all ${className}`}>
       {children}
     </div>
   );

@@ -664,17 +664,17 @@ export default function TutorDashboardPage() {
   > = {
     engaged: {
       label: 'ENGAGED',
-      badgeClass: 'bg-[#ECFDF5] text-[#059669] border-[#10B981]',
-      dotClass: 'bg-[#10B981]',
+      badgeClass: 'bg-blue-50 text-[#006BFF] border-[#006BFF]/20',
+      dotClass: 'bg-[#006BFF]',
       description: 'All focused',
-      icon: '🟢',
-      accentColor: '#10B981',
-      bgGradient: 'linear-gradient(135deg, #ECFDF5, #D1FAE5)'
+      icon: '🔵',
+      accentColor: '#006BFF',
+      bgGradient: 'linear-gradient(135deg, #F0F7FF, #E0EFFF)'
     },
     attention_drift: {
       label: 'DRIFTING',
-      badgeClass: 'bg-[#FFFBEB] text-[#D97706] border-[#F59E0B]',
-      dotClass: 'bg-[#F59E0B]',
+      badgeClass: 'bg-amber-50 text-amber-600 border-amber-200',
+      dotClass: 'bg-amber-500',
       description: 'Needs nudge',
       icon: '🟡',
       accentColor: '#F59E0B',
@@ -682,21 +682,21 @@ export default function TutorDashboardPage() {
     },
     content_friction: {
       label: 'FRICTION',
-      badgeClass: 'bg-[#FEF2F2] text-[#DC2626] border-[#EF4444]',
-      dotClass: 'bg-[#EF4444]',
+      badgeClass: 'bg-rose-50 text-rose-600 border-rose-200',
+      dotClass: 'bg-rose-500',
       description: 'Stuck!',
       icon: '🔴',
       accentColor: '#EF4444',
-      bgGradient: 'linear-gradient(135deg, #FEF2F2, #FEE2E2)'
+      bgGradient: 'linear-gradient(135deg, #FFF1F2, #FFE4E6)'
     },
     unknown: {
       label: 'UNKNOWN',
-      badgeClass: 'bg-[#F9FAFB] text-[#6B7280] border-[#D1D5DB]',
-      dotClass: 'bg-[#D1D5DB]',
+      badgeClass: 'bg-slate-50 text-slate-500 border-slate-200',
+      dotClass: 'bg-slate-300',
       description: 'No data',
       icon: '⚪',
-      accentColor: '#9CA3AF',
-      bgGradient: '#F9FAFB'
+      accentColor: '#94A3B8',
+      bgGradient: '#F8FAFF'
     }
   };
 
@@ -1028,30 +1028,30 @@ export default function TutorDashboardPage() {
       value: totalEnrollments,
       suffix: '',
       helper: `${activitySummary.engaged} currently engaged`,
-      color: 'text-[#3B82F6]',
+      color: 'text-[#006BFF]',
       cardClass: 'stat-card-blue',
       icon: Users,
-      iconColor: 'text-blue-400'
+      iconColor: 'text-[#006BFF]'
     },
     {
       label: 'Avg. progress',
       value: averageProgressPercent,
       suffix: '%',
       helper: progressResponse?.totalModules ? `${progressResponse.totalModules} modules tracked` : 'Across current cohort',
-      color: 'text-[#10B981]',
-      cardClass: 'stat-card-green',
+      color: 'text-[#006BFF]',
+      cardClass: 'stat-card-blue', // Standardized to blue
       icon: TrendingUp,
-      iconColor: 'text-green-400'
+      iconColor: 'text-[#006BFF]'
     },
     {
       label: 'Critical alerts',
       value: activitySummary.content_friction,
       suffix: '',
       helper: 'Content friction signals',
-      color: 'text-[#EF4444]',
+      color: 'text-rose-600',
       cardClass: 'stat-card-red',
       icon: Bell,
-      iconColor: 'text-red-400',
+      iconColor: 'text-rose-500',
       isPulsing: true
     }
   ];
@@ -1124,16 +1124,16 @@ export default function TutorDashboardPage() {
             animate={{ opacity: 1, y: 0 }}
             className="bg-white rounded-3xl p-10 max-w-lg w-full text-center shadow-xl border border-slate-100"
           >
-            <div className="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-6">
-              <BookOpen className="w-10 h-10 text-indigo-500" />
+            <div className="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-6">
+              <BookOpen className="w-10 h-10 text-[#006BFF]" />
             </div>
-            <h2 className="text-2xl font-black text-slate-800 tracking-tight mb-3">Welcome! Let's get started.</h2>
-            <p className="text-slate-500 mb-8 leading-relaxed">
+            <h2 className="text-2xl font-black text-slate-900 tracking-tight mb-3 uppercase">Welcome! Let's get started.</h2>
+            <p className="text-slate-500 mb-8 leading-relaxed font-medium">
               Before you can manage cohorts, workshops, or on-demand learners, you need to create your first topic.
             </p>
             <Button 
               onClick={() => setLocation('/tutors/submit-course')}
-              className="w-full bg-slate-900 hover:bg-slate-800 text-white rounded-xl h-12 font-bold shadow-md"
+              className="w-full bg-[#006BFF] hover:bg-[#0052CC] text-white rounded-xl h-12 font-black uppercase tracking-widest text-xs shadow-lg shadow-[#006BFF]/20 transition-all"
             >
               <Plus className="w-4 h-4 mr-2" />
               Submit Your First Topic
@@ -1148,10 +1148,10 @@ export default function TutorDashboardPage() {
   if (!selectedCourseId) {
     return (
       <SiteLayout headerProps={{ onLogout: handleLogout }} fixedHeight={true}>
-        <div className="h-full bg-[#FDFCFB] py-6 px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center overflow-hidden relative">
+        <div className="h-full bg-[#F8FAFF] py-6 px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center overflow-hidden relative">
           {/* Organic Background Element */}
-          <div className="absolute top-0 left-0 w-full h-[400px] bg-[radial-gradient(circle_at_top_right,_#24485515_0%,_transparent_70%)] opacity-70 pointer-events-none" />
-          <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-[radial-gradient(circle_at_bottom_left,_#E6483315_0%,_transparent_70%)] opacity-50 pointer-events-none" />
+          <div className="absolute top-0 left-0 w-full h-[400px] bg-[radial-gradient(circle_at_top_right,_#006BFF10_0%,_transparent_70%)] opacity-70 pointer-events-none" />
+          <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-[radial-gradient(circle_at_bottom_left,_#006BFF05_0%,_transparent_70%)] opacity-50 pointer-events-none" />
           
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
@@ -1159,14 +1159,14 @@ export default function TutorDashboardPage() {
             transition={{ type: "spring", damping: 20, stiffness: 100 }}
             className="text-center max-w-4xl mb-12 relative z-10"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#244855]/10 border border-[#244855]/20 text-[#244855] text-[10px] font-bold uppercase tracking-wider mb-4 shadow-sm">
-              <Sparkles className="w-3 h-3" />
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#006BFF]/10 border border-[#006BFF]/20 text-[#006BFF] text-[10px] font-black uppercase tracking-[0.2em] mb-6 shadow-sm">
+              <Sparkles className="w-3.5 h-3.5" />
               <span>Teaching Command Center</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mb-4 leading-tight">
-              Hello, <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#244855] to-[#E64833]">{session.fullName?.split(' ')[0] ?? 'Tutor'}</span>.
+            <h1 className="text-4xl sm:text-5xl font-black text-[#1A1A2E] tracking-tighter mb-4 leading-tight">
+              Hello, <span className="text-[#006BFF]">{session.fullName?.split(' ')[0] ?? 'Tutor'}</span>.
             </h1>
-            <p className="text-lg text-slate-500 font-medium max-w-xl mx-auto leading-relaxed">
+            <p className="text-lg text-slate-500 font-bold max-w-xl mx-auto leading-relaxed opacity-60">
               Your curriculum is ready. Select a topic to manage your learners.
             </p>
           </motion.div>
@@ -1195,7 +1195,7 @@ export default function TutorDashboardPage() {
                 }}
                 whileTap={{ scale: 0.92, y: 0, rotateX: 0, rotateY: 0 }}
                 onClick={() => handleCourseSelect(course.courseId)}
-                className="bg-white/90 backdrop-blur-3xl rounded-[40px] p-8 border border-white/50 shadow-soft group cursor-pointer flex flex-col h-auto min-h-[280px] hover:border-[#244855] transition-all duration-700 relative overflow-hidden"
+                className="bg-white/90 backdrop-blur-3xl rounded-[40px] p-8 border border-white/50 shadow-soft group cursor-pointer flex flex-col h-auto min-h-[280px] hover:border-[#006BFF]/30 transition-all duration-700 relative overflow-hidden"
               >
                 {/* Advanced Background Aurora */}
                 <motion.div 
@@ -1206,7 +1206,7 @@ export default function TutorDashboardPage() {
                     y: [0, -20, 0]
                   }}
                   transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-                  className="absolute -top-20 -right-20 w-64 h-64 bg-[#244855]/10 rounded-full blur-[80px] pointer-events-none group-hover:bg-[#244855]/20 transition-colors"
+                  className="absolute -top-20 -right-20 w-64 h-64 bg-[#006BFF]/10 rounded-full blur-[80px] pointer-events-none group-hover:bg-[#006BFF]/20 transition-colors"
                 />
                 <motion.div 
                   animate={{ 
@@ -1216,7 +1216,7 @@ export default function TutorDashboardPage() {
                     y: [0, 20, 0]
                   }}
                   transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-                  className="absolute -bottom-20 -left-20 w-64 h-64 bg-[#E64833]/10 rounded-full blur-[80px] pointer-events-none group-hover:bg-[#E64833]/20 transition-colors"
+                  className="absolute -bottom-20 -left-20 w-64 h-64 bg-[#006BFF]/5 rounded-full blur-[80px] pointer-events-none group-hover:bg-[#006BFF]/10 transition-colors"
                 />
 
                 {/* Glass Shimmer */}
@@ -1230,25 +1230,25 @@ export default function TutorDashboardPage() {
                 <div className="flex items-center justify-between mb-8 relative z-10">
                   <motion.div 
                     whileHover={{ scale: 1.15, rotate: 12 }}
-                    className="w-16 h-16 bg-[#244855]/5 rounded-2xl flex items-center justify-center text-[#244855] shadow-inner group-hover:bg-[#244855] group-hover:text-white group-hover:shadow-[0_10px_30px_rgba(36,72,85,0.5)] transition-all duration-700"
+                    className="w-16 h-16 bg-[#006BFF]/5 rounded-2xl flex items-center justify-center text-[#006BFF] shadow-inner group-hover:bg-[#006BFF] group-hover:text-white group-hover:shadow-[0_10px_30px_rgba(0,107,255,0.4)] transition-all duration-700"
                   >
                     <Library className="w-8 h-8" />
                   </motion.div>
                   <div className="opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-500">
-                    <div className="bg-slate-900 text-white text-[10px] font-black py-1.5 px-4 rounded-full uppercase tracking-tighter shadow-xl">
-                      Configure Topic
+                    <div className="bg-[#1A1A2E] text-white text-[9px] font-black py-1.5 px-4 rounded-full uppercase tracking-widest shadow-xl">
+                      Manage Topic
                     </div>
                   </div>
                 </div>
                 
-                <h3 className="text-3xl font-black text-slate-900 mb-4 group-hover:text-[#244855] transition-colors leading-[1.1] tracking-tighter relative z-10">
+                <h3 className="text-3xl font-black text-[#1A1A2E] mb-4 group-hover:text-[#006BFF] transition-colors leading-[1.1] tracking-tighter relative z-10">
                   {course.title}
                 </h3>
-                <p className="text-slate-500 text-base leading-snug font-medium flex-1 mb-8 relative z-10 opacity-70 group-hover:opacity-100 transition-opacity">
+                <p className="text-slate-500 text-sm leading-snug font-bold flex-1 mb-8 relative z-10 opacity-60 group-hover:opacity-100 transition-opacity">
                   {course.description || "Master the digital classroom. Orchestrate your curriculum, drive engagement, and track learning deep-signals for this topic."}
                 </p>
                 
-                <div className="flex items-center gap-2 text-[#244855] font-black text-xs uppercase tracking-[2px] pt-6 border-t border-slate-100 group-hover:border-[#244855]/30 transition-all relative z-10">
+                <div className="flex items-center gap-2 text-[#006BFF] font-black text-[10px] uppercase tracking-[2px] pt-6 border-t border-[#006BFF]/10 group-hover:border-[#006BFF]/30 transition-all relative z-10">
                   <span>Enter Command Center</span>
                   <motion.div 
                     animate={{ x: [0, 4, 0] }}
@@ -1299,13 +1299,13 @@ export default function TutorDashboardPage() {
                 <Home className="w-3.5 h-3.5" /> Hub
               </button>
               <span className="text-slate-200">/</span>
-              <span className="text-[#244855] truncate max-w-[200px] tracking-tight">{selectedCourseTitle}</span>
+              <span className="text-[#1A1A2E] truncate max-w-[200px] tracking-tight">{selectedCourseTitle}</span>
             </motion.div>
           </div>
 
           <div className="flex-1 w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 flex flex-col items-center justify-center relative">
             {/* Background Accent */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#244855]/5 rounded-full blur-[100px] -z-10" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#006BFF]/5 rounded-full blur-[100px] -z-10" />
             
             <motion.div 
               initial={{ opacity: 0, scale: 0.95 }}
@@ -1313,12 +1313,11 @@ export default function TutorDashboardPage() {
               transition={{ type: "spring", damping: 25, stiffness: 120 }}
               className="text-center max-w-4xl mb-10"
             >
-              <h2 className="text-[10px] font-black uppercase tracking-[2px] text-[#244855] mb-2">Delivery Format</h2>
-              <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tighter mb-4 leading-tight">
-                How will you teach <br/>
-                <span className="italic text-[#E64833] font-serif">today?</span>
+              <h2 className="text-[10px] font-black uppercase tracking-[2px] text-[#006BFF] mb-3">Delivery Format</h2>
+              <h1 className="text-4xl sm:text-5xl font-black text-[#1A1A2E] tracking-tighter mb-4 leading-tight">
+                How will you teach <span className="text-[#006BFF]">today?</span>
               </h1>
-              <p className="text-base text-slate-400 font-medium max-w-lg mx-auto leading-relaxed">
+              <p className="text-lg text-slate-400 font-bold max-w-lg mx-auto leading-relaxed opacity-60">
                 Choose your delivery engine. Optimized for your teaching style.
               </p>
             </motion.div>
@@ -1338,7 +1337,7 @@ export default function TutorDashboardPage() {
                 }}
                 whileTap={{ scale: 0.92, rotateY: 0, rotateX: 0 }}
                 onClick={() => handleFormatSelect('cohort')}
-                className="bg-white/95 backdrop-blur-3xl rounded-[40px] p-8 border border-white/60 shadow-soft cursor-pointer flex flex-col group relative overflow-hidden transition-all duration-700 hover:border-[#244855]"
+                className="bg-white/95 backdrop-blur-3xl rounded-[40px] p-8 border border-white/60 shadow-soft cursor-pointer flex flex-col group relative overflow-hidden transition-all duration-700 hover:border-[#006BFF]/30"
               >
                 {/* Advanced Background Aurora */}
                 <motion.div 
@@ -1348,7 +1347,7 @@ export default function TutorDashboardPage() {
                     y: [0, -30, 0]
                   }}
                   transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-                  className="absolute -top-16 -right-16 w-48 h-48 bg-[#244855]/10 rounded-full blur-[60px] pointer-events-none group-hover:bg-[#244855]/30 transition-colors"
+                  className="absolute -top-16 -right-16 w-48 h-48 bg-[#006BFF]/10 rounded-full blur-[60px] pointer-events-none group-hover:bg-[#006BFF]/30 transition-colors"
                 />
 
                 {/* Glass Shine */}
@@ -1359,14 +1358,14 @@ export default function TutorDashboardPage() {
                   className="absolute inset-0 z-0 pointer-events-none bg-gradient-to-r from-transparent via-white/50 to-transparent skew-x-[-30deg]"
                 />
                 
-                <div className="w-16 h-16 rounded-2xl bg-[#244855]/5 text-[#244855] flex items-center justify-center mb-10 group-hover:scale-110 group-hover:rotate-6 group-hover:bg-[#244855] group-hover:text-white group-hover:shadow-[0_15px_35px_rgba(36,72,85,0.4)] transition-all duration-700 relative z-10">
+                <div className="w-16 h-16 rounded-2xl bg-[#006BFF]/5 text-[#006BFF] flex items-center justify-center mb-10 group-hover:scale-110 group-hover:rotate-6 group-hover:bg-[#006BFF] group-hover:text-white group-hover:shadow-[0_15px_35px_rgba(0,107,255,0.4)] transition-all duration-700 relative z-10">
                   <Users className="w-8 h-8" />
                 </div>
                 
                 <div className="space-y-3 flex-1 relative z-10">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-2xl font-black text-slate-900">Cohorts</h3>
-                    <Badge className="bg-[#244855]/10 text-[#244855] border-none px-1.5 py-0 text-[8px] uppercase font-black tracking-widest">Interactive</Badge>
+                    <h3 className="text-2xl font-black text-[#1A1A2E]">Cohorts</h3>
+                    <Badge className="bg-[#006BFF]/10 text-[#006BFF] border-none px-2 py-0.5 text-[8px] uppercase font-black tracking-widest">Interactive</Badge>
                   </div>
                   <p className="text-slate-500 text-sm leading-relaxed font-medium">
                     Steer your batch. Monitor progress and handle friction alerts.
@@ -1374,10 +1373,10 @@ export default function TutorDashboardPage() {
                 </div>
 
                 <div className="mt-8 flex items-center justify-between relative z-10">
-                  <div className="text-[#244855] font-black text-xs uppercase tracking-tighter flex items-center gap-1 group-hover:gap-2 transition-all">
+                  <div className="text-[#006BFF] font-black text-[10px] uppercase tracking-widest flex items-center gap-1 group-hover:gap-2 transition-all">
                     Enter Classroom <span>&rarr;</span>
                   </div>
-                  <div className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">Real-time</div>
+                  <div className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Real-time</div>
                 </div>
               </motion.div>
 
@@ -1390,11 +1389,11 @@ export default function TutorDashboardPage() {
                   y: -15, 
                   rotateY: 0,
                   rotateX: 6,
-                  boxShadow: "0 50px 100px -20px rgba(230, 72, 51, 0.3), 0 0 40px rgba(230, 72, 51, 0.15)" 
+                  boxShadow: "0 50px 100px -20px rgba(0, 107, 255, 0.25), 0 0 40px rgba(0, 107, 255, 0.1)" 
                 }}
                 whileTap={{ scale: 0.92, rotateY: 0, rotateX: 0 }}
                 onClick={() => handleFormatSelect('workshop')}
-                className="bg-white/95 backdrop-blur-3xl rounded-[40px] p-8 border border-white/60 shadow-soft cursor-pointer flex flex-col group relative overflow-hidden transition-all duration-700 hover:border-[#E64833]"
+                className="bg-white/95 backdrop-blur-3xl rounded-[40px] p-8 border border-white/60 shadow-soft cursor-pointer flex flex-col group relative overflow-hidden transition-all duration-700 hover:border-[#006BFF]"
               >
                 {/* Advanced Background Aurora */}
                 <motion.div 
@@ -1404,7 +1403,7 @@ export default function TutorDashboardPage() {
                     y: [0, -30, 0]
                   }}
                   transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
-                  className="absolute -top-16 -right-16 w-48 h-48 bg-[#E64833]/10 rounded-full blur-[60px] pointer-events-none group-hover:bg-[#E64833]/30 transition-colors"
+                  className="absolute -top-16 -right-16 w-48 h-48 bg-[#006BFF]/10 rounded-full blur-[60px] pointer-events-none group-hover:bg-[#006BFF]/20 transition-colors"
                 />
 
                 {/* Glass Shine */}
@@ -1415,15 +1414,15 @@ export default function TutorDashboardPage() {
                   className="absolute inset-0 z-0 pointer-events-none bg-gradient-to-r from-transparent via-white/50 to-transparent skew-x-[-30deg]"
                 />
                 
-                <div className="w-16 h-16 rounded-2xl bg-[#E64833]/5 text-[#E64833] flex items-center justify-center mb-10 group-hover:scale-110 group-hover:-rotate-6 group-hover:bg-[#E64833] group-hover:text-white group-hover:shadow-[0_15px_35px_rgba(230,72,51,0.4)] transition-all duration-700 relative z-10">
+                <div className="w-16 h-16 rounded-2xl bg-[#006BFF]/5 text-[#006BFF] flex items-center justify-center mb-10 group-hover:scale-110 group-hover:-rotate-6 group-hover:bg-[#006BFF] group-hover:text-white group-hover:shadow-[0_15px_35px_rgba(0,107,255,0.4)] transition-all duration-700 relative z-10">
                   <Presentation className="w-8 h-8" />
                 </div>
                 
                 <div className="space-y-3 flex-1 relative z-10">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-2xl font-black text-slate-900">Workshops</h3>
-                    <div className="flex items-center gap-1 bg-red-500/10 text-red-500 border border-red-500/20 px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-widest animate-pulse">
-                      <span className="w-1 h-1 rounded-full bg-red-500" /> Live
+                    <h3 className="text-2xl font-black text-[#1A1A2E]">Workshops</h3>
+                    <div className="flex items-center gap-1 bg-[#006BFF]/10 text-[#006BFF] border border-[#006BFF]/20 px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-widest animate-pulse">
+                      <span className="w-1 h-1 rounded-full bg-[#006BFF]" /> Live
                     </div>
                   </div>
                   <p className="text-slate-500 text-sm leading-relaxed font-medium">
@@ -1432,10 +1431,10 @@ export default function TutorDashboardPage() {
                 </div>
 
                 <div className="mt-8 flex items-center justify-between relative z-10">
-                  <div className="text-[#E64833] font-black text-xs uppercase tracking-tighter flex items-center gap-1 group-hover:gap-2 transition-all">
+                  <div className="text-[#006BFF] font-black text-[10px] uppercase tracking-widest flex items-center gap-1 group-hover:gap-2 transition-all">
                     Host Session <span>&rarr;</span>
                   </div>
-                  <div className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">Spotlight</div>
+                  <div className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Spotlight</div>
                 </div>
               </motion.div>
 
@@ -1448,11 +1447,11 @@ export default function TutorDashboardPage() {
                   y: -15, 
                   rotateY: 6,
                   rotateX: 3,
-                  boxShadow: "0 50px 100px -20px rgba(36, 72, 85, 0.3), 0 0 40px rgba(36, 72, 85, 0.15)" 
+                  boxShadow: "0 50px 100px -20px rgba(0, 107, 255, 0.25), 0 0 40px rgba(0, 107, 255, 0.1)" 
                 }}
                 whileTap={{ scale: 0.92, rotateY: 0, rotateX: 0 }}
                 onClick={() => handleFormatSelect('ondemand')}
-                className="bg-white/95 backdrop-blur-3xl rounded-[40px] p-8 border border-white/60 shadow-soft cursor-pointer flex flex-col group relative overflow-hidden transition-all duration-700 hover:border-[#244855]"
+                className="bg-white/95 backdrop-blur-3xl rounded-[40px] p-8 border border-white/60 shadow-soft cursor-pointer flex flex-col group relative overflow-hidden transition-all duration-700 hover:border-[#006BFF]"
               >
                 {/* Advanced Background Aurora */}
                 <motion.div 
@@ -1462,7 +1461,7 @@ export default function TutorDashboardPage() {
                     y: [0, -30, 0]
                   }}
                   transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
-                  className="absolute -top-16 -right-16 w-48 h-48 bg-[#244855]/10 rounded-full blur-[60px] pointer-events-none group-hover:bg-[#244855]/20 transition-colors"
+                  className="absolute -top-16 -right-16 w-48 h-48 bg-[#006BFF]/5 rounded-full blur-[60px] pointer-events-none group-hover:bg-[#006BFF]/10 transition-colors"
                 />
 
                 {/* Glass Shine */}
@@ -1473,25 +1472,25 @@ export default function TutorDashboardPage() {
                   className="absolute inset-0 z-0 pointer-events-none bg-gradient-to-r from-transparent via-white/50 to-transparent skew-x-[-30deg]"
                 />
                 
-                <div className="w-16 h-16 rounded-2xl bg-[#244855]/5 text-[#244855] flex items-center justify-center mb-10 group-hover:scale-110 group-hover:rotate-6 group-hover:bg-[#244855] group-hover:text-white group-hover:shadow-[0_15px_35px_rgba(36, 72, 85, 0.4)] transition-all duration-700 relative z-10">
+                <div className="w-16 h-16 rounded-2xl bg-[#006BFF]/5 text-[#006BFF] flex items-center justify-center mb-10 group-hover:scale-110 group-hover:rotate-6 group-hover:bg-[#006BFF] group-hover:text-white group-hover:shadow-[0_15px_35px_rgba(0,107,255,0.4)] transition-all duration-700 relative z-10">
                   <MonitorPlay className="w-8 h-8" />
                 </div>
                 
                 <div className="space-y-4 flex-1 relative z-10">
                   <div className="flex items-center gap-3">
-                    <h3 className="text-3xl font-black text-slate-900 tracking-tighter">On-Demand</h3>
-                    <Badge className="bg-emerald-100 text-emerald-700 border-none px-2 py-0.5 text-[9px] uppercase font-black tracking-widest rounded-lg">Self-Paced</Badge>
+                    <h3 className="text-2xl font-black text-[#1A1A2E] tracking-tighter">On-Demand</h3>
+                    <Badge className="bg-blue-100/50 text-[#006BFF] border-none px-2.5 py-1 text-[9px] uppercase font-black tracking-widest rounded-lg">Self-Paced</Badge>
                   </div>
-                  <p className="text-slate-500 text-base leading-snug font-medium opacity-70 group-hover:opacity-100 transition-opacity">
+                  <p className="text-slate-500 text-sm leading-snug font-bold opacity-60 group-hover:opacity-100 transition-opacity">
                     Analyze your asynchronous library and track self-guided engagement.
                   </p>
                 </div>
 
                 <div className="mt-10 flex items-center justify-between relative z-10">
-                  <div className="text-[#244855] font-black text-xs uppercase tracking-[2px] flex items-center gap-1 group-hover:gap-2 transition-all">
+                  <div className="text-[#006BFF] font-black text-[10px] uppercase tracking-widest flex items-center gap-1 group-hover:gap-2 transition-all">
                     View Library <motion.span animate={{ x: [0, 4, 0] }} transition={{ repeat: Infinity, duration: 2 }}>&rarr;</motion.span>
                   </div>
-                  <div className="text-[10px] font-bold text-slate-300 uppercase tracking-widest px-2 py-1 bg-slate-50 rounded-md">Growth Layer</div>
+                  <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2 py-1 bg-slate-50 rounded-md">Growth Layer</div>
                 </div>
               </motion.div>
 
@@ -1510,12 +1509,12 @@ export default function TutorDashboardPage() {
         <motion.div 
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="max-w-7xl mx-auto flex items-center justify-between gap-4 p-2 pl-6 bg-white/40 backdrop-blur-3xl border border-white/20 shadow-[0_8px_32px_rgba(36,72,85,0.05)] rounded-[20px] pointer-events-auto"
+          className="max-w-7xl mx-auto flex items-center justify-between gap-4 p-2 pl-6 bg-white/60 backdrop-blur-3xl border border-white/40 shadow-[0_8px_32px_rgba(0,107,255,0.08)] rounded-[20px] pointer-events-auto"
         >
-          <div className="flex items-center gap-1.5 text-xs font-black text-slate-400 overflow-x-auto no-scrollbar py-1 shrink-0">
+          <div className="flex items-center gap-1.5 text-[10px] font-black text-slate-400 overflow-x-auto no-scrollbar py-1 shrink-0 uppercase tracking-widest">
             <button 
               onClick={() => handleCourseSelect(null)} 
-              className="hover:bg-slate-100/50 px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 shrink-0"
+              className="hover:bg-blue-50 hover:text-[#006BFF] px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 shrink-0"
             >
               <Home className="w-3.5 h-3.5" /> Hub
             </button>
@@ -1523,7 +1522,7 @@ export default function TutorDashboardPage() {
             
             <div className="flex items-center bg-white/40 border border-white/50 rounded-xl px-1 py-0.5 shadow-sm">
               <Select value={selectedCourseId ?? undefined} onValueChange={handleCourseSelect}>
-                <SelectTrigger className="w-auto min-w-[140px] border-none bg-transparent hover:bg-white/60 focus:ring-0 shadow-none text-[#244855] font-black h-8 shrink-0 rounded-lg transition-all text-sm tracking-tight">
+                <SelectTrigger className="w-auto min-w-[140px] border-none bg-transparent hover:bg-white/60 focus:ring-0 shadow-none text-[#1A1A2E] font-black h-8 shrink-0 rounded-lg transition-all text-[11px] tracking-tight">
                   <SelectValue placeholder={coursesLoading ? "Loading..." : "Select Topic"} />
                 </SelectTrigger>
                 <SelectContent className="rounded-2xl border-slate-100 shadow-2xl">
@@ -1540,13 +1539,13 @@ export default function TutorDashboardPage() {
             
             <div className="flex items-center bg-white/40 border border-white/50 rounded-xl px-1 py-0.5 shadow-sm">
               <Select value={selectedFormat ?? undefined} onValueChange={(v) => handleFormatSelect(v as DeliveryFormat)}>
-                <SelectTrigger className="w-auto min-w-[110px] border-none bg-transparent hover:bg-white/60 focus:ring-0 shadow-none text-[#E64833] font-black h-8 shrink-0 tracking-[0.1em] uppercase text-[10px] rounded-lg transition-all">
+                <SelectTrigger className="w-auto min-w-[110px] border-none bg-transparent hover:bg-white/60 focus:ring-0 shadow-none text-[#006BFF] font-black h-8 shrink-0 tracking-[0.2em] uppercase text-[9px] rounded-lg transition-all">
                   <SelectValue placeholder="Format" />
                 </SelectTrigger>
                 <SelectContent className="rounded-2xl border-slate-100 shadow-2xl">
-                    <SelectItem value="cohort" className="font-bold py-3 text-[#244855]">Cohorts</SelectItem>
-                    <SelectItem value="workshop" className="font-bold py-3 text-[#E64833]">Workshops</SelectItem>
-                    <SelectItem value="ondemand" className="font-bold py-3 text-emerald-600">On-Demand</SelectItem>
+                    <SelectItem value="cohort" className="font-black py-3 text-[#1A1A2E]">Cohorts</SelectItem>
+                    <SelectItem value="workshop" className="font-black py-3 text-[#006BFF]">Workshops</SelectItem>
+                    <SelectItem value="ondemand" className="font-black py-3 text-emerald-600">On-Demand</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -1566,21 +1565,22 @@ export default function TutorDashboardPage() {
             <div className="animate-in fade-in duration-500 flex flex-col gap-8">
           <section id="overview" className="mb-0">
             {/* Two-Column Hero Section */}
-            <div className="bg-white rounded-2xl p-8 shadow-lg mb-8">
-              <div className="flex flex-col lg:flex-row gap-10 items-center lg:items-start">
+            <div className="bg-white rounded-[32px] p-10 shadow-xl shadow-blue-500/5 mb-8 border border-slate-100/50">
+              <div className="flex flex-col lg:flex-row gap-12 items-center lg:items-start">
                 {/* LEFT COLUMN - Welcome Content (40%) */}
                 <div className="flex-none lg:w-[420px] space-y-6">
                   {/* Label */}
-                  <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-[#9CA3AF]">
+                  <p className="text-[10px] font-black uppercase tracking-[2px] text-[#006BFF]">
                     TUTOR COMMAND CENTER
                   </p>
 
                   {/* Heading */}
                   <div>
-                    <h1 className="text-[36px] font-bold text-[#244855] leading-[1.2] mb-3">
-                      Welcome back, {session.fullName ?? 'Tutor'}
+                    <h1 className="text-4xl font-black text-[#1A1A2E] leading-tight mb-4 tracking-tighter">
+                      Welcome back, <br/>
+                      <span className="text-[#006BFF]">{session.fullName ?? 'Tutor'}</span>
                     </h1>
-                    <p className="text-base text-[#6B7280] leading-[1.6] max-w-[450px]">
+                    <p className="text-base text-slate-500 font-bold leading-relaxed max-w-[450px] opacity-70">
                       Monitor every learner signal, respond to alerts, and guide your class from a single surface.
                     </p>
                   </div>
@@ -1588,12 +1588,12 @@ export default function TutorDashboardPage() {
                   {/* Controls Row */}
                   <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                     <Select value={selectedCourseId ?? undefined} onValueChange={(value) => setSelectedCourseId(value)}>
-                      <SelectTrigger className="w-full sm:w-auto min-w-[280px] border-2 border-[#244855]/10 bg-white text-left text-[#244855] rounded-xl px-4 py-2.5 text-sm font-bold hover:border-[#244855]/30 hover:shadow-sm transition-all focus:ring-0 focus:border-[#244855]">
+                      <SelectTrigger className="w-full sm:w-auto min-w-[280px] border-2 border-slate-100 bg-slate-50 text-left text-[#1A1A2E] rounded-xl px-4 py-6 text-sm font-black hover:border-[#006BFF]/30 transition-all focus:ring-0 focus:border-[#006BFF]">
                         <SelectValue placeholder={coursesLoading ? 'Loading...' : 'Select course'} />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="rounded-2xl border-slate-100 shadow-2xl">
                         {courses.map((course) => (
-                          <SelectItem key={course.courseId} value={course.courseId}>
+                          <SelectItem key={course.courseId} value={course.courseId} className="font-bold py-3">
                             {course.title} {course.role ? `(${course.role})` : ''}
                           </SelectItem>
                         ))}
@@ -1602,15 +1602,15 @@ export default function TutorDashboardPage() {
 
                     <Button
                       onClick={() => setLocation('/tutors/submit-course')}
-                      className="bg-[#244855] hover:bg-[#1A343F] text-white font-bold rounded-xl px-6 flex items-center gap-2 h-[42px] shadow-sm hover:shadow-lg transition-all"
+                      className="bg-[#006BFF] hover:bg-[#0052CC] text-white font-black uppercase tracking-widest text-[10px] rounded-xl px-8 flex items-center gap-2 h-14 shadow-lg shadow-[#006BFF]/20 transition-all"
                     >
                       <Plus className="w-4 h-4" />
-                      Add New Course
+                      Submit New Course
                     </Button>
 
                     <Button
                       variant="ghost"
-                      className="text-[#EF4444] text-sm font-medium hover:text-[#DC2626] hover:underline px-4"
+                      className="text-rose-600 text-xs font-black uppercase tracking-widest hover:text-rose-500 hover:bg-rose-50 px-4 h-14 rounded-xl"
                       onClick={handleLogout}
                     >
                       Logout
@@ -1653,12 +1653,12 @@ export default function TutorDashboardPage() {
                           </div>
 
                           {/* Label */}
-                          <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] mb-2">
+                          <p className="text-[10px] font-black uppercase tracking-[2px] text-slate-400 mb-2">
                             {stat.label}
                           </p>
 
                           {/* Number */}
-                          <div className={`text-[48px] font-bold leading-none tracking-tight ${stat.color} stat-number mb-2 flex-1 flex items-center`}>
+                          <div className={`text-[48px] font-black leading-none tracking-tighter ${stat.color} stat-number mb-2 flex-1 flex items-center`}>
                             {isLoading ? (
                                 <Skeleton className="h-10 w-20 bg-slate-200/50" />
                             ) : (
@@ -1667,7 +1667,7 @@ export default function TutorDashboardPage() {
                           </div>
 
                           {/* Helper text */}
-                          <p className="text-[13px] text-[#9CA3AF] font-medium">
+                          <p className="text-xs text-slate-400 font-bold opacity-70">
                             {isLoading ? (
                                 <Skeleton className="h-4 w-32 bg-slate-100/50" />
                             ) : (
@@ -1683,7 +1683,7 @@ export default function TutorDashboardPage() {
             </div>
           </section>
 
-          <nav className="mt-8 inline-flex bg-white/80 p-2 rounded-2xl gap-2 shadow-sm border border-slate-100/50 backdrop-blur-md" aria-label="Tutor sections">
+          <nav className="mt-8 inline-flex bg-slate-50 p-2 rounded-2xl gap-2 shadow-inner border border-slate-100" aria-label="Tutor sections">
             {navItems.map((item) => {
               const ItemIcon = item.icon;
               const isActive = activeTab === item.id;
@@ -1696,35 +1696,35 @@ export default function TutorDashboardPage() {
                     setActiveTab(item.id);
                     handleSectionNav(item.id);
                   }}
-                  className={`tab-transition relative rounded-full px-6 py-3 text-sm font-black flex items-center gap-2 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] ${isActive
-                    ? 'tab-pill-active'
-                    : 'tab-pill-inactive hover:bg-slate-100 hover:text-slate-800'
+                  className={`tab-transition relative rounded-[14px] px-6 py-3 text-xs font-black uppercase tracking-widest flex items-center gap-2 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] ${isActive
+                    ? 'bg-[#006BFF] text-white shadow-lg shadow-blue-500/20'
+                    : 'text-slate-500 hover:bg-white hover:text-[#006BFF] hover:shadow-sm'
                     }`}
                 >
-                  <ItemIcon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-500'}`} />
+                  <ItemIcon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-slate-400'}`} />
                   {item.label}
                 </button>
               );
             })}
           </nav>
 
-          <section id="classroom" className="mt-12 space-y-6">
+          <section id="classroom" className="mt-20 space-y-6">
             {/* Clean Section Header */}
-            <div className="mb-6">
-              <p className="text-[10px] font-bold uppercase tracking-[1.5px] text-[#9CA3AF] mb-2">CLASSROOM</p>
-              <h2 className="text-[28px] font-bold text-[#1F2937] mb-2">Roster & Throughput</h2>
-              <div className="h-[3px] w-[40px] bg-[#10B981] rounded-full mb-3"></div>
-              <p className="text-[15px] text-[#6B7280]">Stay on top of enrollments and module completion at a glance.</p>
+            <div className="mb-10">
+              <p className="text-[10px] font-black uppercase tracking-[2px] text-[#006BFF] mb-3">CLASSROOM</p>
+              <h2 className="text-4xl font-black text-[#1A1A2E] tracking-tighter mb-4">Roster & Throughput</h2>
+              <div className="h-[4px] w-12 bg-[#006BFF] rounded-full mb-4"></div>
+              <p className="text-lg text-slate-500 font-bold opacity-60">Stay on top of enrollments and module completion at a glance.</p>
             </div>
 
             {/* Two-Column Grid Layout */}
             <div className="grid gap-6 lg:grid-cols-2">
-              <Card className="border border-[#E5E7EB] bg-white text-[#1A202C] shadow-md rounded-xl overflow-hidden h-[600px] flex flex-col">
-                <CardHeader>
+              <Card className="border border-slate-100 bg-white text-[#1A1A2E] shadow-xl shadow-blue-500/5 rounded-[24px] overflow-hidden h-[600px] flex flex-col transition-all">
+                <CardHeader className="pb-4">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <CardTitle className="text-[20px] font-bold text-[#1F2937]">Enrollments</CardTitle>
-                      <p className="text-[13px] text-[#9CA3AF] mt-1">
+                      <CardTitle className="text-xl font-black text-[#1A1A2E] tracking-tighter">Enrollments</CardTitle>
+                      <p className="text-xs text-slate-400 font-bold opacity-60 mt-1">
                         {totalEnrollments} {selectedFormat === 'ondemand' ? 'on-demand learners' : 'learners in the cohort'}
                       </p>
                     </div>
@@ -1733,9 +1733,9 @@ export default function TutorDashboardPage() {
                         <Button
                           onClick={() => handleBulkEmail('enrollment')}
                           size="sm"
-                          className="bg-[#2D3748] text-white hover:bg-[#1A202C] animate-in fade-in zoom-in duration-200 shrink-0"
+                          className="bg-[#1A1A2E] text-white hover:bg-black font-black uppercase tracking-widest text-[9px] px-4 py-2 h-9 rounded-lg animate-in fade-in zoom-in duration-200 shrink-0 shadow-lg"
                         >
-                          <Mail className="mr-2 h-4 w-4" />
+                          <Mail className="mr-2 h-3.5 w-3.5" />
                           Email Group ({enrollmentSelection.selectedEmails.size})
                         </Button>
                       )}
@@ -1747,12 +1747,12 @@ export default function TutorDashboardPage() {
                               sessionStorage.setItem('last_selected_cohort_id', value);
                             }}
                           >
-                            <SelectTrigger className="w-full border-[#E2E8F0] bg-white text-left text-[#1A202C] sm:w-[220px]">
+                            <SelectTrigger className="w-full border-slate-100 bg-slate-50 text-left text-[#1A1A2E] sm:w-[220px] font-black h-9 text-xs rounded-lg focus:ring-1 focus:ring-[#006BFF]/20">
                               <SelectValue placeholder={cohortsLoading ? 'Loading cohorts...' : 'Select cohort batch'} />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="rounded-xl border-slate-100 shadow-2xl">
                               {cohorts.map((cohort) => (
-                                <SelectItem key={cohort.cohortId} value={cohort.cohortId}>
+                                <SelectItem key={cohort.cohortId} value={cohort.cohortId} className="font-bold py-2.5">
                                   {cohort.name}
                                 </SelectItem>
                               ))}
@@ -1768,22 +1768,21 @@ export default function TutorDashboardPage() {
                   ) : (enrollmentsResponse?.enrollments ?? []).length === 0 ? (
                     <p className="text-sm text-[#718096] p-6">No enrollments yet.</p>
                   ) : (
-                    <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-[#E2E8F0] scrollbar-track-transparent hover:scrollbar-thumb-[#CBD5E0] scroll-smooth">
+                    <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-slate-200 scrollbar-track-transparent hover:scrollbar-thumb-slate-300 scroll-smooth">
                       <Table>
                         <TableHeader className="sticky top-0 z-10 bg-white">
-                          <TableRow className="bg-[#F9FAFB] hover:bg-[#F9FAFB] border-b border-[#E5E7EB] h-14 shadow-sm">
+                          <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-b border-slate-100 h-12 shadow-sm">
                             <TableHead className="w-12 py-0 align-middle text-center">
                               <Checkbox
                                 checked={enrollmentSelection.isAllSelected((enrollmentsResponse?.enrollments ?? []).map(e => e.email))}
                                 onCheckedChange={() => enrollmentSelection.toggleSelectAll((enrollmentsResponse?.enrollments ?? []).map(e => e.email))}
-                                className="border-[#D1D5DB] data-[state=checked]:bg-[#3B82F6] data-[state=checked]:border-[#3B82F6]"
+                                className="border-slate-200 data-[state=checked]:bg-[#006BFF] data-[state=checked]:border-[#006BFF]"
                               />
                             </TableHead>
-                            <TableHead className="text-[#6B7280] text-[11px] font-bold uppercase tracking-[0.5px] px-6 align-middle">Learner</TableHead>
-                            <TableHead className="text-[#6B7280] text-[11px] font-bold uppercase tracking-[0.5px] px-6 align-middle">Email</TableHead>
-                            <TableHead className="text-[#6B7280] text-[11px] font-bold uppercase tracking-[0.5px] px-6 align-middle text-center">Status</TableHead>
-                            <TableHead className="text-[#6B7280] text-[11px] font-bold uppercase tracking-[0.5px] px-6 align-middle text-center">Enrolled</TableHead>
-
+                            <TableHead className="text-slate-400 text-[9px] font-black uppercase tracking-[2px] px-6 align-middle">Learner</TableHead>
+                            <TableHead className="text-slate-400 text-[9px] font-black uppercase tracking-[2px] px-6 align-middle">Email</TableHead>
+                            <TableHead className="text-slate-400 text-[9px] font-black uppercase tracking-[2px] px-6 align-middle text-center">Status</TableHead>
+                            <TableHead className="text-slate-400 text-[9px] font-black uppercase tracking-[2px] px-6 align-middle text-center">Enrolled</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -1806,20 +1805,14 @@ export default function TutorDashboardPage() {
                             return (
                               <TableRow
                                 key={enrollment.enrollmentId}
-                                className="border-b border-[#EDF2F7] cursor-pointer group/row transition-all duration-200 h-16"
-                                style={{ borderLeft: `4px solid ${style.border}` }}
-                                onMouseEnter={(e) => {
-                                  e.currentTarget.style.backgroundColor = style.bg;
-                                }}
-                                onMouseLeave={(e) => {
-                                  e.currentTarget.style.backgroundColor = 'transparent';
-                                }}
+                                className="border-b border-slate-50 cursor-pointer group/row transition-all duration-200 h-16 hover:bg-slate-50/50"
+                                style={{ borderLeft: `3px solid ${style.border}` }}
                               >
                                 <TableCell className="w-12 py-0 align-middle text-center">
                                   <Checkbox
                                     checked={enrollmentSelection.selectedEmails.has(enrollment.email)}
                                     onCheckedChange={() => enrollmentSelection.toggleEmailSelection(enrollment.email)}
-                                    className="border-[#CBD5E0] data-[state=checked]:bg-[#2D3748] data-[state=checked]:border-[#2D3748]"
+                                    className="border-slate-200 data-[state=checked]:bg-[#1A1A2E] data-[state=checked]:border-[#1A1A2E]"
                                   />
                                 </TableCell>
                                 <TableCell className="px-6 py-0 align-middle">
@@ -1875,23 +1868,23 @@ export default function TutorDashboardPage() {
                 </CardContent>
               </Card>
 
-              <Card className="border border-[#E5E7EB] bg-white text-[#1A202C] shadow-md rounded-xl overflow-hidden h-[600px] flex flex-col">
-                <CardHeader className="border-b-2 border-[#F3F4F6] p-6">
+              <Card className="border border-slate-100 bg-white text-[#1A1A2E] shadow-xl shadow-blue-500/5 rounded-[24px] overflow-hidden h-[600px] flex flex-col transition-all">
+                <CardHeader className="border-b border-slate-50 p-6 bg-slate-50/30">
                   <div className="flex items-center justify-between">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-xl">📊</span>
-                        <CardTitle className="text-2xl font-bold text-[#1F2937]">Learner Progress</CardTitle>
+                        <Sparkles className="w-5 h-5 text-[#006BFF]" />
+                        <CardTitle className="text-xl font-black text-[#1A1A2E] tracking-tighter">Learner Progress</CardTitle>
                       </div>
-                      <div className="w-[60px] h-1 bg-gradient-to-r from-[#10B981] to-[#3B82F6] rounded-full" />
+                      <div className="w-10 h-1 bg-[#006BFF] rounded-full" />
                     </div>
                     <div className="flex items-center gap-2">
                       {/* Sort Dropdown */}
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="outline" size="sm" className={`bg-[#F3F4F6] border-[#D1D5DB] text-[#4B5563] font-medium rounded-lg px-4 hover:bg-[#E5E7EB] transition-colors ${progressSort !== 'progress-desc' ? 'border-[#3B82F6] ring-1 ring-[#3B82F6]/20' : ''}`}>
+                          <Button variant="outline" size="sm" className={`bg-white border-slate-200 text-slate-500 font-black uppercase tracking-widest text-[9px] rounded-lg px-4 h-9 hover:bg-blue-50 hover:text-[#006BFF] hover:border-[#006BFF]/30 transition-all ${progressSort !== 'progress-desc' ? 'border-[#006BFF] ring-1 ring-[#006BFF]/20 text-[#006BFF]' : ''}`}>
                             <TrendingUp className="mr-2 h-3.5 w-3.5" />
-                            Sort <span className="ml-1 text-[10px]">▼</span>
+                            Sort
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-60">
@@ -1910,11 +1903,11 @@ export default function TutorDashboardPage() {
                       {/* Filter Popover */}
                       <Popover>
                         <PopoverTrigger asChild>
-                          <Button variant="outline" size="sm" className={`bg-[#F3F4F6] border-[#D1D5DB] text-[#4B5563] font-medium rounded-lg px-4 hover:bg-[#E5E7EB] transition-colors relative ${progressFilters.statuses.length > 0 || progressFilters.range !== 'all' || progressFilters.incompleteOnly ? 'border-[#3B82F6] ring-1 ring-[#3B82F6]/20' : ''}`}>
+                          <Button variant="outline" size="sm" className={`bg-white border-slate-200 text-slate-500 font-black uppercase tracking-widest text-[9px] h-9 rounded-lg px-4 hover:bg-blue-50 hover:text-[#006BFF] hover:border-[#006BFF]/30 transition-all relative ${progressFilters.statuses.length > 0 || progressFilters.range !== 'all' || progressFilters.incompleteOnly ? 'border-[#006BFF] ring-1 ring-[#006BFF]/20 text-[#006BFF]' : ''}`}>
                             <ListFilter className="mr-2 h-3.5 w-3.5" />
-                            Filter <span className="ml-1 text-[10px]">▼</span>
+                            Filter
                             {(progressFilters.statuses.length + (progressFilters.range !== 'all' ? 1 : 0) + (progressFilters.incompleteOnly ? 1 : 0)) > 0 && (
-                              <Badge className="absolute -top-2 -right-2 h-5 min-w-5 rounded-full p-0 flex items-center justify-center text-[10px] bg-[#3B82F6] border-2 border-white">
+                              <Badge className="absolute -top-2 -right-2 h-5 min-w-5 rounded-full p-0 flex items-center justify-center text-[9px] bg-[#006BFF] border-2 border-white font-black">
                                 {progressFilters.statuses.length + (progressFilters.range !== 'all' ? 1 : 0) + (progressFilters.incompleteOnly ? 1 : 0)}
                               </Badge>
                             )}
@@ -1923,12 +1916,12 @@ export default function TutorDashboardPage() {
                         <PopoverContent className="w-80 p-4" align="end">
                           <div className="space-y-4">
                             <div className="flex items-center justify-between">
-                              <h4 className="font-semibold text-sm">Filter Learners</h4>
+                              <h4 className="font-black text-xs uppercase tracking-widest text-[#1A1A2E]">Filter Learners</h4>
                               <Button
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => setProgressFilters({ statuses: [], range: 'all', incompleteOnly: false })}
-                                className="h-7 px-2 text-xs text-[#3B82F6] hover:text-[#2563EB] hover:bg-blue-50"
+                                className="h-7 px-2 text-[9px] font-black uppercase tracking-widest text-[#006BFF] hover:text-[#0052CC] hover:bg-blue-50 rounded-lg"
                               >
                                 Clear All
                               </Button>
@@ -1994,23 +1987,23 @@ export default function TutorDashboardPage() {
                       </Popover>
                     </div>
                   </div>
-                  <div className="mt-4 flex items-center gap-4 text-sm font-medium">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-[#6B7280]">Average:</span>
-                      <span className={`text-2xl font-bold ${averageProgressPercent < 30 ? 'text-[#EF4444]' : 'text-[#3B82F6]'}`}>
+                  <div className="mt-4 flex items-center gap-4 text-[11px] font-black uppercase tracking-widest">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-slate-400">Average:</span>
+                      <span className={`text-[20px] tabular-nums font-black leading-none ${averageProgressPercent < 30 ? 'text-rose-600' : 'text-[#006BFF]'}`}>
                         {averageProgressPercent}%
                       </span>
-                      <span className="text-[#6B7280] ml-1">across {progressResponse?.totalModules ?? 0} modules</span>
+                      <span className="text-slate-400 lowercase tracking-normal font-bold">across {progressResponse?.totalModules ?? 0} modules</span>
                     </div>
-                    <span className="text-[#E5E7EB]">•</span>
-                    <div className="flex items-center gap-1.5 text-[#F59E0B]">
+                    <span className="text-slate-100">•</span>
+                    <div className="flex items-center gap-1.5 text-amber-500">
                       <span>⚠️</span>
-                      <span>{(progressResponse?.learners ?? []).filter(l => l.percent < 30).length} need attention</span>
+                      <span>{(progressResponse?.learners ?? []).filter(l => l.percent < 30).length} attention</span>
                     </div>
-                    <span className="text-[#E5E7EB]">•</span>
-                    <div className="flex items-center gap-1.5 text-[#9CA3AF]">
+                    <span className="text-slate-100">•</span>
+                    <div className="flex items-center gap-1.5 text-emerald-500">
                       <span>✅</span>
-                      <span>{(progressResponse?.learners ?? []).filter(l => l.percent === 100).length} completed</span>
+                      <span>{(progressResponse?.learners ?? []).filter(l => l.percent === 100).length} done</span>
                     </div>
                   </div>
                 </CardHeader>
@@ -2023,15 +2016,15 @@ export default function TutorDashboardPage() {
                     <div className="relative group/scroll h-full">
                       <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-[#E2E8F0] scrollbar-track-transparent hover:scrollbar-thumb-[#CBD5E0] scroll-smooth">
                         {filteredAndSortedLearners.length === 0 ? (
-                          <div className="py-20 text-center bg-[#F9FAFB] rounded-xl border-2 border-dashed border-[#E5E7EB] mt-4 flex flex-col items-center justify-center">
-                            <div className="bg-[#F3F4F6] w-14 h-14 rounded-full flex items-center justify-center mb-4 text-[#9CA3AF]">
+                          <div className="py-20 text-center bg-slate-50/50 rounded-[32px] border-2 border-dashed border-slate-100 m-8 flex flex-col items-center justify-center">
+                            <div className="bg-white w-14 h-14 rounded-full flex items-center justify-center mb-4 text-slate-300 shadow-sm">
                               <Filter className="w-6 h-6" />
                             </div>
-                            <h3 className="text-[#1F2937] font-bold text-lg">No learners match the selected filters.</h3>
-                            <p className="text-[#6B7280] text-sm mt-1 max-w-[250px] mx-auto">Try adjusting your filters to find who you're looking for.</p>
+                            <h3 className="text-[#1A1A2E] font-black text-lg tracking-tighter">No matches found</h3>
+                            <p className="text-slate-400 font-bold text-xs mt-1 max-w-[200px] mx-auto opacity-60">Try adjusting your filters to find specific learners.</p>
                             <Button
                               variant="outline"
-                              className="mt-6 border-[#3B82F6] text-[#3B82F6] hover:bg-blue-50"
+                              className="mt-6 border-[#006BFF] text-[#006BFF] hover:bg-blue-50 font-black uppercase tracking-widest text-[9px] rounded-xl h-10 px-6"
                               onClick={() => setProgressFilters({ statuses: [], range: 'all', incompleteOnly: false })}
                             >
                               Reset all filters
@@ -2053,58 +2046,58 @@ export default function TutorDashboardPage() {
                                 // Determine color theme based on progress
                                 const getProgressTheme = (percent: number) => {
                                   if (percent === 0) return {
-                                    color: '#EF4444',
-                                    gradient: 'linear-gradient(90deg, #FEE2E2 0%, #FEE2E2 100%)',
-                                    borderColor: '#EF4444',
-                                    textColor: '#DC2626',
-                                    icon: '⚠️',
+                                    color: '#94A3B8',
+                                    gradient: 'linear-gradient(90deg, #F1F5F9 0%, #F1F5F9 100%)',
+                                    borderColor: '#E2E8F0',
+                                    textColor: '#64748B',
+                                    icon: '⚪',
                                     message: 'Not started yet',
-                                    messageColor: '#9CA3AF'
+                                    messageColor: '#94A3B8'
                                   };
                                   if (percent <= 25) return {
-                                    color: '#EF4444',
-                                    gradient: 'linear-gradient(90deg, #EF4444 0%, #DC2626 100%)',
-                                    borderColor: '#EF4444',
-                                    textColor: '#DC2626',
+                                    color: '#E11D48',
+                                    gradient: 'linear-gradient(90deg, #FB7185 0%, #E11D48 100%)',
+                                    borderColor: '#FDA4AF',
+                                    textColor: '#BE123C',
                                     icon: '🔴',
                                     message: 'Needs support',
-                                    messageColor: '#DC2626'
+                                    messageColor: '#E11D48'
                                   };
                                   if (percent <= 50) return {
-                                    color: '#F59E0B',
-                                    gradient: 'linear-gradient(90deg, #F59E0B 0%, #D97706 100%)',
-                                    borderColor: '#F59E0B',
-                                    textColor: '#D97706',
+                                    color: '#D97706',
+                                    gradient: 'linear-gradient(90deg, #FBBF24 0%, #D97706 100%)',
+                                    borderColor: '#FCD34D',
+                                    textColor: '#B45309',
                                     icon: '🟡',
                                     message: 'Making progress',
                                     messageColor: '#D97706'
                                   };
                                   if (percent <= 75) return {
-                                    color: '#3B82F6',
-                                    gradient: 'linear-gradient(90deg, #3B82F6 0%, #2563EB 100%)',
-                                    borderColor: '#3B82F6',
-                                    textColor: '#2563EB',
+                                    color: '#006BFF',
+                                    gradient: 'linear-gradient(90deg, #60A5FA 0%, #006BFF 100%)',
+                                    borderColor: '#93C5FD',
+                                    textColor: '#1D4ED8',
                                     icon: '🔵',
                                     message: 'On track!',
-                                    messageColor: '#2563EB'
+                                    messageColor: '#006BFF'
                                   };
                                   if (percent < 100) return {
-                                    color: '#10B981',
-                                    gradient: 'linear-gradient(90deg, #10B981 0%, #059669 100%)',
-                                    borderColor: '#10B981',
-                                    textColor: '#059669',
+                                    color: '#059669',
+                                    gradient: 'linear-gradient(90deg, #34D399 0%, #059669 100%)',
+                                    borderColor: '#6EE7B7',
+                                    textColor: '#047857',
                                     icon: '🟢',
                                     message: 'Almost there!',
                                     messageColor: '#059669'
                                   };
                                   return {
-                                    color: '#FFD700',
-                                    gradient: 'linear-gradient(90deg, #FFD700 0%, #FFA500 100%)',
-                                    borderColor: '#FFD700',
-                                    textColor: '#FFA500',
-                                    icon: '✅',
+                                    color: '#006BFF',
+                                    gradient: 'linear-gradient(90deg, #60A5FA 0%, #006BFF 100%)',
+                                    borderColor: '#006BFF',
+                                    textColor: '#006BFF',
+                                    icon: '🏆',
                                     message: 'Completed! 🎉',
-                                    messageColor: '#059669'
+                                    messageColor: '#006BFF'
                                   };
                                 };
 
@@ -2254,23 +2247,23 @@ export default function TutorDashboardPage() {
                     <span className={`h-1.5 w-1.5 rounded-full ${autoRefreshEnabled ? 'bg-green-500 animate-pulse' : 'bg-slate-300'}`}></span>
                     {activityFetching ? 'Syncing...' : `${Math.floor((new Date().getTime() - lastUpdated.getTime()) / 1000)}s ago`}
                   </span>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-5 w-5 hover:bg-white rounded-md transition-all"
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="h-8 w-8 rounded-xl bg-slate-50 hover:bg-blue-50 transition-all border border-slate-100 group"
                     onClick={() => activityResponse && setLastUpdated(new Date())}
                   >
-                    <Activity className={`w-3 h-3 text-slate-500 ${activityFetching ? 'animate-spin' : ''}`} />
+                    <Activity className={`w-3.5 h-3.5 text-slate-400 ${activityFetching ? 'animate-spin' : 'group-hover:text-[#006BFF]'}`} />
                   </Button>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100">
                   <div
                     onClick={() => setAutoRefreshEnabled(!autoRefreshEnabled)}
-                    className={`w-8 h-4 rounded-full p-0.5 cursor-pointer transition-colors duration-200 ease-in-out ${autoRefreshEnabled ? 'bg-green-500' : 'bg-slate-300'}`}
+                    className={`w-8 h-4 rounded-full p-0.5 cursor-pointer transition-colors duration-300 ease-in-out ${autoRefreshEnabled ? 'bg-[#006BFF]' : 'bg-slate-200'}`}
                   >
-                    <div className={`bg-white w-3 h-3 rounded-full shadow-sm transform transition-transform duration-200 ease-in-out ${autoRefreshEnabled ? 'translate-x-4' : 'translate-x-0'}`}></div>
+                    <div className={`bg-white w-3 h-3 rounded-full shadow-sm transform transition-transform duration-300 ease-in-out ${autoRefreshEnabled ? 'translate-x-4' : 'translate-x-0'}`}></div>
                   </div>
-                  <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-tight cursor-pointer">Live</Label>
+                  <Label className="text-[10px] font-black text-[#1A1A2E] uppercase tracking-widest cursor-pointer opacity-60">Live</Label>
                 </div>
               </div>
             </div>
@@ -2286,14 +2279,13 @@ export default function TutorDashboardPage() {
                 return (
                   <motion.div
                     key={key}
-                    whileHover={{ y: -2 }}
+                    whileHover={{ y: -4, boxShadow: "0 10px 30px -10px rgba(0, 107, 255, 0.15)" }}
                     onClick={() => setActiveAlertFilter(isActive ? 'all' : key as any)}
-                    className={`relative cursor-pointer h-[90px] rounded-xl p-3 px-4 transition-all duration-200 border flex items-center gap-4 group
-                      ${isActive ? 'ring-1 ring-blue-500 bg-blue-50/10' : 'bg-white'}
+                    className={`relative cursor-pointer h-[100px] rounded-[20px] p-4 px-6 transition-all duration-300 border flex items-center gap-5 group
+                      ${isActive ? 'ring-2 ring-[#006BFF] bg-[#006BFF]/5 border-transparent' : 'bg-white border-slate-100 hover:border-[#006BFF]/30'}
                     `}
                     style={{
-                      borderColor: isActive ? '#3B82F6' : meta.accentColor + '30',
-                      boxShadow: isCritical ? `0 0 15px ${meta.accentColor}20` : 'none'
+                      boxShadow: isCritical ? `0 0 20px -5px ${meta.accentColor}40` : 'none'
                     }}
                   >
                     <div
@@ -2304,27 +2296,27 @@ export default function TutorDashboardPage() {
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-baseline justify-between mb-0.5">
-                        <span className={`text-[10px] font-black tracking-widest uppercase ${isActive ? 'text-blue-600' : 'text-slate-500'}`}>
+                      <div className="flex items-baseline justify-between mb-1">
+                        <span className={`text-[9px] font-black tracking-widest uppercase ${isActive ? 'text-[#006BFF]' : 'text-slate-400'}`}>
                           {meta.label}
                         </span>
                         {isCritical && (
-                          <span className="flex h-2 w-2 rounded-full bg-red-500 animate-ping"></span>
+                          <span className="flex h-2 w-2 rounded-full bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.5)]"></span>
                         )}
                       </div>
                       <div className="flex items-baseline gap-2">
-                        <span className="text-3xl font-black tabular-nums tracking-tighter" style={{ color: isActive ? '#3B82F6' : meta.accentColor }}>
+                        <span className="text-3xl font-black tabular-nums tracking-tighter" style={{ color: isActive ? '#006BFF' : meta.accentColor }}>
                           {count}
                         </span>
-                        <span className="text-[11px] font-bold text-slate-400 uppercase truncate">
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest truncate opacity-60">
                           {meta.description.split(' ')[0]} {key === 'engaged' ? 'Flow' : 'Alerts'}
                         </span>
                       </div>
                     </div>
 
                     {isActive && (
-                      <div className="absolute top-2 right-2">
-                        <X className="w-3 h-3 text-blue-500" />
+                      <div className="absolute top-3 right-3 bg-[#006BFF] p-1 rounded-full text-white">
+                        <X className="w-2 h-2" />
                       </div>
                     )}
                   </motion.div>
@@ -2336,27 +2328,27 @@ export default function TutorDashboardPage() {
               {/* LEFT PANEL: ALERT FEED (60%) */}
               <div className="lg:col-span-6 space-y-6">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="bg-white p-2 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden group">
-                      <Bell className="w-5 h-5 text-slate-600 group-hover:animate-bounce transition-transform" />
+                  <div className="flex items-center gap-4">
+                    <div className="bg-slate-50 p-2.5 rounded-[14px] border border-slate-100 shadow-sm relative overflow-hidden group">
+                      <Bell className="w-5 h-5 text-[#1A1A2E] group-hover:rotate-12 transition-transform" />
                       {filteredAlerts.some(l => l.derivedStatus === 'content_friction') && (
-                        <div className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full animate-ping"></div>
+                        <div className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(244,63,94,0.6)]"></div>
                       )}
                     </div>
                     <div>
-                      <h3 className="text-xl font-bold text-slate-800">
+                      <h3 className="text-xl font-black text-[#1A1A2E] tracking-tighter">
                         {alertViewMode === 'radar' ? '📡 Friction Radar' : 'Alert Feed'}
                       </h3>
-                      <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2 opacity-60">
                         {activityFetching ? (
                           <span className="flex items-center gap-2">
-                            <span className="h-2 w-2 rounded-full bg-blue-500 animate-pulse"></span>
+                            <span className="h-2 w-2 rounded-full bg-[#006BFF] animate-pulse"></span>
                             Refreshing telemetry...
                           </span>
                         ) : alertViewMode === 'radar' ? (
-                          `${totalFrictionLearners} learner${totalFrictionLearners !== 1 ? 's' : ''} classified by struggle type`
+                          `${totalFrictionLearners} signals detected`
                         ) : (
-                          'Auto-refreshes every 30 seconds'
+                          'Auto-refresh active'
                         )}
                       </p>
                     </div>
@@ -2364,13 +2356,13 @@ export default function TutorDashboardPage() {
 
                   <div className="flex items-center gap-3">
                     {/* Friction Radar / All Alerts Toggle */}
-                    <div className="flex items-center bg-slate-100 rounded-xl p-1 gap-1">
+                    <div className="flex items-center bg-slate-50 border border-slate-100 rounded-[14px] p-1 gap-1">
                       <button
                         type="button"
                         onClick={() => setAlertViewMode('all')}
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${alertViewMode === 'all'
-                          ? 'bg-white text-slate-800 shadow-sm'
-                          : 'text-slate-500 hover:text-slate-700'
+                        className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${alertViewMode === 'all'
+                          ? 'bg-white text-[#006BFF] shadow-sm border border-slate-100'
+                          : 'text-slate-400 hover:text-[#006BFF]'
                           }`}
                       >
                         All Alerts
@@ -2378,14 +2370,14 @@ export default function TutorDashboardPage() {
                       <button
                         type="button"
                         onClick={() => setAlertViewMode('radar')}
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1.5 ${alertViewMode === 'radar'
-                          ? 'bg-white text-violet-700 shadow-sm'
-                          : 'text-slate-500 hover:text-slate-700'
+                        className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${alertViewMode === 'radar'
+                          ? 'bg-white text-[#006BFF] shadow-sm border border-slate-100'
+                          : 'text-slate-400 hover:text-[#006BFF]'
                           }`}
                       >
-                        📡 Friction Radar
+                        📡 Radar
                         {totalFrictionLearners > 0 && (
-                          <span className="bg-violet-100 text-violet-700 text-[10px] font-black px-1.5 py-0.5 rounded-full">
+                          <span className="bg-[#006BFF] text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">
                             {totalFrictionLearners}
                           </span>
                         )}
@@ -2395,8 +2387,8 @@ export default function TutorDashboardPage() {
                     {alertViewMode === 'all' && (
                       <>
                         {alertSelection.selectedEmails.size > 0 && (
-                          <div className="flex items-center gap-2 px-3 py-1.5 bg-[#2D3748] rounded-full shadow-lg animate-in slide-in-from-right-4 duration-300">
-                            <span className="text-[11px] font-bold text-white px-2 border-r border-slate-600">
+                          <div className="flex items-center gap-2 px-3 py-1.5 bg-[#1A1A2E] rounded-xl shadow-xl animate-in slide-in-from-right-4 duration-300">
+                            <span className="text-[10px] font-black uppercase tracking-widest text-white px-2 border-r border-white/10">
                               {alertSelection.selectedEmails.size} Selected
                             </span>
                             <div className="flex items-center gap-1 pl-1">
@@ -2404,15 +2396,15 @@ export default function TutorDashboardPage() {
                                 onClick={() => handleBulkEmail('alert')}
                                 size="sm"
                                 variant="ghost"
-                                className="h-7 px-2 text-[10px] text-white hover:bg-white/10"
+                                className="h-7 px-2 text-[9px] font-black uppercase tracking-widest text-white hover:bg-white/10"
                               >
-                                <Mail className="w-3.5 h-3.5 mr-1.5" />
+                                <Mail className="w-3 h-3 mr-1.5" />
                                 Email
                               </Button>
                               <Button
                                 size="sm"
                                 variant="ghost"
-                                className="h-7 px-2 text-[10px] text-white hover:bg-white/10"
+                                className="h-7 px-2 text-white hover:bg-white/10"
                                 onClick={() => alertSelection.clearSelection()}
                               >
                                 <X className="w-3.5 h-3.5" />
@@ -2420,14 +2412,14 @@ export default function TutorDashboardPage() {
                             </div>
                           </div>
                         )}
-                        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div className="flex items-center gap-3 px-4 py-2 rounded-[14px] bg-slate-50 border border-slate-100">
                           <Checkbox
                             id="select-all-alerts"
                             checked={alertSelection.isAllSelected((activityResponse?.learners ?? []).map(l => l.email).filter((e): e is string => !!e))}
                             onCheckedChange={() => alertSelection.toggleSelectAll((activityResponse?.learners ?? []).map(l => l.email).filter((e): e is string => !!e))}
-                            className="border-[#CBD5E0] shadow-sm data-[state=checked]:bg-[#3B82F6] data-[state=checked]:border-[#3B82F6]"
+                            className="border-slate-200 shadow-sm data-[state=checked]:bg-[#006BFF] data-[state=checked]:border-[#006BFF]"
                           />
-                          <label htmlFor="select-all-alerts" className="text-[11px] font-black uppercase tracking-wider text-slate-500 cursor-pointer select-none">
+                          <label htmlFor="select-all-alerts" className="text-[10px] font-black uppercase tracking-[2px] text-slate-400 cursor-pointer select-none">
                             Select All
                           </label>
                         </div>
@@ -2524,21 +2516,21 @@ export default function TutorDashboardPage() {
                                     .map(w => w[0].toUpperCase()).join('');
 
                                   const severityStyle = {
-                                    High: { bg: '#FEF2F2', text: '#DC2626', dot: '#EF4444' },
-                                    Medium: { bg: '#FFFBEB', text: '#D97706', dot: '#F59E0B' },
-                                    Low: { bg: '#F0FDF4', text: '#16A34A', dot: '#22C55E' },
+                                    High: { bg: '#FFF1F2', text: '#E11D48', dot: '#E11D48' },
+                                    Medium: { bg: '#FFFBEB', text: '#D97706', dot: '#D97706' },
+                                    Low: { bg: '#F0FDF4', text: '#059669', dot: '#059669' },
                                   }[severity];
 
                                   return (
                                     <div
                                       key={learner.userId}
                                       onClick={() => setSelectedLearnerId(isActive ? null : learner.userId)}
-                                      className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-all hover:bg-slate-50 ${isActive ? 'bg-violet-50 border-l-4 border-violet-400' : ''
+                                      className={`flex items-center gap-4 px-4 py-3.5 cursor-pointer transition-all hover:bg-slate-50/50 ${isActive ? 'bg-[#006BFF]/5 border-l-4 border-[#006BFF]' : ''
                                         }`}
                                     >
                                       {/* Avatar */}
                                       <div
-                                        className="w-9 h-9 rounded-full flex items-center justify-center text-[12px] font-black text-white shrink-0"
+                                        className="w-10 h-10 rounded-xl flex items-center justify-center text-[11px] font-black text-white shrink-0 shadow-sm"
                                         style={{ background: cat.color }}
                                       >
                                         {initials}
@@ -2546,19 +2538,19 @@ export default function TutorDashboardPage() {
 
                                       {/* Info */}
                                       <div className="flex-1 min-w-0">
-                                        <div className="font-semibold text-[14px] text-slate-800 truncate">
+                                        <div className="font-black text-[14px] text-[#1A1A2E] truncate tracking-tight">
                                           {identity.fullName}
                                         </div>
-                                        <div className="text-[11px] text-slate-400">{hoursSince}h ago</div>
+                                        <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest opacity-60">{hoursSince}h ago</div>
                                       </div>
 
                                       {/* Severity Chip */}
                                       <div
-                                        className="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-black uppercase"
+                                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest border border-transparent"
                                         style={{ background: severityStyle.bg, color: severityStyle.text }}
                                       >
                                         <span
-                                          className="w-1.5 h-1.5 rounded-full"
+                                          className="w-1 h-1 rounded-full animate-pulse"
                                           style={{ background: severityStyle.dot }}
                                         />
                                         {severity}
@@ -2574,17 +2566,17 @@ export default function TutorDashboardPage() {
 
                       {/* Unclassified / Drifting Group */}
                       {frictionGroups.unclassified.length > 0 && (
-                        <div className="rounded-2xl border border-slate-200 overflow-hidden">
-                          <div className="flex items-center gap-2 px-4 py-3 bg-slate-50">
+                        <div className="rounded-[20px] border border-slate-100 overflow-hidden shadow-sm">
+                          <div className="flex items-center gap-3 px-5 py-4 bg-slate-50/50">
                             <span className="text-xl">🟡</span>
-                            <span className="text-[13px] font-black uppercase tracking-wider text-slate-500">
-                              Drifting / No specific pattern
+                            <span className="text-[11px] font-black uppercase tracking-widest text-slate-400">
+                              Drifting / Neutral Signals
                             </span>
-                            <span className="text-[11px] font-bold text-slate-400">
-                              · {frictionGroups.unclassified.length} learner{frictionGroups.unclassified.length !== 1 ? 's' : ''}
+                            <span className="text-[10px] font-black text-slate-300 ml-auto">
+                              {frictionGroups.unclassified.length} learners
                             </span>
                           </div>
-                          <div className="divide-y divide-slate-100 bg-white">
+                          <div className="divide-y divide-slate-50 bg-white">
                             {frictionGroups.unclassified.map((learner) => {
                               const identity = {
                                 fullName: learner.fullName || learnerDirectory.get(learner.userId)?.fullName || 'Anonymous Learner',
@@ -2604,17 +2596,17 @@ export default function TutorDashboardPage() {
                                 <div
                                   key={learner.userId}
                                   onClick={() => setSelectedLearnerId(isActive ? null : learner.userId)}
-                                  className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-all hover:bg-slate-50 ${isActive ? 'bg-blue-50 border-l-4 border-blue-400' : ''
+                                  className={`flex items-center gap-4 px-5 py-4 cursor-pointer transition-all hover:bg-slate-50/50 ${isActive ? 'bg-[#006BFF]/5 border-l-4 border-[#006BFF]' : ''
                                     }`}
                                 >
-                                  <div className="w-9 h-9 rounded-full bg-slate-400 flex items-center justify-center text-[12px] font-black text-white shrink-0">
+                                  <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-[11px] font-black text-slate-400 shrink-0">
                                     {initials}
                                   </div>
                                   <div className="flex-1 min-w-0">
-                                    <div className="font-semibold text-[14px] text-slate-800 truncate">{identity.fullName}</div>
-                                    <div className="text-[11px] text-slate-400">{hoursSince}h ago</div>
+                                    <div className="font-black text-[14px] text-[#1A1A2E] truncate tracking-tight">{identity.fullName}</div>
+                                    <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest opacity-60">{hoursSince}h ago</div>
                                   </div>
-                                  <span className={`text-[10px] font-black px-2 py-1 rounded-full border ${meta?.badgeClass ?? ''}`}>
+                                  <span className={`text-[9px] font-black px-2.5 py-1.5 rounded-lg border uppercase tracking-widest ${meta?.badgeClass ?? ''}`}>
                                     {meta?.label ?? 'UNKNOWN'}
                                   </span>
                                 </div>
@@ -2957,16 +2949,16 @@ export default function TutorDashboardPage() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <div className="flex items-center gap-3 mb-2">
-                  <p className="text-[10px] font-bold uppercase tracking-[1.5px] text-[#244855]">WORKSHOPS</p>
-                  <span className="bg-[#244855]/10 text-[#244855] text-[8px] font-black uppercase px-2 py-0.5 rounded-full border border-[#244855]/20">Special Feature</span>
+                  <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#006BFF]">WORKSHOPS</p>
+                  <span className="bg-[#006BFF]/10 text-[#006BFF] text-[8px] font-black uppercase px-2 py-0.5 rounded-full border border-[#006BFF]/20">Special Feature</span>
                 </div>
                 <h2 className="text-[28px] font-black text-slate-800 mb-2 tracking-tight">Live Workshops</h2>
-                <div className="h-[3px] w-[60px] bg-gradient-to-r from-[#244855] to-[#E64833] rounded-full mb-3 shadow-sm shadow-[#244855]/10"></div>
+                <div className="h-[3px] w-[60px] bg-gradient-to-r from-[#006BFF] to-[#1A1A2E] rounded-full mb-3 shadow-sm shadow-blue-500/10"></div>
                 <p className="text-[15px] text-slate-500 font-medium font-sans">Design premium live sessions and manage high-intent learner registrations.</p>
               </div>
               <Button
                 onClick={() => setLocation('/tutors/workshops/create')}
-                className="bg-gradient-to-r from-[#244855] to-[#244855]/90 hover:from-[#244855]/90 hover:to-[#244855] text-white font-black rounded-xl px-6 flex items-center gap-2 h-12 shadow-lg shadow-[#244855]/10 hover:shadow-[#244855]/20 hover:-translate-y-0.5 transition-all duration-300"
+                className="bg-[#006BFF] hover:bg-[#0052CC] text-white font-black rounded-xl px-6 flex items-center gap-2 h-12 shadow-lg shadow-blue-500/20 hover:-translate-y-0.5 transition-all duration-300"
               >
                 <Sparkles className="w-4 h-4" />
                 Conduct a Workshop
@@ -2989,7 +2981,7 @@ export default function TutorDashboardPage() {
                   </p>
                   <Button
                     variant="outline"
-                    className="mt-6 border-[#244855] text-[#244855] hover:bg-[#244855]/5 border-2 rounded-xl h-12 font-black"
+                    className="mt-6 border-[#006BFF] text-[#006BFF] hover:bg-blue-50 border-2 rounded-xl h-12 font-black uppercase tracking-widest text-[10px]"
                     onClick={() => setLocation('/tutors/workshops/create')}
                   >
                     Start your first workshop
@@ -3003,17 +2995,17 @@ export default function TutorDashboardPage() {
                       key={workshop.workshopId}
                       onClick={() => setLocation(`/tutors/workshops/${workshop.workshopId}`)}
                       className={`border bg-white group cursor-pointer hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col rounded-[32px] ${
-                        isMarketing ? 'border-[#E64833]/20 border-dashed bg-[#E64833]/5' : 'border-[#E5E7EB] hover:border-[#244855]/20'
+                        isMarketing ? 'border-[#006BFF]/20 border-dashed bg-[#006BFF]/5' : 'border-[#E5E7EB] hover:border-[#006BFF]/20'
                       }`}
                     >
                       <div className="p-6 flex-1">
                         <div className="flex items-start justify-between mb-4">
-                          <div className={`p-2.5 rounded-xl ${isMarketing ? 'bg-[#E64833]/10 text-[#E64833]' : 'bg-[#244855]/10 text-[#244855]'}`}>
+                          <div className={`p-2.5 rounded-xl ${isMarketing ? 'bg-[#006BFF]/10 text-[#006BFF]' : 'bg-[#1A1A2E]/10 text-[#1A1A2E]'}`}>
                             <GraduationCap className="w-5 h-5 shadow-sm" />
                           </div>
                           <div className="flex flex-col items-end gap-1">
                             {isMarketing && (
-                              <Badge className="bg-[#E64833]/10 text-[#E64833] border-[#E64833]/20 text-[9px] font-black uppercase tracking-tighter shadow-none">
+                              <Badge className="bg-[#006BFF]/10 text-[#006BFF] border-[#006BFF]/20 text-[9px] font-black uppercase tracking-tighter shadow-none">
                                 Marketing Draft
                               </Badge>
                             )}
@@ -3025,21 +3017,21 @@ export default function TutorDashboardPage() {
                           </div>
                         </div>
                         <h3 className={`text-xl font-serif italic font-black line-clamp-2 min-h-[3.5rem] transition-colors mb-2 ${
-                          isMarketing ? 'text-slate-700 group-hover:text-[#E64833]' : 'text-[#1F2937] group-hover:text-[#244855]'
+                          isMarketing ? 'text-slate-700 group-hover:text-[#006BFF]' : 'text-[#1F2937] group-hover:text-[#1A1A2E]'
                         }`}>
                           {workshop.offering.title}
                         </h3>
                         <div className="flex flex-col gap-2.5 mt-4">
                           <div className="flex items-center gap-2 text-[#6B7280]">
-                            <Calendar className={`w-4 h-4 ${isMarketing ? 'text-[#E64833]/70' : 'text-[#244855]/70'}`} />
-                            <span className={`text-[13px] font-medium font-sans ${isMarketing ? 'text-[#E64833]/80 italic' : ''}`}>
+                            <Calendar className={`w-4 h-4 ${isMarketing ? 'text-[#006BFF]/70' : 'text-[#1A1A2E]/70'}`} />
+                            <span className={`text-[13px] font-medium font-sans ${isMarketing ? 'text-[#006BFF]/80 italic' : ''}`}>
                               {workshop.offering.workshopSessions[0]
                                 ? new Date(workshop.offering.workshopSessions[0].scheduledAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
                                 : 'No Session Scheduled'}
                             </span>
                           </div>
                           <div className="flex items-center gap-2 text-[#6B7280]">
-                            <Users className={`w-4 h-4 ${isMarketing ? 'text-[#E64833]/70' : 'text-[#244855]/70'}`} />
+                            <Users className={`w-4 h-4 ${isMarketing ? 'text-[#006BFF]/70' : 'text-[#1A1A2E]/70'}`} />
                             <span className="text-[13px] font-medium">
                               {workshop.maxSeats ? `${workshop.maxSeats} seats max` : 'Unlimited seats'}
                             </span>
@@ -3047,7 +3039,7 @@ export default function TutorDashboardPage() {
                         </div>
                       </div>
                       <div className={`p-4 border-t flex items-center justify-between transition-colors ${
-                        isMarketing ? 'bg-[#E64833]/5 border-[#E64833]/10' : 'p-4 border-t border-[#F3F4F6] bg-[#FDFCFB] group-hover:bg-[#F3F4F6]'
+                        isMarketing ? 'bg-[#006BFF]/5 border-[#006BFF]/10' : 'p-4 border-t border-[#F3F4F6] bg-[#FDFCFB] group-hover:bg-[#F3F4F6]'
                       }`}>
                         <div className={`text-[12px] font-black flex items-center gap-1.5 ${isMarketing ? 'text-[#E64833]' : 'text-[#244855]'}`}>
                           View Leads & Details <ExternalLink className="w-3.5 h-3.5" />
