@@ -8,7 +8,6 @@ import { useTutorDashboard } from "@/contexts/TutorDashboardContext";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -35,6 +34,11 @@ type Registration = {
   questions_snapshot?: unknown;
   answersJson?: unknown;
   answers_json?: unknown;
+};
+
+type Cohort = {
+  cohortId: string;
+  name: string;
 };
 
 type QuestionAnswer = {
@@ -186,12 +190,11 @@ function TutorOnboardingContent() {
     courses,
     coursesLoading,
     selectedCourseId,
-    handleCourseSelect,
+    selectedCohortId,
   } = useTutorDashboard();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
-  const [selectedOfferingId, setSelectedOfferingId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("pending");
   const [selectedReg, setSelectedReg] = useState<Registration | null>(null);
 
@@ -200,15 +203,12 @@ function TutorOnboardingContent() {
     isLoading: registrationsLoading,
     isFetching: registrationsFetching,
   } = useQuery<{ offerings: Offering[]; registrations: Registration[] }>({
-    queryKey: ["onboarding-registrations", selectedCourseId, selectedOfferingId],
+    queryKey: ["onboarding-registrations", selectedCourseId],
     enabled: !!selectedCourseId && isTutorOrAdmin,
     placeholderData: (previous) => previous,
     staleTime: 15000,
     queryFn: async () => {
       const params = new URLSearchParams({ programType: "cohort" });
-      if (selectedOfferingId) {
-        params.set("offeringId", selectedOfferingId);
-      }
       const response = await apiRequest(
         "GET",
         `/api/tutors/${selectedCourseId}/registrations?${params.toString()}`,
@@ -235,18 +235,8 @@ function TutorOnboardingContent() {
   const approvedCount = normalizedRegs.filter((reg) => reg.status === "approved").length;
   const rejectedCount = normalizedRegs.filter((reg) => reg.status === "rejected").length;
 
-  useEffect(() => {
-    if (!selectedOfferingId && offerings.length > 0) {
-      setSelectedOfferingId(offerings[0]?.offeringId ?? null);
-      return;
-    }
-    if (selectedOfferingId && offerings.length > 0 && !offerings.some((o) => o.offeringId === selectedOfferingId)) {
-      setSelectedOfferingId(offerings[0]?.offeringId ?? null);
-    }
-  }, [offerings, selectedOfferingId]);
-
   const statusMutation = useMutation({
-    mutationFn: async ({ regId, status, offeringId }: { regId: string; status: "approved" | "rejected"; offeringId: string }) => {
+    mutationFn: async ({ regId, status }: { regId: string; status: "approved" | "rejected" }) => {
       const response = await apiRequest(
         "PATCH",
         `/api/tutors/${selectedCourseId}/registrations/${regId}`,
@@ -256,7 +246,7 @@ function TutorOnboardingContent() {
       return response.json();
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["onboarding-registrations", selectedCourseId, selectedOfferingId] });
+      queryClient.invalidateQueries({ queryKey: ["onboarding-registrations", selectedCourseId] });
       toast({
         title: variables.status === "approved" ? "Student onboarded" : "Registration rejected",
       });
@@ -271,7 +261,25 @@ function TutorOnboardingContent() {
     },
   });
 
-  const selectedOfferingLabel = offerings.find((o) => o.offeringId === selectedOfferingId)?.title ?? "Select cohort";
+  const selectedOfferingLabel = offerings.length > 0 ? "All cohort offerings" : "No cohort offerings";
+
+  const { data: cohortsData } = useQuery<{ cohorts: Cohort[] }>({
+    queryKey: ["tutor-cohorts", selectedCourseId],
+    enabled: !!selectedCourseId && isTutorOrAdmin,
+    placeholderData: (previous) => previous,
+    staleTime: 30000,
+    queryFn: async () => {
+      const response = await apiRequest(
+        "GET",
+        `/api/tutors/${selectedCourseId}/cohorts`,
+        undefined,
+        headers ? { headers } : undefined
+      );
+      return response.json();
+    },
+  });
+  const selectedCohortName =
+    cohortsData?.cohorts?.find((cohort) => cohort.cohortId === selectedCohortId)?.name ?? "All cohorts";
 
   return (
     <>
@@ -282,31 +290,16 @@ function TutorOnboardingContent() {
             <h1 className="mt-2 text-2xl font-semibold text-slate-900">Student Onboarding</h1>
             <p className="mt-1 text-sm text-slate-500">Review new registrations and approve or reject onboarding.</p>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Select value={selectedCourseId ?? undefined} onValueChange={handleCourseSelect}>
-              <SelectTrigger className="w-full min-w-[200px] bg-white">
-                <SelectValue placeholder={coursesLoading ? "Loading courses..." : "Select course"} />
-              </SelectTrigger>
-              <SelectContent>
-                {courses.map((course) => (
-                  <SelectItem key={course.courseId} value={course.courseId}>
-                    {course.title}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={selectedOfferingId ?? undefined} onValueChange={(value) => setSelectedOfferingId(value)}>
-              <SelectTrigger className="w-full min-w-[220px] bg-white">
-                <SelectValue placeholder={registrationsLoading ? "Loading cohorts..." : "Select cohort"} />
-              </SelectTrigger>
-              <SelectContent>
-                {offerings.map((offering) => (
-                  <SelectItem key={offering.offeringId} value={offering.offeringId}>
-                    {offering.title}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest">
+              Course: {selectedCourseId ? courses.find((course) => course.courseId === selectedCourseId)?.title ?? "—" : "—"}
+            </Badge>
+            <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest">
+              Program: Cohort
+            </Badge>
+            <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest">
+              Cohort: {selectedCohortName}
+            </Badge>
             <Button variant="outline" onClick={() => setLocation("/tutors/command-center")}>
               Back to Command Center
             </Button>
@@ -431,12 +424,11 @@ function TutorOnboardingContent() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                disabled={statusMutation.isPending || reg.status !== "pending" || !selectedOfferingId}
+                                disabled={statusMutation.isPending || reg.status !== "pending" || !selectedCourseId}
                                 onClick={() =>
                                   statusMutation.mutate({
                                     regId: reg.registrationId,
                                     status: "rejected",
-                                    offeringId: reg.offeringId || selectedOfferingId!,
                                   })
                                 }
                               >
@@ -444,12 +436,11 @@ function TutorOnboardingContent() {
                               </Button>
                               <Button
                                 size="sm"
-                                disabled={statusMutation.isPending || reg.status !== "pending" || !selectedOfferingId}
+                                disabled={statusMutation.isPending || reg.status !== "pending" || !selectedCourseId}
                                 onClick={() =>
                                   statusMutation.mutate({
                                     regId: reg.registrationId,
                                     status: "approved",
-                                    offeringId: reg.offeringId || selectedOfferingId!,
                                   })
                                 }
                               >
@@ -491,12 +482,11 @@ function TutorOnboardingContent() {
                           <Button
                             size="sm"
                             variant="outline"
-                            disabled={statusMutation.isPending || reg.status !== "pending" || !selectedOfferingId}
+                            disabled={statusMutation.isPending || reg.status !== "pending" || !selectedCourseId}
                             onClick={() =>
                               statusMutation.mutate({
                                 regId: reg.registrationId,
                                 status: "rejected",
-                                offeringId: reg.offeringId || selectedOfferingId!,
                               })
                             }
                           >
@@ -504,12 +494,11 @@ function TutorOnboardingContent() {
                           </Button>
                           <Button
                             size="sm"
-                            disabled={statusMutation.isPending || reg.status !== "pending" || !selectedOfferingId}
+                            disabled={statusMutation.isPending || reg.status !== "pending" || !selectedCourseId}
                             onClick={() =>
                               statusMutation.mutate({
                                 regId: reg.registrationId,
                                 status: "approved",
-                                offeringId: reg.offeringId || selectedOfferingId!,
                               })
                             }
                           >
@@ -566,12 +555,11 @@ function TutorOnboardingContent() {
               <div className="flex flex-col gap-2 sm:flex-row">
                 <Button
                   variant="outline"
-                  disabled={statusMutation.isPending || !selectedOfferingId}
+                  disabled={statusMutation.isPending || !selectedCourseId}
                   onClick={() =>
                     statusMutation.mutate({
                       regId: selectedReg.registrationId,
                       status: "rejected",
-                      offeringId: selectedReg.offeringId || selectedOfferingId!,
                     })
                   }
                 >
@@ -579,12 +567,11 @@ function TutorOnboardingContent() {
                   Reject
                 </Button>
                 <Button
-                  disabled={statusMutation.isPending || !selectedOfferingId}
+                  disabled={statusMutation.isPending || !selectedCourseId}
                   onClick={() =>
                     statusMutation.mutate({
                       regId: selectedReg.registrationId,
                       status: "approved",
-                      offeringId: selectedReg.offeringId || selectedOfferingId!,
                     })
                   }
                 >
