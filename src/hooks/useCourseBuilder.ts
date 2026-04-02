@@ -27,10 +27,16 @@ export const useCourseBuilder = (complexity: string) => {
     const finalQuizSub: SubModule = {
       id: generateId(),
       title: 'Module Final Assessment',
-      type: 'quiz',
+      type: 'learning',
       isModuleQuiz: true,
-      content: [],
-      quizData: { questions: [] }
+      content: [
+        {
+          id: generateId(),
+          type: 'quiz',
+          title: 'Final Assessment',
+          content: JSON.stringify({ questions: [] })
+        }
+      ]
     };
     const newModule: Module = {
       id: generateId(),
@@ -44,16 +50,22 @@ export const useCourseBuilder = (complexity: string) => {
     setModules(prev => prev.filter(m => m.id !== id));
   };
 
-  const addSubModule = (moduleId: string, type: "learning" | "quiz", isModuleQuiz: boolean = false) => {
+  const addSubModule = (moduleId: string, type: "learning", isModuleQuiz: boolean = false) => {
     setModules(prev => prev.map(mod => {
       if (mod.id !== moduleId) return mod;
       const newSub: SubModule = {
         id: generateId(),
-        title: type === 'learning' ? 'New Material' : (isModuleQuiz ? 'Module Final Assessment' : 'Lesson Quiz'),
-        type,
+        title: isModuleQuiz ? 'Module Final Assessment' : 'New Material',
+        type: 'learning',
         isModuleQuiz,
-        content: [],
-        quizData: type === 'quiz' ? { questions: [] } : undefined
+        content: isModuleQuiz ? [
+          {
+            id: generateId(),
+            type: 'quiz',
+            title: 'Assessment',
+            content: JSON.stringify({ questions: [] })
+          }
+        ] : []
       };
       const finalQuizIndex = mod.subModules.findIndex(s => s.isModuleQuiz);
       let newSubModules;
@@ -128,7 +140,32 @@ export const useCourseBuilder = (complexity: string) => {
       ...m,
       subModules: m.subModules.map(s => ({
         ...s,
-        content: s.content.map(b => b.id === blockId ? { ...b, assetId: asset?.id || null } : b)
+        content: s.content.map(b => {
+          if (b.id !== blockId) return b;
+          
+          if (b.type === 'material' && asset?.type === 'image') {
+            let sections: any[] = [];
+            try {
+              if (b.content) {
+                const parsed = JSON.parse(b.content);
+                if (Array.isArray(parsed)) sections = parsed;
+                else sections = [{ id: 'legacy', type: 'text', value: b.content }];
+              }
+            } catch (e) {
+              if (b.content) sections = [{ id: 'legacy', type: 'text', value: b.content }];
+            }
+            
+            const newSection = {
+              id: Math.random().toString(36).substring(2, 9),
+              type: 'image',
+              assetId: asset.id
+            };
+            
+            return { ...b, content: JSON.stringify([...sections, newSection]) };
+          }
+          
+          return { ...b, assetId: asset?.id || null };
+        })
       }))
     })));
   };
@@ -168,6 +205,22 @@ export const useCourseBuilder = (complexity: string) => {
     })));
   };
 
+  const moveBlock = (subModuleId: string, blockId: string, direction: 'up' | 'down') => {
+    setModules(prev => prev.map(m => ({
+      ...m,
+      subModules: m.subModules.map(s => {
+        if (s.id !== subModuleId) return s;
+        const newContent = [...s.content];
+        const index = newContent.findIndex(b => b.id === blockId);
+        if (index === -1) return s;
+        const targetIndex = direction === 'up' ? index - 1 : index + 1;
+        if (targetIndex < 0 || targetIndex >= newContent.length) return s;
+        [newContent[index], newContent[targetIndex]] = [newContent[targetIndex], newContent[index]];
+        return { ...s, content: newContent };
+      })
+    })));
+  };
+
   return {
     modules,
     setModules,
@@ -189,6 +242,7 @@ export const useCourseBuilder = (complexity: string) => {
     linkAsset,
     updateQuizData,
     updateBlockContent,
-    updateBlockTitle
+    updateBlockTitle,
+    moveBlock
   };
 };

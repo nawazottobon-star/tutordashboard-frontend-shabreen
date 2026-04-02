@@ -27,12 +27,12 @@ import { MOCK_ASSETS, MOCK_COURSE_FEEDBACK } from "./mockData";
 import { Asset } from "./types";
 
 // UI Components
-import { Header } from "./Header";
-import { Sidebar } from "./Sidebar";
-import { CanvasWorkspace } from "./CanvasWorkspace";
-import { MediaLibrary } from "./MediaLibrary";
-import { DraggableResourceCard } from "./DraggableResourceCard";
-import { AuditLogSidebar } from "./AuditLogSidebar";
+import { Header } from "@/components/content-management/Header";
+import { Sidebar } from "@/components/content-management/Sidebar";
+import { CanvasWorkspace } from "@/components/content-management/CanvasWorkspace";
+import { MediaLibrary } from "@/components/content-management/MediaLibrary";
+import { DraggableResourceCard } from "@/components/content-management/DraggableResourceCard";
+import { AuditLogSidebar } from "@/components/content-management/AuditLogSidebar";
 
 export default function CourseBuilderIDE({ params }: { params: { courseId: string } }) {
   const [, setLocation] = useLocation();
@@ -59,7 +59,8 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
     linkAsset,
     updateQuizData,
     updateBlockContent,
-    updateBlockTitle
+    updateBlockTitle,
+    moveBlock
   } = useCourseBuilder(complexity);
 
   // Panel Refs
@@ -169,10 +170,10 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
           });
           return;
         }
-        if (targetBlock.type === "material" && asset.type !== "document") {
+        if (targetBlock.type === "material" && asset.type !== "document" && asset.type !== "image") {
           toast({
             title: "Type Mismatch",
-            description: "Material blocks only accept document assets.",
+            description: "Material blocks accept documents and image assets.",
             variant: "destructive"
           });
           return;
@@ -290,6 +291,7 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
                  updateQuizData={updateQuizData}
                  addContentBlock={addContentBlock}
                  updateBlockTitle={updateBlockTitle}
+                 moveBlock={moveBlock}
                  viewMode={viewMode}
                  allAssets={allAssets}
                  setLocalAssets={setLocalAssets}
@@ -333,6 +335,14 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
                   autoPlay 
                   className="w-full h-full object-contain"
                 />
+              ) : previewAsset?.type === "image" ? (
+                <div className="w-full h-full flex items-center justify-center p-12 bg-[#0D0D0D]/50 backdrop-blur-md overflow-hidden">
+                  <img 
+                    src={previewAsset.url} 
+                    alt={previewAsset.title}
+                    className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl animate-in zoom-in-95 duration-300"
+                  />
+                </div>
               ) : (previewAsset?.type === "slides" || previewAsset?.type === "document") ? (
                 <iframe 
                   src={previewAsset.url.startsWith('blob:') ? previewAsset.url : `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(previewAsset.url)}`} 

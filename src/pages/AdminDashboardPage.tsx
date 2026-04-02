@@ -149,7 +149,6 @@ const AdminDashboardPage = () => {
             { name: 'Dashboard', icon: LayoutDashboard },
             { name: 'Applications', icon: ClipboardList },
             { name: 'Course Approval', icon: BookOpen },
-            { name: 'Content Management', icon: Activity },
             { name: 'Active Tutors', icon: UserCheck },
             { name: 'Students', icon: Users },
             { name: 'Analytics', icon: TrendingUp },
@@ -440,7 +439,7 @@ const AdminDashboardPage = () => {
                 </div>
               </div>
             </div>
-          ) : activeTab === 'Course Approval' || activeTab === 'Content Management' ? (
+          ) : activeTab === 'Course Approval' ? (
             <CourseApprovalGrid />
           ) : (
             <div className="h-full flex flex-col items-center justify-center py-20">

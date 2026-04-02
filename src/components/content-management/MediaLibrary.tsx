@@ -19,7 +19,8 @@ import {
   Eye,
   Plus,
   MoreVertical,
-  Trash2
+  Trash2,
+  Image as ImageIcon
 } from "lucide-react";
 import { Asset } from "./types";
 import {
@@ -28,7 +29,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { DraggableResourceCard } from "./DraggableResourceCard";
+import { DraggableResourceCard } from "@/components/content-management/DraggableResourceCard";
 import { useToast } from "@/hooks/use-toast";
 
 export function MediaLibrary({ 
@@ -42,7 +43,7 @@ export function MediaLibrary({
   assets: Asset[], 
   setLocalAssets: React.Dispatch<React.SetStateAction<Asset[]>>,
   activeSubModuleId: string | null, 
-  addContentBlock: (type: 'video' | 'material' | 'slides', asset: Asset) => void,
+  addContentBlock: (type: 'video' | 'material' | 'slides' | 'image', asset: Asset) => void,
   setPreviewAsset: (asset: Asset | null) => void,
   viewMode?: "edit" | "preview"
 }) {
@@ -72,7 +73,7 @@ export function MediaLibrary({
       const filesArray = Array.from(e.target.files);
       const newAssets: Asset[] = filesArray.map(file => {
         const type: Asset["type"] = file.type.includes("video") || file.name.toLowerCase().endsWith(".mp4") ? "video" 
-              : (file.name.toLowerCase().endsWith(".pdf") || file.name.toLowerCase().endsWith(".doc") ? "document" : "slides");
+              : (file.name.toLowerCase().endsWith(".pdf") || file.name.toLowerCase().endsWith(".doc") ? "document" : (file.type.includes("image") ? "image" : "slides"));
         
         return {
           id: `upload-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
@@ -131,6 +132,7 @@ export function MediaLibrary({
                  { id: "video", icon: FileVideo, label: "Video" },
                  { id: "document", icon: FileTextIcon, label: "Docs" },
                  { id: "slides", icon: LayoutIcon, label: "PPT" },
+                 { id: "image", icon: ImageIcon, label: "Images" },
                ].map((tab) => (
                  <button
                    key={tab.id}
@@ -216,7 +218,7 @@ export function MediaLibrary({
                   });
                   return;
                 }
-                const blockType = asset.type === 'video' ? 'video' : (asset.type === 'document' ? 'material' : 'slides');
+                const blockType = asset.type === 'video' ? 'video' : (asset.type === 'document' ? 'material' : (asset.type === 'image' ? 'image' : 'slides'));
                 addContentBlock(blockType, asset);
               }}
               onDelete={asset.source !== "tutor" ? deleteAsset : undefined}

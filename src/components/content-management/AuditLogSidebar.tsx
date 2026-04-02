@@ -54,8 +54,8 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({ isOpen, onClos
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "msg_1",
-      sender: "Admin",
-      text: "Please address these issues before we go live:",
+      sender: "Tutor",
+      text: "Drafting the initial audit tasks for this course:",
       type: "request_edit",
       tasks: [
         { id: 101, text: "Update thumbnail for Module 2", completed: true, verified: true },
@@ -143,8 +143,8 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({ isOpen, onClos
       id: `msg_${Date.now()}`,
       sender: currentPersona, 
       text: newMessage,
-      type: tasksToSubmit.length > 0 ? "request_edit" : "standard",
-      tasks: tasksToSubmit.length > 0 ? tasksToSubmit.map((t, i) => ({
+      type: (tasksToSubmit.length > 0 && currentPersona === "Tutor") ? "request_edit" : "standard",
+      tasks: (tasksToSubmit.length > 0 && currentPersona === "Tutor") ? tasksToSubmit.map((t, i) => ({
         id: Date.now() + i,
         text: t,
         completed: false,

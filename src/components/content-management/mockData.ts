@@ -5,6 +5,26 @@ export const MOCK_ASSETS: Asset[] = [
   { id: '1', title: 'React Hooks Intro', size: '45MB', type: 'video', url: 'https://www.w3schools.com/html/mov_bbb.mp4', source: 'tutor', uploadedBy: 'Tutor Sarah', createdAt: '2026-03-20T10:30:00Z' },
   { id: '2', title: 'Full Syllabus PDF', size: '1.2MB', type: 'document', url: 'https://www.learningcontainer.com/wp-content/uploads/2019/09/sample-pdf-file.pdf', source: 'tutor', uploadedBy: 'Tutor Sarah', createdAt: '2026-03-21T09:15:00Z' },
   { id: '3', title: 'Advanced patterns', size: '8.5MB', type: 'slides', url: 'https://scholar.harvard.edu/files/tanya_monestier/files/sample_powerpoint_presentation.pptx', source: 'tutor', uploadedBy: 'Tutor Sarah', createdAt: '2026-03-22T14:45:00Z' },
+  {
+    id: "img-1",
+    title: "Lesson Diagram.png",
+    type: "image",
+    size: "1.2MB",
+    url: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=2070&auto=format&fit=crop",
+    source: "cm",
+    uploadedBy: "Admin Alex",
+    createdAt: "2024-03-20T10:00:00Z"
+  },
+  {
+    id: "img-2",
+    title: "Project Overview Cover.jpg",
+    type: "image",
+    size: "2.5MB",
+    url: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=2015&auto=format&fit=crop",
+    source: "tutor",
+    uploadedBy: "Tutor Sarah",
+    createdAt: "2024-03-21T09:30:00Z"
+  },
   
   // CM Uploads (Team Pool)
   { id: 'cm_1', title: 'Branded Slide Deck v2', size: '12MB', type: 'slides', url: 'https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-pptx-file.pptx', source: 'cm', uploadedBy: 'Admin Alex', createdAt: '2026-03-28T11:00:00Z' },
@@ -24,14 +44,6 @@ export const INITIAL_MODULES: Module[] = [
         title: "State & Props",
         type: "learning",
         content: []
-      },
-      {
-        id: "s2",
-        title: "Lesson Quiz",
-        type: "quiz",
-        isModuleQuiz: false,
-        content: [],
-        quizData: { questions: [] }
       },
       {
         id: "s3",

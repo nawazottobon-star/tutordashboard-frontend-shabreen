@@ -1,20 +1,21 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { Video, Presentation, HelpCircle, FileVideo, Type, Layout as LayoutIcon, FileText as FileTextIcon, Trash2, CheckCircle2, X as XIcon, Bold, Italic, Heading1, List, Dna, Edit2, Check, AlertCircle, ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
+import { Video, Presentation, HelpCircle, FileVideo, Type, Layout as LayoutIcon, FileText as FileTextIcon, Trash2, CheckCircle2, X as XIcon, Bold, Italic, Heading1, List, Dna, Edit2, Check, AlertCircle, ArrowLeft, ArrowRight, ChevronRight, CheckSquare, Plus, PlusCircle, Image as ImageIcon } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 
-import { ContentBlock, Asset } from "./types";
+import { ContentBlock, Asset, MaterialSection, MaterialSectionType } from "./types";
 import { colorSchema, MOCK_ASSETS } from "./mockData";
 import { SwiperSlider } from "@/components/ui/SwiperSlider";
-import { QuizModuleEditor } from "./QuizModuleEditor";
+import { QuizModuleEditor } from "@/components/content-management/QuizModuleEditor";
+import { SimulationEditor } from "@/components/content-management/SimulationEditor";
 import { useToast } from "@/hooks/use-toast";
 
 const studyMarkdownComponents: any = {
@@ -50,111 +51,196 @@ const studyMarkdownComponents: any = {
   em: (props: any) => <em className="italic text-[#374151]" {...props} />,
 };
 
-function MaterialEditor({ block, updateBlockContent, blockModes, setBlockModes, viewMode = "edit" }: any) {
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+function MaterialEditor({ block, updateBlockContent, blockModes, setBlockModes, viewMode = "edit", allAssets, setLocalAssets, linkAsset }: any) {
   const isPreview = viewMode === "preview" || blockModes[block.id] === "preview";
 
-  const applyFormat = (prefix: string, suffix: string = "", placeholder: string = "text") => {
-    if (viewMode === "preview") return;
-    const textarea = textareaRef.current;
-    if (!textarea) return;
+  const sections: MaterialSection[] = useMemo(() => {
+    if (!block.content) return [];
+    try {
+      const parsed = JSON.parse(block.content);
+      if (Array.isArray(parsed)) return parsed;
+      return [{ id: "legacy-text", type: "text", value: block.content }];
+    } catch (e) {
+      return [{ id: "legacy-text", type: "text", value: block.content }];
+    }
+  }, [block.content]);
 
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const currentText = block.content || "";
-    const selectedText = currentText.substring(start, end) || placeholder;
+  const saveSections = (newSections: MaterialSection[]) => {
+    updateBlockContent(block.id, JSON.stringify(newSections));
+  };
 
-    const newText =
-      currentText.substring(0, start) +
-      prefix + selectedText + suffix +
-      currentText.substring(end);
+  const addSection = (type: MaterialSectionType) => {
+    const newSection: MaterialSection = {
+      id: Math.random().toString(36).substring(2, 9),
+      type,
+      value: type === "text" ? "" : undefined,
+      assetId: null
+    };
+    saveSections([...sections, newSection]);
+  };
 
-    updateBlockContent(block.id, newText);
+  const updateSection = (id: string, updates: Partial<MaterialSection>) => {
+    saveSections(sections.map(s => s.id === id ? { ...s, ...updates } : s));
+  };
 
-    // Restore focus and selection
-    setTimeout(() => {
-      textarea.focus();
-      const newSelectionStart = start + prefix.length;
-      const newSelectionEnd = newSelectionStart + selectedText.length;
-      textarea.setSelectionRange(newSelectionStart, newSelectionEnd);
-    }, 0);
+  const deleteSection = (id: string) => {
+    saveSections(sections.filter(s => s.id !== id));
+  };
+
+  const moveSection = (index: number, direction: 'up' | 'down') => {
+    const newSections = [...sections];
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= newSections.length) return;
+    [newSections[index], newSections[targetIndex]] = [newSections[targetIndex], newSections[index]];
+    saveSections(newSections);
   };
 
   return (
-    <div className={cn("space-y-4", viewMode === "edit" ? "mt-6" : "mt-0")}>
-      {viewMode === "edit" && (
-        <div className="flex items-center justify-between bg-white/60 backdrop-blur-sm p-2 rounded-2xl border border-[#1E3A47]/5">
-          <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" className="w-9 h-9 rounded-xl hover:bg-white text-[#1E3A47]" onClick={() => applyFormat("**", "**", "bold")}>
-              <Bold className="w-4 h-4" />
-            </Button>
-            <Button variant="ghost" size="icon" className="w-9 h-9 rounded-xl hover:bg-white text-[#1E3A47]" onClick={() => applyFormat("*", "*", "italic")}>
-              <Italic className="w-4 h-4" />
-            </Button>
-            <Button variant="ghost" size="icon" className="w-9 h-9 rounded-xl hover:bg-white text-[#1E3A47]" onClick={() => applyFormat("\n# ", "", "Heading")}>
-              <Heading1 className="w-4 h-4" />
-            </Button>
-            <Button variant="ghost" size="icon" className="w-9 h-9 rounded-xl hover:bg-white text-[#1E3A47]" onClick={() => applyFormat("\n- ", "", "list item")}>
-              <List className="w-4 h-4" />
-            </Button>
-            <div className="w-px h-5 bg-[#1E3A47]/10 mx-2" />
-            {["#B24531", "#1E3A47", "#D97706", "#059669"].map(cp => (
+    <div className={cn("space-y-6", viewMode === "edit" ? "mt-6" : "mt-0")}>
+      {!isPreview ? (
+        <>
+          {sections.map((section, idx) => (
+            <div key={section.id} className="group/section relative bg-white/40 border border-[#1E3A47]/10 rounded-[2rem] p-6 transition-all hover:border-[#B24531]/20 hover:shadow-xl hover:shadow-[#B24531]/5">
+              <div className="absolute -left-3 top-1/2 -translate-y-1/2 flex flex-col gap-1 opacity-0 group-hover/section:opacity-100 transition-opacity">
+                <button onClick={() => moveSection(idx, 'up')} disabled={idx === 0} className="w-8 h-8 rounded-full bg-white shadow-md flex items-center justify-center text-[#1E3A47]/40 hover:text-[#B24531] disabled:opacity-30">
+                  <ArrowLeft className="w-4 h-4 rotate-90" />
+                </button>
+                <button onClick={() => moveSection(idx, 'down')} disabled={idx === sections.length - 1} className="w-8 h-8 rounded-full bg-white shadow-md flex items-center justify-center text-[#1E3A47]/40 hover:text-[#B24531] disabled:opacity-30">
+                  <ArrowRight className="w-4 h-4 rotate-90" />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <div className={cn(
+                    "w-8 h-8 rounded-lg flex items-center justify-center",
+                    section.type === "text" ? "bg-blue-50 text-blue-500" : "bg-indigo-50 text-indigo-500"
+                  )}>
+                    {section.type === "text" ? <Type className="w-4 h-4" /> : <ImageIcon className="w-4 h-4" />}
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-[#1E3A47]/40">{section.type} Section</span>
+                </div>
+                <button onClick={() => deleteSection(section.id)} className="p-2 text-red-300 hover:text-red-500 transition-colors opacity-0 group-hover/section:opacity-100">
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+
+              {section.type === "text" ? (
+                <textarea
+                  value={section.value || ""}
+                  onChange={(e) => updateSection(section.id, { value: e.target.value })}
+                  placeholder="Unleash the knowledge..."
+                  className="w-full min-h-[200px] p-0 bg-transparent border-none focus:ring-0 text-base font-medium resize-none leading-relaxed text-[#1E3A47]"
+                />
+              ) : (
+                <div className="space-y-4">
+                  {!section.assetId ? (
+                    <label className="h-40 bg-white/60 border-2 border-dashed border-[#1E3A47]/10 rounded-2xl flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-[#B24531]/40 hover:bg-[#B24531]/5 transition-all group/sub-upload">
+                      <ImageIcon className="w-8 h-8 text-[#1E3A47]/20 group-hover/sub-upload:text-[#B24531] transition-colors" />
+                      <p className="text-[10px] font-black text-[#1E3A47]/40 uppercase tracking-widest">Click to upload or drag image here</p>
+                      <input
+                        type="file"
+                        className="hidden"
+                        accept="image/*"
+                        onChange={(e) => {
+                          if (e.target.files?.[0]) {
+                            const file = e.target.files[0];
+                            const newAsset: Asset = { 
+                              id: `native-${Date.now()}`, 
+                              title: file.name, 
+                              type: 'image', 
+                              size: `${(file.size / (1024 * 1024)).toFixed(1)}MB`, 
+                              url: URL.createObjectURL(file), 
+                              source: 'local', 
+                              createdAt: new Date().toISOString() 
+                            };
+                            setLocalAssets((prev: Asset[]) => [...prev, newAsset]);
+                            updateSection(section.id, { assetId: newAsset.id });
+                          }
+                        }}
+                      />
+                    </label>
+                  ) : (
+                    <div className="relative rounded-2xl overflow-hidden group/internal-img border border-[#1E3A47]/5">
+                      <img 
+                        src={allAssets.find((a: Asset) => a.id === section.assetId)?.url} 
+                        className="w-full h-auto max-h-[400px] object-contain bg-white"
+                        alt="Section Image"
+                      />
+                      <button 
+                        onClick={() => updateSection(section.id, { assetId: null })}
+                        className="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/40 text-white flex items-center justify-center opacity-0 group-hover/internal-img:opacity-100 hover:bg-black/60 transition-all"
+                      >
+                        <XIcon className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+
+          <div className="flex items-center gap-4 p-4 border-2 border-dashed border-[#1E3A47]/5 rounded-[2rem] bg-[#1E3A47]/[0.02] justify-center transition-all hover:bg-[#1E3A47]/[0.05] hover:border-[#1E3A47]/10">
+            <button onClick={() => addSection('text')} className="flex items-center gap-2 px-6 py-3 bg-white rounded-2xl shadow-sm text-[#1E3A47] hover:text-[#B24531] transition-all hover:shadow-md active:scale-95">
+              <PlusCircle className="w-4 h-4" />
+              <span className="text-[10px] font-black uppercase tracking-widest">Add Text Section</span>
+            </button>
+            <button onClick={() => addSection('image')} className="flex items-center gap-2 px-6 py-3 bg-white rounded-2xl shadow-sm text-[#1E3A47] hover:text-[#B24531] transition-all hover:shadow-md active:scale-95">
+              <PlusCircle className="w-4 h-4" />
+              <span className="text-[10px] font-black uppercase tracking-widest">Add Image Section</span>
+            </button>
+          </div>
+
+          <div className="flex justify-center mt-8">
+            <div className="flex bg-[#1E3A47]/5 p-1 rounded-xl">
               <button
-                key={cp}
-                onClick={() => applyFormat(`<span style="color: ${cp}">`, '</span>', 'colored text')}
-                className="w-5 h-5 rounded-full border-2 border-white hover:scale-125 transition-all shadow-sm"
-                style={{ backgroundColor: cp }}
-              />
-            ))}
+                onClick={() => setBlockModes((prev: any) => ({ ...prev, [block.id]: "preview" }))}
+                className="px-8 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest text-[#B24531] hover:bg-[#B24531] hover:text-white transition-all outline outline-2 outline-[#B24531]/20"
+              >
+                Preview Compound Block
+              </button>
+            </div>
           </div>
-          <div className="flex bg-[#1E3A47]/5 p-1 rounded-xl">
-            <button
-              onClick={() => setBlockModes((prev: any) => ({ ...prev, [block.id]: "edit" }))}
-              className={cn(
-                "px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all",
-                (blockModes[block.id] || "edit") === "edit" ? "bg-white text-[#1E3A47] shadow-lg shadow-[#1E3A47]/5" : "text-[#1E3A47]/40 hover:text-[#1E3A47]"
+        </>
+      ) : (
+        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          {sections.map(section => (
+            <div key={section.id} className="last:mb-0">
+              {section.type === "text" ? (
+                <div className="prose prose-slate prose-headings:font-black prose-headings:tracking-tighter prose-p:text-[#1E3A47]/80 prose-p:leading-[1.8] max-w-none transition-all">
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
+                    rehypePlugins={[rehypeRaw, rehypeSanitize]}
+                    components={studyMarkdownComponents}
+                  >
+                    {section.value || ""}
+                  </ReactMarkdown>
+                </div>
+              ) : section.assetId && (
+                <div className="rounded-[2.5rem] overflow-hidden shadow-2xl shadow-[#1E3A47]/10 border border-[#1E3A47]/5 bg-white">
+                  <img 
+                    src={allAssets?.find((a: Asset) => a.id === section.assetId)?.url} 
+                    className="w-full h-auto object-contain max-h-[800px]"
+                    alt="Lesson Media"
+                  />
+                </div>
               )}
-            >
-              Draft
-            </button>
-            <button
-              onClick={() => setBlockModes((prev: any) => ({ ...prev, [block.id]: "preview" }))}
-              className={cn(
-                "px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all",
-                blockModes[block.id] === "preview" ? "bg-white text-[#1E3A47] shadow-lg shadow-[#1E3A47]/5" : "text-[#1E3A47]/40 hover:text-[#1E3A47]"
-              )}
-            >
-              Final
-            </button>
-          </div>
+            </div>
+          ))}
+          {viewMode === "edit" && (
+            <div className="flex justify-center pt-8 border-t border-[#1E3A47]/5">
+              <Button 
+                variant="ghost" 
+                onClick={() => setBlockModes((prev: any) => ({ ...prev, [block.id]: "edit" }))}
+                className="text-[10px] font-black uppercase tracking-widest text-[#1E3A47]/40 hover:text-[#B24531]"
+              >
+                <Edit2 className="w-3 h-3 mr-2" />
+                Back to Editor
+              </Button>
+            </div>
+          )}
         </div>
       )}
-
-      <div className={cn("relative", !isPreview ? "min-h-[250px]" : "min-h-0")}>
-        {!isPreview ? (
-          <textarea
-            ref={textareaRef}
-            value={block.content || ""}
-            onChange={(e) => updateBlockContent(block.id, e.target.value)}
-            placeholder="Unleash the knowledge..."
-            className="w-full min-h-[350px] p-8 bg-white/80 rounded-3xl border-none focus:ring-2 focus:ring-[#B24531]/20 text-base font-medium resize-none shadow-inner leading-relaxed text-[#1E3A47]"
-          />
-        ) : (
-          <div className={cn(
-            "w-full overflow-auto prose prose-slate prose-headings:font-black prose-headings:tracking-tighter prose-p:text-[#1E3A47]/80 prose-p:leading-[1.8] max-w-none transition-all rounded-3xl",
-            viewMode === "preview"
-              ? "p-6 border-none shadow-none bg-white min-h-0 mt-4"
-              : "p-10 lg:p-14 bg-white border border-[#1E3A47]/5 shadow-sm min-h-[350px]"
-          )}>
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              rehypePlugins={[rehypeRaw, [rehypeSanitize, colorSchema] as any]}
-            >
-              {block.content || "_Start typing to see the magic..._"}
-            </ReactMarkdown>
-          </div>
-        )}
-      </div>
     </div>
   );
 }
@@ -343,6 +429,7 @@ export function CanvasWorkspace({
   addContentBlock,
   updateBlockTitle,
   linkSlidesToSubModule,
+  moveBlock,
   viewMode = "edit",
   allAssets,
   setLocalAssets
@@ -395,7 +482,7 @@ export function CanvasWorkspace({
     e.stopPropagation();
   };
 
-  const handleNativeDrop = (e: React.DragEvent, dropzoneType: "video" | "slides" | "canvas") => {
+  const handleNativeDrop = (e: React.DragEvent, dropzoneType: "video" | "slides" | "canvas" | "image") => {
     e.preventDefault();
     e.stopPropagation();
 
@@ -410,12 +497,14 @@ export function CanvasWorkspace({
       }
       const file = e.dataTransfer.files[0];
 
-      let assetType: "video" | "slides" | "document" = "document";
+      let assetType: "video" | "slides" | "document" | "image" = "document";
       const name = file.name.toLowerCase();
       if (file.type.includes("video") || name.endsWith(".mp4") || name.endsWith(".webm") || name.endsWith(".mov")) {
         assetType = "video";
       } else if (name.endsWith(".pdf") || name.endsWith(".ppt") || name.endsWith(".pptx")) {
         assetType = "slides";
+      } else if (file.type.includes("image") || name.endsWith(".png") || name.endsWith(".jpg") || name.endsWith(".jpeg") || name.endsWith(".gif") || name.endsWith(".svg")) {
+        assetType = "image";
       }
 
       const newAsset: Asset = {
@@ -451,7 +540,7 @@ export function CanvasWorkspace({
         }
         linkSlidesToSubModule(newAsset);
       } else {
-        const blockType = newAsset.type === "video" ? "video" : (newAsset.type === "document" ? "material" : "slides");
+        const blockType = newAsset.type === "video" ? "video" : (newAsset.type === "document" ? "material" : (newAsset.type === "image" ? "image" : "slides"));
         addContentBlock(blockType, newAsset);
       }
     }
@@ -464,7 +553,7 @@ export function CanvasWorkspace({
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       const file = e.dataTransfer.files[0];
 
-      let assetType: "video" | "slides" | "document" = "document";
+      let assetType: "video" | "slides" | "document" | "image" = "document";
       const name = file.name.toLowerCase();
       if (file.type.includes("video") || name.endsWith(".mp4") || name.endsWith(".webm") || name.endsWith(".mov")) {
         assetType = "video";
@@ -472,6 +561,8 @@ export function CanvasWorkspace({
         assetType = "slides";
       } else if (name.endsWith(".doc") || name.endsWith(".docx") || name.endsWith(".txt")) {
         assetType = "document";
+      } else if (file.type.includes("image") || name.endsWith(".png") || name.endsWith(".jpg") || name.endsWith(".jpeg") || name.endsWith(".gif") || name.endsWith(".svg")) {
+        assetType = "image";
       }
 
       if (block.type === "video" && assetType !== "video") {
@@ -490,10 +581,18 @@ export function CanvasWorkspace({
         });
         return;
       }
-      if (block.type === "material" && assetType !== "document") {
+      if (block.type === "material" && assetType !== "document" && assetType !== "image") {
         toast({
           title: "Type Mismatch",
-          description: "A Material block only accepts document files.",
+          description: "A Material block only accepts document or image files.",
+          variant: "destructive"
+        });
+        return;
+      }
+      if (block.type === "image" && assetType !== "image") {
+        toast({
+          title: "Type Mismatch",
+          description: "An Image block only accepts image files (PNG, JPG, SVG, GIF).",
           variant: "destructive"
         });
         return;
@@ -664,30 +763,75 @@ export function CanvasWorkspace({
                   viewMode === "preview" && "pt-4 border-none space-y-8"
                 )}>
                   {/* Learning Content Rendering */}
-                  {activeSubModule.type === "learning" && activeSubModule.content.map((block: ContentBlock) => (
-                    <DroppableContentBlock
-                      key={block.id}
-                      block={block}
-                      onNativeDrop={handleBlockNativeDrop}
-                    >
+                  {activeSubModule.type === "learning" && activeSubModule.content.map((block: ContentBlock, idx: number) => (
+                    <div key={block.id} className="relative group/global-block">
+                      {/* Left Reordering Rail */}
+                      {viewMode === "edit" && (
+                        <div className="absolute -left-12 top-0 bottom-0 w-8 flex flex-col items-center py-8 opacity-0 group-hover/global-block:opacity-100 transition-opacity">
+                          <div className="w-px h-full bg-gradient-to-b from-transparent via-[#B24531]/20 to-transparent absolute left-1/2 -translate-x-1/2" />
+                          <div className="flex flex-col gap-2 relative z-10">
+                            <button
+                              onClick={() => moveBlock(activeSubModule.id, block.id, "up")}
+                              disabled={idx === 0}
+                              className="w-8 h-8 rounded-full bg-white shadow-lg border border-[#1E3A47]/5 flex items-center justify-center text-[#1E3A47]/40 hover:text-[#B24531] disabled:opacity-20 transition-all hover:scale-110 active:scale-95"
+                            >
+                              <ArrowLeft className="w-4 h-4 rotate-90" />
+                            </button>
+                            <button
+                              onClick={() => moveBlock(activeSubModule.id, block.id, "down")}
+                              disabled={idx === activeSubModule.content.length - 1}
+                              className="w-8 h-8 rounded-full bg-white shadow-lg border border-[#1E3A47]/5 flex items-center justify-center text-[#1E3A47]/40 hover:text-[#B24531] disabled:opacity-20 transition-all hover:scale-110 active:scale-95"
+                            >
+                              <ArrowRight className="w-4 h-4 rotate-90" />
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      <DroppableContentBlock
+                        block={block}
+                        onNativeDrop={handleBlockNativeDrop}
+                      >
                       {viewMode === "preview" ? (
                         <div className={cn(
                           "transition-all",
                           block.type === "material" ? "prose prose-base max-w-none text-[#2c3e50] bg-white p-8 sm:p-12 rounded-[3rem] border border-[#e8e1d8] shadow-[0_20px_60px_rgba(0,0,0,0.08)]" : "space-y-4"
                         )}>
                           {block.type === "material" ? (
-                             <ReactMarkdown
-                               remarkPlugins={[remarkGfm]}
-                               rehypePlugins={[rehypeRaw, rehypeSanitize]}
-                               components={studyMarkdownComponents}
-                             >
-                               {block.content || ""}
-                             </ReactMarkdown>
+                             <div className="space-y-8">
+                               {((): MaterialSection[] => {
+                                 if (!block.content) return [];
+                                 try {
+                                   const parsed = JSON.parse(block.content);
+                                   return Array.isArray(parsed) ? parsed : [{ id: 'legacy', type: 'text', value: block.content }];
+                                 } catch (e) {
+                                   return [{ id: 'legacy', type: 'text', value: block.content }];
+                                 }
+                               })().map(section => (
+                                 <div key={section.id}>
+                                   {section.type === "text" ? (
+                                     <ReactMarkdown
+                                       remarkPlugins={[remarkGfm]}
+                                       rehypePlugins={[rehypeRaw, rehypeSanitize]}
+                                       components={studyMarkdownComponents}
+                                     >
+                                       {section.value || ""}
+                                     </ReactMarkdown>
+                                   ) : section.assetId && (
+                                     <div className="rounded-[2.5rem] overflow-hidden shadow-2xl shadow-[#1E3A47]/10 border border-[#1E3A47]/5 bg-white">
+                                       <img 
+                                         src={allAssets?.find((a: Asset) => a.id === section.assetId)?.url} 
+                                         className="w-full h-auto object-contain max-h-[800px]"
+                                         alt="Lesson Media"
+                                       />
+                                     </div>
+                                   )}
+                                 </div>
+                               ))}
+                             </div>
                           ) : (
                             <div className="space-y-4">
-                               {block.type !== "material" && (
-                                 <h4 className="font-black text-[#1E3A47] text-xl tracking-tight mb-4">{block.title}</h4>
-                               )}
+                               <h4 className="font-black text-[#1E3A47] text-xl tracking-tight mb-4">{block.title}</h4>
                                
                                {block.assetId && block.type === "video" && (
                                   <div className="aspect-video bg-black rounded-[2rem] overflow-hidden relative group/v shadow-lg border border-[#1E3A47]/5">
@@ -700,11 +844,41 @@ export function CanvasWorkspace({
                                   </div>
                                )}
 
+                               {block.type === "quiz" && (
+                                 <div className="mt-8">
+                                   <QuizModuleEditor
+                                     data={block.content ? JSON.parse(block.content) : { questions: [] }}
+                                     viewMode={viewMode}
+                                     onUpdate={(newData: any) => updateBlockContent(block.id, JSON.stringify(newData))}
+                                   />
+                                 </div>
+                               )}
+
                                {block.assetId && block.type === "slides" && (
                                   <SlidePlayer 
                                     asset={allAssets.find((a: Asset) => a.id === block.assetId) || { id: block.assetId, title: block.title, type: 'slides', url: '', size: '', createdAt: '', source: 'local' }} 
                                     viewMode={viewMode}
                                   />
+                               )}
+
+                               {block.assetId && block.type === "image" && (
+                                 <div className="mt-6 rounded-[2rem] overflow-hidden shadow-lg border border-[#1E3A47]/5 bg-white relative group/img">
+                                   <img 
+                                     src={allAssets.find((a: Asset) => a.id === block.assetId)?.url} 
+                                     alt={block.title}
+                                     className={cn(
+                                       "w-full h-auto object-contain max-h-[600px] transition-transform duration-500",
+                                       viewMode === 'preview' ? "hover:scale-105" : ""
+                                     )}
+                                   />
+                                   {viewMode === 'edit' && (
+                                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
+                                        <Button variant="outline" className="bg-white border-none text-[10px] font-black uppercase tracking-widest px-6" onClick={() => (window as any).setPreviewAsset(allAssets.find((a: Asset) => a.id === block.assetId))}>
+                                          Full Screen Preview
+                                        </Button>
+                                      </div>
+                                   )}
+                                 </div>
                                )}
 
                                {block.type === "simulation" && (
@@ -725,12 +899,14 @@ export function CanvasWorkspace({
                               block.type === "video" && "bg-amber-100 text-amber-600 shadow-amber-900/5",
                               block.type === "material" && "bg-blue-100 text-blue-600 shadow-blue-900/5",
                               block.type === "slides" && "bg-emerald-100 text-emerald-600 shadow-emerald-900/5",
-                              block.type === "simulation" && "bg-purple-100 text-purple-600 shadow-purple-900/5"
+                              block.type === "simulation" && "bg-purple-100 text-purple-600 shadow-purple-900/5",
+                              block.type === "image" && "bg-indigo-100 text-indigo-600 shadow-indigo-900/5"
                             )}>
                               {block.type === "video" && <FileVideo className="w-6 h-6" />}
                               {block.type === "material" && <Type className="w-6 h-6" />}
                               {block.type === "slides" && <Presentation className="w-6 h-6" />}
                               {block.type === "simulation" && <HelpCircle className="w-6 h-6" />}
+                              {block.type === "image" && <ImageIcon className="w-6 h-6" />}
                             </div>
                             
                             <div className="flex-1 space-y-1">
@@ -789,7 +965,21 @@ export function CanvasWorkspace({
                               blockModes={blockModes}
                               setBlockModes={setBlockModes}
                               viewMode={viewMode}
+                              allAssets={allAssets}
+                              setLocalAssets={setLocalAssets}
+                              linkAsset={linkAsset}
                             />
+                          )}
+
+                          {/* Quiz Block Editor */}
+                          {block.type === "quiz" && (
+                            <div className="mt-6">
+                               <QuizModuleEditor
+                                data={block.content ? JSON.parse(block.content) : { questions: [] }}
+                                viewMode={viewMode}
+                                onUpdate={(newData: any) => updateBlockContent(block.id, JSON.stringify(newData))}
+                               />
+                            </div>
                           )}
 
                           {/* Simulation / Specialized Editor */}
@@ -801,19 +991,19 @@ export function CanvasWorkspace({
                           )}
 
                           {/* Media Blocks Visualization */}
-                          {(block.type === "video" || block.type === "slides") && !block.assetId && (
+                          {(block.type === "video" || block.type === "slides" || block.type === "image") && !block.assetId && (
                             <label className="mt-6 h-48 bg-white/40 border-2 border-dashed border-[#1E3A47]/10 rounded-3xl flex flex-col items-center justify-center gap-4 cursor-pointer hover:border-[#B24531]/40 hover:bg-[#B24531]/5 transition-all group/upload">
                               <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-[#1E3A47]/20 group-hover/upload:text-[#B24531] transition-colors shadow-sm">
-                                {block.type === "video" ? <Video className="w-6 h-6" /> : <Presentation className="w-6 h-6" />}
+                                {block.type === "video" ? <Video className="w-6 h-6" /> : block.type === "image" ? <ImageIcon className="w-6 h-6" /> : <Presentation className="w-6 h-6" />}
                               </div>
                               <div className="text-center">
                                 <p className="text-sm font-black text-[#1E3A47]">Click or Drop {block.type.toUpperCase()}</p>
-                                <p className="text-[9px] font-bold text-[#1E3A47]/30 uppercase tracking-[0.2em] mt-1">{block.type === "video" ? "MP4, WebM (Max 5G)" : "PDF, PPTX"}</p>
+                                <p className="text-[9px] font-bold text-[#1E3A47]/30 uppercase tracking-[0.2em] mt-1">{block.type === "video" ? "MP4, WebM (Max 5G)" : block.type === "image" ? "PNG, JPG, SVG, GIF" : "PDF, PPTX"}</p>
                               </div>
                               <input
                                 type="file"
                                 className="hidden"
-                                accept={block.type === "video" ? "video/*" : ".pdf,.ppt,.pptx"}
+                                accept={block.type === "video" ? "video/*" : block.type === "image" ? "image/*" : ".pdf,.ppt,.pptx"}
                                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                                   if (e.target.files?.[0]) {
                                     const file = e.target.files[0];
@@ -821,10 +1011,14 @@ export function CanvasWorkspace({
                                       toast({ title: "Invalid File", description: "This block only accepts PPT, PPTX or PDF files.", variant: "destructive" });
                                       return;
                                     }
+                                    if (block.type === 'image' && !file.type.includes('image')) {
+                                      toast({ title: "Invalid File", description: "This block only accepts image files.", variant: "destructive" });
+                                      return;
+                                    }
                                     const newAsset: Asset = { 
                                       id: `native-${Date.now()}`, 
                                       title: file.name, 
-                                      type: block.type === 'video' ? 'video' : (block.type === 'material' ? 'document' : 'slides'), 
+                                      type: block.type === 'video' ? 'video' : (block.type === 'material' ? 'document' : (block.type === 'image' ? 'image' : 'slides')), 
                                       size: `${(file.size / (1024 * 1024)).toFixed(1)}MB`, 
                                       url: URL.createObjectURL(file), 
                                       source: 'local', 
@@ -857,19 +1051,31 @@ export function CanvasWorkspace({
                               />
                             </div>
                           )}
+
+                          {block.assetId && block.type === "image" && (
+                             <div className="mt-6 rounded-[2rem] overflow-hidden shadow-lg border border-[#1E3A47]/5 bg-white relative group/img">
+                               <img 
+                                 src={allAssets.find((a: Asset) => a.id === block.assetId)?.url} 
+                                 alt={block.title}
+                                 className={cn(
+                                   "w-full h-auto object-contain max-h-[600px] transition-transform duration-500",
+                                   viewMode === 'preview' ? "hover:scale-105" : ""
+                                 )}
+                               />
+                               {viewMode === 'edit' && (
+                                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
+                                    <Button variant="outline" className="bg-white border-none text-[10px] font-black uppercase tracking-widest px-6" onClick={() => (window as any).setPreviewAsset(allAssets.find((a: Asset) => a.id === block.assetId))}>
+                                      Full Screen Preview
+                                    </Button>
+                                  </div>
+                               )}
+                             </div>
+                           )}
                         </div>
                       )}
-                    </DroppableContentBlock>
+                      </DroppableContentBlock>
+                    </div>
                   ))}
-
-                  {/* Quiz Module Editor (Dedicated View) */}
-                  {activeSubModule.type === "quiz" && (
-                    <QuizModuleEditor
-                      data={activeSubModule.quizData || { questions: [] }}
-                      viewMode={viewMode}
-                      onUpdate={(newData) => updateQuizData(activeSubModule.id, newData)}
-                    />
-                  )}
 
                   {/* Block Inserter */}
                   {activeSubModule.type === "learning" && viewMode === "edit" && (
@@ -880,6 +1086,8 @@ export function CanvasWorkspace({
                           { type: "video" as const, label: "Add Video", icon: Video, color: "hover:text-amber-600 hover:bg-amber-50" },
                           { type: "material" as const, label: "Add Material", icon: Type, color: "hover:text-blue-600 hover:bg-blue-50" },
                           { type: "slides" as const, label: "Add slides", icon: LayoutIcon, color: "hover:text-emerald-600 hover:bg-emerald-50" },
+                          { type: "image" as const, label: "Add Image", icon: ImageIcon, color: "hover:text-amber-600 hover:bg-amber-50" },
+                          { type: "quiz" as const, label: "Add Quiz", icon: CheckSquare, color: "hover:text-amber-600 hover:bg-amber-50" },
                           { type: "simulation" as const, label: "Simulation", icon: Dna, color: "hover:text-purple-600 hover:bg-purple-50" },
                         ].map((item) => (
                           <Button

@@ -159,33 +159,17 @@ export function Sidebar({
                               <button onClick={() => addSubModule(module.id, "learning")} className="p-1 hover:bg-white/10 text-white rounded transition-colors" title="Add Learning Module">
                                 <Plus className="w-2.5 h-2.5" />
                               </button>
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <button className="p-1 hover:bg-white/10 text-white rounded transition-colors flex items-center gap-0.5" title="Add Quiz Options">
-                                    <FileQuestion className="w-2.5 h-2.5" />
-                                    <ChevronDown className="w-2 h-2 opacity-50" />
-                                  </button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="w-48 bg-[#1E1E1E] border-white/10 text-white p-1 rounded-xl">
-                                  <DropdownMenuItem 
-                                    onClick={() => addSubModule(module.id, "quiz", false)}
-                                    className="flex items-center gap-2 p-2 focus:bg-white/10 cursor-pointer rounded-lg"
-                                  >
-                                    <div className="w-2 h-2 rounded-full bg-[#A855F7]" />
-                                    <span className="text-[11px] font-bold">Add Lesson Quiz</span>
-                                  </DropdownMenuItem>
-                                  
-                                  {!module.subModules.some(s => s.isModuleQuiz) && (
-                                    <DropdownMenuItem 
-                                      onClick={() => addSubModule(module.id, "quiz", true)}
-                                      className="flex items-center gap-2 p-2 focus:bg-white/10 cursor-pointer rounded-lg text-rose-400"
-                                    >
-                                      <div className="w-2 h-2 rounded-full bg-[#B24531]" />
-                                      <span className="text-[11px] font-bold">Add Final Assessment</span>
-                                    </DropdownMenuItem>
-                                  )}
-                                </DropdownMenuContent>
-                              </DropdownMenu>
+                            {/* Only show Final Assessment button if one doesn't exist */}
+                            {!module.subModules.some(s => s.isModuleQuiz) && (
+                              <button 
+                                onClick={() => addSubModule(module.id, "learning", true)} 
+                                className="p-1 hover:bg-white/10 text-white rounded transition-colors flex items-center gap-1 group/addquiz" 
+                                title="Add Final Assessment"
+                              >
+                                <FileQuestion className="w-2.5 h-2.5 text-[#B24531]/60 group-hover/addquiz:text-[#B24531] transition-colors" />
+                                <span className="text-[8px] font-black uppercase text-white/20 group-hover/addquiz:text-white/60">Final</span>
+                              </button>
+                            )}
                             </div>
                             <GripVertical className="w-3 h-3 text-white/20 cursor-grab active:cursor-grabbing shrink-0" />
                           </div>
@@ -244,12 +228,12 @@ export function Sidebar({
                                           >
                                             {isEdit && <GripVertical className="w-3.5 h-3.5 text-white/10 group-hover/sub:text-white/30 cursor-grab active:cursor-grabbing shrink-0" />}
                                             
-                                            {sub.type === "quiz" ? (
+                                            {sub.isModuleQuiz ? (
                                               <FileQuestion className={cn(
                                                 "w-4 h-4 shrink-0", 
                                                 activeSubModuleId === sub.id 
                                                   ? "text-white" 
-                                                  : (sub.isModuleQuiz ? "text-[#B24531]" : "text-[#A855F7]")
+                                                  : "text-[#B24531]"
                                               )} />
                                             ) : (
                                               <PlayCircle className={cn("w-4 h-4 shrink-0", activeSubModuleId === sub.id ? "text-white" : "text-white/40 group-hover/sub:text-white")} />
