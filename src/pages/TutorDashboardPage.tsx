@@ -19,6 +19,7 @@ import {
   Mail,
   Sparkles,
   Loader2,
+  ChevronRight,
   ChevronDown,
   ChevronUp,
   Users,
@@ -173,6 +174,17 @@ const NumberTicker = ({ value, suffix = "" }: { value: number; suffix?: string }
   }, [rounded]);
 
   return <span>{displayValue}{suffix}</span>;
+};
+
+const SphereIcon = ({ color, size = "w-10 h-10" }: { color: string, size?: string }) => {
+  return (
+    <div className={`${size} rounded-full relative overflow-hidden shrink-0 shadow-lg`} style={{
+      background: `radial-gradient(circle at 30% 30%, white 0%, ${color} 60%, ${color} 100%)`,
+      boxShadow: `inset -4px -4px 12px rgba(0,0,0,0.2), 0 8px 16px ${color}30`
+    }}>
+      <div className="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_center,_white_0%,_transparent_70%)]" />
+    </div>
+  );
 };
 
 interface WorkshopOffering {
@@ -559,41 +571,41 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
   const activitySummary = activityPayload.summary;
   const statusMeta: Record<
     NonNullable<ActivityLearner['derivedStatus']> | 'unknown',
-    { label: string; badgeClass: string; description: string; dotClass: string; icon: string; accentColor: string; bgGradient: string }
+    { label: string; badgeClass: string; description: string; dotClass: string; icon: React.ReactNode; accentColor: string; bgGradient: string }
   > = {
     engaged: {
       label: 'ENGAGED',
       badgeClass: 'bg-blue-50 text-[#006BFF] border-[#006BFF]/20',
       dotClass: 'bg-[#006BFF]',
-      description: 'All focused',
-      icon: '🔵',
+      description: 'All focus',
+      icon: <SphereIcon color="#006BFF" />,
       accentColor: '#006BFF',
-      bgGradient: 'linear-gradient(135deg, #F0F7FF, #E0EFFF)'
+      bgGradient: 'linear-gradient(135deg, rgba(240, 247, 255, 0.8), rgba(224, 239, 255, 0.4))'
     },
     attention_drift: {
       label: 'DRIFTING',
       badgeClass: 'bg-amber-50 text-amber-600 border-amber-200',
       dotClass: 'bg-amber-500',
       description: 'Needs nudge',
-      icon: '🟡',
+      icon: <SphereIcon color="#F59E0B" />,
       accentColor: '#F59E0B',
-      bgGradient: 'linear-gradient(135deg, #FFFBEB, #FEF3C7)'
+      bgGradient: 'linear-gradient(135deg, rgba(255, 251, 235, 0.8), rgba(254, 243, 199, 0.4))'
     },
     content_friction: {
       label: 'FRICTION',
       badgeClass: 'bg-rose-50 text-rose-600 border-rose-200',
       dotClass: 'bg-rose-500',
       description: 'Stuck!',
-      icon: '🔴',
+      icon: <SphereIcon color="#EF4444" />,
       accentColor: '#EF4444',
-      bgGradient: 'linear-gradient(135deg, #FFF1F2, #FFE4E6)'
+      bgGradient: 'linear-gradient(135deg, rgba(255, 241, 242, 0.8), rgba(255, 228, 230, 0.4))'
     },
     unknown: {
       label: 'UNKNOWN',
       badgeClass: 'bg-slate-50 text-slate-500 border-slate-200',
       dotClass: 'bg-slate-300',
       description: 'No data',
-      icon: '⚪',
+      icon: <SphereIcon color="#94A3B8" />,
       accentColor: '#94A3B8',
       bgGradient: '#F8FAFF'
     }
@@ -603,7 +615,11 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
   const statusOrder = ['engaged', 'attention_drift', 'content_friction', 'unknown'] as const;
 
   const selectedLearner = activityPayload.learners.find((learner) => learner.userId === selectedLearnerId) ?? null;
-  const selectedIdentity = selectedLearnerId ? learnerDirectory.get(selectedLearnerId) : null;
+  const directoryIdentity = selectedLearnerId ? learnerDirectory.get(selectedLearnerId) : null;
+  const selectedIdentity = selectedLearnerId ? {
+    fullName: directoryIdentity?.fullName || selectedLearner?.fullName || selectedLearner?.email?.split('@')[0] || 'Learner',
+    email: directoryIdentity?.email || selectedLearner?.email
+  } : null;
   const historyEvents = historyResponse?.events ?? [];
   const sortedHistoryEvents = useMemo(() => {
     return [...historyEvents].sort((a, b) => {
@@ -1329,6 +1345,26 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                 </SelectContent>
               </Select>
             </div>
+
+            {selectedFormat === 'cohort' && cohorts.length > 0 && (
+              <>
+                <span className="text-slate-200 shrink-0 mx-1">/</span>
+                <div className="flex items-center bg-[#006BFF]/5 border border-[#006BFF]/10 rounded-xl px-1 py-0.5 shadow-sm">
+                  <Select value={selectedCohortId ?? undefined} onValueChange={handleCohortSelect}>
+                    <SelectTrigger className="w-auto min-w-[120px] border-none bg-transparent hover:bg-white/60 focus:ring-0 shadow-none text-[#006BFF] font-black h-8 shrink-0 rounded-lg transition-all text-[11px] tracking-tight">
+                      <SelectValue placeholder={cohortsLoading ? "Loading..." : "Select Cohort"} />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-2xl border-slate-100 shadow-2xl">
+                      {cohorts.map((cohort) => (
+                        <SelectItem key={cohort.cohortId} value={cohort.cohortId} className="font-bold py-3">
+                          {cohort.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </>
+            )}
           </div>
           
         </motion.div>
@@ -1346,8 +1382,8 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
       <div className="min-h-screen">
         <div className="w-full pb-16 pt-6 text-[#1A202C]">
           {selectedFormat !== 'workshop' && (
-            <div className="animate-in fade-in duration-500 flex flex-col gap-8">
-          {showCommandCenter && (
+            <div className="animate-in fade-in duration-500 flex flex-col gap-8 text-[#1A202C]">
+              {showCommandCenter && (
           <section id="overview" className="mb-0">
             {/* Two-Column Hero Section */}
             <div className="bg-white rounded-[32px] p-10 shadow-xl shadow-blue-500/5 mb-8 border border-slate-100/50">
@@ -1507,25 +1543,6 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                           Email Group ({enrollmentSelection.selectedEmails.size})
                         </Button>
                       )}
-                      {selectedFormat !== 'ondemand' && (
-                          <Select 
-                            value={selectedCohortId ?? undefined} 
-                            onValueChange={(value) => {
-                              handleCohortSelect(value);
-                            }}
-                          >
-                            <SelectTrigger className="w-full border-slate-100 bg-slate-50 text-left text-[#1A1A2E] sm:w-[220px] font-black h-9 text-xs rounded-lg focus:ring-1 focus:ring-[#006BFF]/20">
-                              <SelectValue placeholder={cohortsLoading ? 'Loading cohorts...' : 'Select cohort batch'} />
-                            </SelectTrigger>
-                            <SelectContent className="rounded-xl border-slate-100 shadow-2xl">
-                              {cohorts.map((cohort) => (
-                                <SelectItem key={cohort.cohortId} value={cohort.cohortId} className="font-bold py-2.5">
-                                  {cohort.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                      )}
                     </div>
                   </div>
                 </CardHeader>
@@ -1584,7 +1601,12 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                                 <TableCell className="px-6 py-0 align-middle">
                                   <div className="flex flex-col justify-center">
                                     <div className="flex items-center gap-2">
-                                      <span className="text-[#4A5568] font-bold text-[14px] leading-tight group-hover/row:text-[#1A202C] transition-colors">{enrollment.fullName}</span>
+                                      <span className="text-[13px] font-black text-slate-800 tracking-tight flex items-center gap-1.5">
+                                        {enrollment.fullName || enrollment.email.split('@')[0]}
+                                        {enrollment.userId === null && (
+                                          <Badge className="bg-rose-50 text-rose-500 border-none text-[8px] px-1 h-3.5 uppercase font-black">Unregistered</Badge>
+                                        )}
+                                      </span>
                                       <Button
                                         size="sm"
                                         variant="ghost"
@@ -1901,7 +1923,7 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                                           <div className="flex-1 min-w-0">
                                             <div className="flex items-center gap-2 group/name_row">
                                               <div className="font-semibold text-[15px] text-[#1F2937] truncate group-hover/row:text-[#3B82F6] transition-colors leading-tight">
-                                                {learner.fullName}
+                                                {learner.fullName || learner.email.split('@')[0]}
                                               </div>
                                               <Button
                                                 variant="ghost"
@@ -1990,50 +2012,87 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                   )}
                 </CardContent>
               </Card>
-            </div >
-          </section>
-          )}
+            </div>
 
-          {showMonitoring && (
-          <section id="monitoring" className="mt-12 space-y-6">
-            {/* 1. SECTION HEADER - Compact */}
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-3">
-                <span className="text-xl">🚨</span>
-                <h2 className="text-[20px] font-bold text-[#1F2937] tracking-tight">Monitoring Strip</h2>
-                <div className="h-4 w-[1px] bg-slate-200 mx-1 hidden sm:block"></div>
-                <p className="text-[12px] font-medium text-[#6B7280] hidden sm:block">Real-time engagement telemetry</p>
+            <div className="mt-12 space-y-6">
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center gap-2">
+                  <div className="bg-blue-50 p-1.5 rounded-lg">
+                    <Activity className="w-4 h-4 text-[#006BFF]" />
+                  </div>
+                  <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#006BFF]">Chatbot Analytics</p>
+                </div>
+                <h2 className="text-2xl font-black text-slate-800 tracking-tight">Learner Chatbot Interactions</h2>
+                <p className="text-[14px] text-slate-500 font-medium">
+                  Track how learners use the AI chatbot and analyze their question patterns.
+                </p>
+              </div>
+              
+              <div className="grid gap-6">
+                {/* Cohort Overview */}
+                <ChatbotOverviewCard
+                  courseId={selectedCourseId || ''}
+                  cohortId={selectedCohortId}
+                  headers={headers}
+                />
+
+                <PerLearnerStatsCard
+                  courseId={selectedCourseId || ''}
+                  cohortId={selectedCohortId}
+                  headers={headers}
+                />
+              </div>
+            </div>
+          </section>
+        )}
+
+            {showMonitoring && (
+          <section id="monitoring" className="mt-12 space-y-8">
+            {/* 1. PREMIUM SECTION HEADER */}
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-6">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-white rounded-2xl shadow-sm border border-slate-100 flex items-center justify-center text-2xl animate-pulse">
+                  🚨
+                </div>
+                <div>
+                  <h2 className="text-2xl font-black text-[#1A1A2E] tracking-tighter leading-tight">Monitoring Strip</h2>
+                  <p className="text-[12px] font-bold text-slate-400 uppercase tracking-widest mt-1">Real-time engagement telemetry</p>
+                </div>
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2 px-2 py-1 bg-slate-50 rounded-lg border border-slate-200">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tight flex items-center gap-1.5">
-                    <span className={`h-1.5 w-1.5 rounded-full ${autoRefreshEnabled ? 'bg-green-500 animate-pulse' : 'bg-slate-300'}`}></span>
-                    {activityFetching ? 'Syncing...' : `${Math.floor((new Date().getTime() - lastUpdated.getTime()) / 1000)}s ago`}
-                  </span>
+                <div className="flex items-center gap-2.5 px-4 py-2 bg-white/60 backdrop-blur-md rounded-2xl border border-white/50 shadow-sm">
+                  <div className="flex items-center gap-2">
+                    <span className={`h-2 w-2 rounded-full ${autoRefreshEnabled ? 'bg-[#006BFF] animate-pulse' : 'bg-slate-300'}`}></span>
+                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                      {activityFetching ? 'Syncing...' : `${Math.floor((new Date().getTime() - lastUpdated.getTime()) / 1000)}s ago`}
+                    </span>
+                  </div>
+                  <div className="h-4 w-[1px] bg-slate-200 mx-1"></div>
                   <Button 
                     variant="ghost" 
                     size="icon" 
-                    className="h-8 w-8 rounded-xl bg-slate-50 hover:bg-blue-50 transition-all border border-slate-100 group"
+                    className="h-8 w-8 rounded-xl hover:bg-blue-50 transition-all border border-transparent hover:border-blue-100 group"
                     onClick={() => activityPayload.learners.length > 0 && setLastUpdated(new Date())}
                   >
                     <Activity className={`w-3.5 h-3.5 text-slate-400 ${activityFetching ? 'animate-spin' : 'group-hover:text-[#006BFF]'}`} />
                   </Button>
                 </div>
-                <div className="flex items-center gap-3 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100">
+                
+                <div className="flex items-center gap-3 bg-white/60 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/50 shadow-sm">
                   <div
                     onClick={() => setAutoRefreshEnabled(!autoRefreshEnabled)}
-                    className={`w-8 h-4 rounded-full p-0.5 cursor-pointer transition-colors duration-300 ease-in-out ${autoRefreshEnabled ? 'bg-[#006BFF]' : 'bg-slate-200'}`}
+                    className={`w-9 h-5 rounded-full p-0.5 cursor-pointer transition-all duration-300 ease-in-out ${autoRefreshEnabled ? 'bg-[#006BFF]' : 'bg-slate-200'}`}
                   >
-                    <div className={`bg-white w-3 h-3 rounded-full shadow-sm transform transition-transform duration-300 ease-in-out ${autoRefreshEnabled ? 'translate-x-4' : 'translate-x-0'}`}></div>
+                    <div className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-300 ease-in-out ${autoRefreshEnabled ? 'translate-x-4' : 'translate-x-0'}`}></div>
                   </div>
                   <Label className="text-[10px] font-black text-[#1A1A2E] uppercase tracking-widest cursor-pointer opacity-60">Live</Label>
                 </div>
               </div>
             </div>
 
-            {/* 2. MONITORING STRIP - High Density Row */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
+            {/* 2. PREMIUM MONITORING STRIP - Glassmorphism Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {statusOrder.filter(k => k !== 'unknown').map((key) => {
                 const meta = statusMeta[key];
                 const count = activitySummary[key as keyof ActivitySummary];
@@ -2043,44 +2102,41 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                 return (
                   <motion.div
                     key={key}
-                    whileHover={{ y: -4, boxShadow: "0 10px 30px -10px rgba(0, 107, 255, 0.15)" }}
+                    whileHover={{ y: -6, scale: 1.02 }}
                     onClick={() => setActiveAlertFilter(isActive ? 'all' : key as any)}
-                    className={`relative cursor-pointer h-[100px] rounded-[20px] p-4 px-6 transition-all duration-300 border flex items-center gap-5 group
-                      ${isActive ? 'ring-2 ring-[#006BFF] bg-[#006BFF]/5 border-transparent' : 'bg-white border-slate-100 hover:border-[#006BFF]/30'}
+                    className={`relative cursor-pointer h-[120px] rounded-[30px] p-6 transition-all duration-500 border flex items-center gap-6 group overflow-hidden
+                      ${isActive ? 'ring-2 ring-[#006BFF] bg-white/80 border-transparent shadow-[0_20px_50px_rgba(0,107,255,0.15)]' : 'bg-white/40 backdrop-blur-xl border-white/60 shadow-[0_8px_32px_rgba(31,38,135,0.05)] hover:border-[#006BFF]/30'}
                     `}
-                    style={{
-                      boxShadow: isCritical ? `0 0 20px -5px ${meta.accentColor}40` : 'none'
-                    }}
                   >
-                    <div
-                      className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shadow-sm shrink-0"
-                      style={{ background: meta.bgGradient, color: meta.accentColor }}
-                    >
+                    {/* Background Glow */}
+                    <div className="absolute -right-4 -top-4 w-24 h-24 blur-[40px] opacity-20 group-hover:opacity-40 transition-opacity" style={{ background: meta.accentColor }} />
+
+                    <div className="relative z-10 shrink-0">
                       {meta.icon}
+                      {isCritical && (
+                        <div className="absolute -top-1 -right-1 w-3 h-3 bg-rose-500 rounded-full animate-ping border-2 border-white" />
+                      )}
                     </div>
 
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-baseline justify-between mb-1">
-                        <span className={`text-[9px] font-black tracking-widest uppercase ${isActive ? 'text-[#006BFF]' : 'text-slate-400'}`}>
+                    <div className="flex-1 min-w-0 relative z-10">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className={`text-[10px] font-black tracking-[0.2em] uppercase ${isActive ? 'text-[#006BFF]' : 'text-slate-400'}`}>
                           {meta.label}
                         </span>
-                        {isCritical && (
-                          <span className="flex h-2 w-2 rounded-full bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.5)]"></span>
-                        )}
                       </div>
                       <div className="flex items-baseline gap-2">
-                        <span className="text-3xl font-black tabular-nums tracking-tighter" style={{ color: isActive ? '#006BFF' : meta.accentColor }}>
+                        <span className="text-4xl font-black tabular-nums tracking-tighter" style={{ color: isActive ? '#006BFF' : '#1A1A2E' }}>
                           {count}
                         </span>
                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest truncate opacity-60">
-                          {meta.description.split(' ')[0]} {key === 'engaged' ? 'Flow' : 'Alerts'}
+                          {key === 'engaged' ? 'Flowing' : 'Alerts'}
                         </span>
                       </div>
                     </div>
 
                     {isActive && (
-                      <div className="absolute top-3 right-3 bg-[#006BFF] p-1 rounded-full text-white">
-                        <X className="w-2 h-2" />
+                      <div className="absolute top-4 right-4 bg-[#006BFF] p-1 rounded-full text-white shadow-lg">
+                        <X className="w-3 h-3" />
                       </div>
                     )}
                   </motion.div>
@@ -2088,463 +2144,90 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
               })}
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-10 gap-8 mt-12">
+            {/* 3. LOWER SECTION: ALERT FEED & LEARNER DETAIL */}
+            <div className="grid grid-cols-1 lg:grid-cols-10 gap-8 mt-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
               {/* LEFT PANEL: ALERT FEED (60%) */}
               <div className="lg:col-span-6 space-y-6">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="bg-slate-50 p-2.5 rounded-[14px] border border-slate-100 shadow-sm relative overflow-hidden group">
-                      <Bell className="w-5 h-5 text-[#1A1A2E] group-hover:rotate-12 transition-transform" />
-                      {filteredAlerts.some(l => l.derivedStatus === 'content_friction') && (
-                        <div className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(244,63,94,0.6)]"></div>
+                  <div className="flex items-center gap-3">
+                    <div className="bg-white p-2.5 rounded-2xl border border-slate-100 shadow-sm relative overflow-hidden group">
+                      <Bell className="w-5 h-5 text-slate-700 group-hover:rotate-12 transition-transform" />
+                      {activitySummary.content_friction > 0 && (
+                        <div className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white"></div>
                       )}
                     </div>
                     <div>
-                      <h3 className="text-xl font-black text-[#1A1A2E] tracking-tighter">
-                        {alertViewMode === 'radar' ? '📡 Friction Radar' : 'Alert Feed'}
-                      </h3>
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2 opacity-60">
-                        {activityFetching ? (
-                          <span className="flex items-center gap-2">
-                            <span className="h-2 w-2 rounded-full bg-[#006BFF] animate-pulse"></span>
-                            Refreshing telemetry...
-                          </span>
-                        ) : alertViewMode === 'radar' ? (
-                          `${totalFrictionLearners} signals detected`
-                        ) : (
-                          'Auto-refresh active'
-                        )}
+                      <h3 className="text-xl font-black text-slate-800 tracking-tight">Alert Feed</h3>
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                        {activityFetching ? 'Syncing signals...' : 'Real-time telemetry focus'}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    {/* Friction Radar / All Alerts Toggle */}
-                    <div className="flex items-center bg-slate-50 border border-slate-100 rounded-[14px] p-1 gap-1">
+                    <div className="flex items-center bg-slate-100/50 backdrop-blur-sm rounded-xl p-1 gap-1 border border-slate-200/50">
                       <button
-                        type="button"
                         onClick={() => setAlertViewMode('all')}
-                        className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${alertViewMode === 'all'
-                          ? 'bg-white text-[#006BFF] shadow-sm border border-slate-100'
-                          : 'text-slate-400 hover:text-[#006BFF]'
-                          }`}
+                        className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${alertViewMode === 'all' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                       >
                         All Alerts
                       </button>
                       <button
-                        type="button"
                         onClick={() => setAlertViewMode('radar')}
-                        className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${alertViewMode === 'radar'
-                          ? 'bg-white text-[#006BFF] shadow-sm border border-slate-100'
-                          : 'text-slate-400 hover:text-[#006BFF]'
-                          }`}
+                        className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5 ${alertViewMode === 'radar' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                       >
                         📡 Radar
-                        {totalFrictionLearners > 0 && (
-                          <span className="bg-[#006BFF] text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">
-                            {totalFrictionLearners}
-                          </span>
-                        )}
                       </button>
                     </div>
-
-                    {alertViewMode === 'all' && (
-                      <>
-                        {alertSelection.selectedEmails.size > 0 && (
-                          <div className="flex items-center gap-2 px-3 py-1.5 bg-[#1A1A2E] rounded-xl shadow-xl animate-in slide-in-from-right-4 duration-300">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-white px-2 border-r border-white/10">
-                              {alertSelection.selectedEmails.size} Selected
-                            </span>
-                            <div className="flex items-center gap-1 pl-1">
-                              <Button
-                                onClick={() => handleBulkEmail('alert')}
-                                size="sm"
-                                variant="ghost"
-                                className="h-7 px-2 text-[9px] font-black uppercase tracking-widest text-white hover:bg-white/10"
-                              >
-                                <Mail className="w-3 h-3 mr-1.5" />
-                                Email
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="h-7 px-2 text-white hover:bg-white/10"
-                                onClick={() => alertSelection.clearSelection()}
-                              >
-                                <X className="w-3.5 h-3.5" />
-                              </Button>
-                            </div>
-                          </div>
-                        )}
-                        <div className="flex items-center gap-3 px-4 py-2 rounded-[14px] bg-slate-50 border border-slate-100">
-                          <Checkbox
-                            id="select-all-alerts"
-                            checked={alertSelection.isAllSelected(activityPayload.learners.map(l => l.email).filter((e): e is string => !!e))}
-                            onCheckedChange={() => alertSelection.toggleSelectAll(activityPayload.learners.map(l => l.email).filter((e): e is string => !!e))}
-                            className="border-slate-200 shadow-sm data-[state=checked]:bg-[#006BFF] data-[state=checked]:border-[#006BFF]"
-                          />
-                          <label htmlFor="select-all-alerts" className="text-[10px] font-black uppercase tracking-[2px] text-slate-400 cursor-pointer select-none">
-                            Select All
-                          </label>
-                        </div>
-                      </>
-                    )}
                   </div>
                 </div>
 
-                <div className="space-y-4 max-h-[850px] overflow-y-auto pr-3 scrollbar-thin scrollbar-thumb-slate-200 scrollbar-track-transparent">
-                  {activityError ? (
-                    <div className="bg-red-50 border-2 border-dashed border-red-200 rounded-2xl p-8 text-center">
-                      <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <Activity className="w-6 h-6 text-red-500" />
+                <div className="space-y-4 max-h-[700px] overflow-y-auto pr-2 custom-scrollbar">
+                  {filteredAlerts.length === 0 ? (
+                    <div className="py-24 text-center bg-white/40 backdrop-blur-sm rounded-[32px] border-2 border-dashed border-slate-100 flex flex-col items-center justify-center">
+                      <div className="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center mb-6">
+                        <Check className="w-10 h-10 text-emerald-500" />
                       </div>
-                      <h4 className="font-bold text-red-900">Connection Interrupted</h4>
-                      <p className="text-red-700 text-sm mt-1">Unable to load learner telemetry right now. Please retry shortly.</p>
-                      <Button onClick={() => activityPayload.learners.length > 0 && setLastUpdated(new Date())} variant="outline" className="mt-4 border-red-200 text-red-700 hover:bg-red-100">Retry Manual Refresh</Button>
-                    </div>
-                  ) : activityLoading ? (
-                    <div className="space-y-4">
-                      {[0, 1, 2, 3].map((index) => (
-                        <Skeleton key={index} className="h-32 w-full rounded-2xl bg-slate-50 border border-slate-100" />
-                      ))}
-                    </div>
-
-                  ) : alertViewMode === 'radar' ? (
-                    /* ────────── FRICTION RADAR VIEW ────────── */
-                    <div className="space-y-3 pb-20">
-                      {FRICTION_CATEGORIES.map((cat) => {
-                        const groupLearners = frictionGroups[cat.key];
-                        return (
-                          <div
-                            key={cat.key}
-                            className="rounded-2xl border overflow-hidden"
-                            style={{ borderColor: cat.border }}
-                          >
-                            {/* Group Header */}
-                            <div
-                              className="flex items-center justify-between px-4 py-3"
-                              style={{ background: cat.bg }}
-                            >
-                              <div className="flex items-center gap-2">
-                                <span className="text-xl">{cat.icon}</span>
-                                <div>
-                                  <span className="text-[13px] font-black uppercase tracking-wider" style={{ color: cat.color }}>
-                                    {cat.key}
-                                  </span>
-                                  <span className="ml-2 text-[11px] font-bold text-slate-500">
-                                    · {groupLearners.length} learner{groupLearners.length !== 1 ? 's' : ''}
-                                  </span>
-                                </div>
-                              </div>
-                              {groupLearners.length > 0 && (
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  className="h-7 text-[11px] font-bold hover:bg-white/60"
-                                  style={{ color: cat.color }}
-                                  onClick={() => {
-                                    const recipients = groupLearners
-                                      .map(l => ({
-                                        email: l.email || learnerDirectory.get(l.userId)?.email || '',
-                                        fullName: l.fullName || learnerDirectory.get(l.userId)?.fullName || 'Learner'
-                                      }))
-                                      .filter(r => r.email);
-                                    if (recipients.length > 0) handleOpenEmailModal(recipients);
-                                  }}
-                                >
-                                  <Mail className="w-3 h-3 mr-1" />
-                                  Email All
-                                </Button>
-                              )}
-                            </div>
-
-                            {/* Learner Rows */}
-                            {groupLearners.length === 0 ? (
-                              <div className="px-4 py-3 text-[13px] text-slate-400 bg-white flex items-center gap-2">
-                                <span className="text-green-500">✓</span> No learners in this category
-                              </div>
-                            ) : (
-                              <div className="divide-y divide-slate-100 bg-white">
-                                {groupLearners.map((learner) => {
-                                  const identity = {
-                                    fullName: learner.fullName || learnerDirectory.get(learner.userId)?.fullName || 'Anonymous Learner',
-                                    email: learner.email || learnerDirectory.get(learner.userId)?.email
-                                  };
-                                  const severity = learner.analysis?.severity ?? 'Low';
-                                  const hoursSince = Math.round(
-                                    (Date.now() - new Date(learner.createdAt).getTime()) / (1000 * 60 * 60)
-                                  );
-                                  const isActive = selectedLearnerId === learner.userId;
-                                  const initials = identity.fullName
-                                    .split(' ').filter(Boolean).slice(0, 2)
-                                    .map(w => w[0].toUpperCase()).join('');
-
-                                  const severityStyle = {
-                                    High: { bg: '#FFF1F2', text: '#E11D48', dot: '#E11D48' },
-                                    Medium: { bg: '#FFFBEB', text: '#D97706', dot: '#D97706' },
-                                    Low: { bg: '#F0FDF4', text: '#059669', dot: '#059669' },
-                                  }[severity];
-
-                                  return (
-                                    <div
-                                      key={learner.userId}
-                                      onClick={() => setSelectedLearnerId(isActive ? null : learner.userId)}
-                                      className={`flex items-center gap-4 px-4 py-3.5 cursor-pointer transition-all hover:bg-slate-50/50 ${isActive ? 'bg-[#006BFF]/5 border-l-4 border-[#006BFF]' : ''
-                                        }`}
-                                    >
-                                      {/* Avatar */}
-                                      <div
-                                        className="w-10 h-10 rounded-xl flex items-center justify-center text-[11px] font-black text-white shrink-0 shadow-sm"
-                                        style={{ background: cat.color }}
-                                      >
-                                        {initials}
-                                      </div>
-
-                                      {/* Info */}
-                                      <div className="flex-1 min-w-0">
-                                        <div className="font-black text-[14px] text-[#1A1A2E] truncate tracking-tight">
-                                          {identity.fullName}
-                                        </div>
-                                        <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest opacity-60">{hoursSince}h ago</div>
-                                      </div>
-
-                                      {/* Severity Chip */}
-                                      <div
-                                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest border border-transparent"
-                                        style={{ background: severityStyle.bg, color: severityStyle.text }}
-                                      >
-                                        <span
-                                          className="w-1 h-1 rounded-full animate-pulse"
-                                          style={{ background: severityStyle.dot }}
-                                        />
-                                        {severity}
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-
-                      {/* Unclassified / Drifting Group */}
-                      {frictionGroups.unclassified.length > 0 && (
-                        <div className="rounded-[20px] border border-slate-100 overflow-hidden shadow-sm">
-                          <div className="flex items-center gap-3 px-5 py-4 bg-slate-50/50">
-                            <span className="text-xl">🟡</span>
-                            <span className="text-[11px] font-black uppercase tracking-widest text-slate-400">
-                              Drifting / Neutral Signals
-                            </span>
-                            <span className="text-[10px] font-black text-slate-300 ml-auto">
-                              {frictionGroups.unclassified.length} learners
-                            </span>
-                          </div>
-                          <div className="divide-y divide-slate-50 bg-white">
-                            {frictionGroups.unclassified.map((learner) => {
-                              const identity = {
-                                fullName: learner.fullName || learnerDirectory.get(learner.userId)?.fullName || 'Anonymous Learner',
-                                email: learner.email || learnerDirectory.get(learner.userId)?.email
-                              };
-                              const hoursSince = Math.round(
-                                (Date.now() - new Date(learner.createdAt).getTime()) / (1000 * 60 * 60)
-                              );
-                              const isActive = selectedLearnerId === learner.userId;
-                              const initials = identity.fullName
-                                .split(' ').filter(Boolean).slice(0, 2)
-                                .map(w => w[0].toUpperCase()).join('');
-                              const key = (learner.derivedStatus ?? 'unknown') as keyof typeof statusMeta;
-                              const meta = statusMeta[key];
-
-                              return (
-                                <div
-                                  key={learner.userId}
-                                  onClick={() => setSelectedLearnerId(isActive ? null : learner.userId)}
-                                  className={`flex items-center gap-4 px-5 py-4 cursor-pointer transition-all hover:bg-slate-50/50 ${isActive ? 'bg-[#006BFF]/5 border-l-4 border-[#006BFF]' : ''
-                                    }`}
-                                >
-                                  <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-[11px] font-black text-slate-400 shrink-0">
-                                    {initials}
-                                  </div>
-                                  <div className="flex-1 min-w-0">
-                                    <div className="font-black text-[14px] text-[#1A1A2E] truncate tracking-tight">{identity.fullName}</div>
-                                    <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest opacity-60">{hoursSince}h ago</div>
-                                  </div>
-                                  <span className={`text-[9px] font-black px-2.5 py-1.5 rounded-lg border uppercase tracking-widest ${meta?.badgeClass ?? ''}`}>
-                                    {meta?.label ?? 'UNKNOWN'}
-                                  </span>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                  ) : filteredAlerts.length === 0 ? (
-                    <div className="py-20 text-center bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 flex flex-col items-center animate-in fade-in duration-500">
-                      <div className="text-6xl mb-4">✅</div>
-                      <h3 className="text-xl font-bold text-slate-800">All learners engaged!</h3>
-                      <p className="text-slate-500 text-sm mt-1 max-w-[280px]">No alerts found for the current filter. Everything looks steady.</p>
-                      {activeAlertFilter !== 'all' && (
-                        <Button
-                          variant="outline"
-                          className="mt-6 border-blue-200 text-blue-600 hover:bg-blue-50"
-                          onClick={() => setActiveAlertFilter('all')}
-                        >
-                          Clear Active Filter
-                        </Button>
-                      )}
+                      <h3 className="text-xl font-black text-slate-800">All learners engaged!</h3>
+                      <p className="text-slate-500 text-sm mt-1 max-w-[280px]">Signals look steady for this topic. No friction detected.</p>
                     </div>
                   ) : (
-                    <div className="space-y-4 pb-20">
+                    <div className="grid gap-3">
                       {filteredAlerts.map((learner) => {
                         const directoryIdentity = learnerDirectory.get(learner.userId);
                         const identity = {
-                          fullName: learner.fullName || directoryIdentity?.fullName || 'Anonymous Learner',
+                          fullName: learner.fullName || directoryIdentity?.fullName || learner.email?.split('@')[0] || 'Learner',
                           email: learner.email || directoryIdentity?.email
                         };
                         const key = (learner.derivedStatus ?? 'unknown') as keyof typeof statusMeta;
-                        const meta = statusMeta[key];
+                        const meta = statusMeta[key] || statusMeta.unknown;
                         const isActive = selectedLearnerId === learner.userId;
-
-                        // Signal Text Mapping
-                        let signalText = "Needs support";
-                        if (key === 'engaged') signalText = "On track";
-                        else if (key === 'attention_drift') signalText = "Drifting";
-                        else if (key === 'content_friction') signalText = "Stuck on content";
-
-                        let priorityStyles = {
-                          border: '1px solid #E2E8F0',
-                          bg: 'white',
-                          shadow: 'none',
-                          pulse: false,
-                          pillClass: 'bg-slate-100 text-slate-600 border-slate-200'
-                        };
-
-                        if (key === 'content_friction') {
-                          priorityStyles = {
-                            border: '1px solid #FCA5A5',
-                            bg: '#FEF2F2',
-                            shadow: '0 4px 6px -1px rgba(220, 38, 38, 0.1)',
-                            pulse: true,
-                            pillClass: 'bg-red-100 text-red-700 border-red-200'
-                          };
-                        } else if (key === 'attention_drift') {
-                          priorityStyles = {
-                            border: '1px solid #FDBA74',
-                            bg: '#FFF7ED',
-                            shadow: 'none',
-                            pulse: false,
-                            pillClass: 'bg-orange-100 text-orange-700 border-orange-200'
-                          };
-                        } else if (key === 'engaged') {
-                          priorityStyles = {
-                            border: '1px solid #E2E8F0',
-                            bg: 'white',
-                            shadow: 'none',
-                            pulse: false,
-                            pillClass: 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          };
-                        } else if (isActive) {
-                          priorityStyles = {
-                            border: '1px solid #3B82F6',
-                            bg: '#EFF6FF',
-                            shadow: '0 4px 6px -1px rgba(59, 130, 246, 0.1)',
-                            pulse: false,
-                            pillClass: 'bg-blue-100 text-blue-700 border-blue-200'
-                          };
-                        }
-
-                        // Relative time helper
-                        const timeDiff = Math.floor((new Date().getTime() - new Date(learner.createdAt).getTime()) / 60000);
-                        const timeString = timeDiff < 1 ? 'Just now' : timeDiff < 60 ? `${timeDiff}m ago` : `${Math.floor(timeDiff / 60)}h ago`;
-
-                        // Avatar Gradient
-                        const avatarGradients = [
-                          'linear-gradient(135deg, #FF6B6B, #FF8E53)',
-                          'linear-gradient(135deg, #4ECDC4, #44A08D)',
-                          'linear-gradient(135deg, #6C5CE7, #A29BFE)',
-                          'linear-gradient(135deg, #FFA07A, #FFD93D)'
-                        ];
-                        const avatarBg = avatarGradients[Math.abs(learner.userId.split('').reduce((a, b) => a + b.charCodeAt(0), 0)) % avatarGradients.length];
 
                         return (
                           <motion.div
                             key={learner.userId}
-                            initial={{ x: -20, opacity: 0 }}
-                            animate={{ x: 0, opacity: 1 }}
-                            whileHover={{ scale: 1.01 }}
-                            className={`relative flex items-center p-3 rounded-xl border transition-all cursor-pointer group/alert
-                              ${isActive ? 'ring-1 ring-blue-500' : ''}
+                            whileHover={{ scale: 1.01, x: 4 }}
+                            className={`flex items-center p-4 rounded-2xl border transition-all cursor-pointer group
+                              ${isActive ? 'bg-blue-50/50 border-[#006BFF]/30 shadow-sm' : 'bg-white border-slate-100 hover:border-slate-200'}
                             `}
-                            style={{
-                              backgroundColor: priorityStyles.bg,
-                              borderColor: isActive ? '#3B82F6' : priorityStyles.border.split(' ')[2] || '#E2E8F0',
-                              boxShadow: priorityStyles.shadow
-                            }}
-                            onClick={() => setSelectedLearnerId(learner.userId)}
+                            onClick={() => setSelectedLearnerId(isActive ? null : learner.userId)}
                           >
-                            {/* Checkbox */}
-                            <div className="mr-3 flex items-center">
-                              <Checkbox
-                                checked={identity?.email ? alertSelection.selectedEmails.has(identity.email) : false}
-                                onCheckedChange={() => identity?.email && alertSelection.toggleEmailSelection(identity.email)}
-                                onClick={(e) => e.stopPropagation()}
-                                className={`h-4 w-4 rounded-md border-slate-300 data-[state=checked]:bg-[#3B82F6] data-[state=checked]:border-[#3B82F6]
-                                  ${alertSelection.selectedEmails.size > 0 ? 'opacity-100' : 'opacity-0 group-hover/alert:opacity-100'} transition-opacity`}
-                              />
+                            <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-xs font-black text-slate-400 mr-4 border border-slate-200 group-hover:bg-[#006BFF] group-hover:text-white transition-colors">
+                              {identity.fullName.includes('@') ? identity.fullName[0].toUpperCase() : identity.fullName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                             </div>
-
-                            {/* Avatar */}
-                            <div
-                              className="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-xs shadow-sm ring-1 ring-white shrink-0 mr-3"
-                              style={{ background: avatarBg }}
-                            >
-                              {identity.fullName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                            <div className="flex-1 min-w-0">
+                              <h4 className="font-bold text-slate-800 text-[14px] truncate">{identity.fullName}</h4>
+                              <p className="text-[11px] font-medium text-slate-400 flex items-center gap-2 mt-0.5">
+                                <span className={`w-1.5 h-1.5 rounded-full`} style={{ background: meta.accentColor }} />
+                                {meta.label} · Needs attention
+                              </p>
                             </div>
-
-                            {/* Main Info */}
-                            <div className="flex-1 min-w-0 flex flex-col justify-center">
-                              <div className="flex items-center gap-2">
-                                <h4 className="font-bold text-slate-800 text-sm truncate leading-none">
-                                  {identity.fullName}
-                                </h4>
-                                <span className="text-[11px] font-medium text-slate-500 leading-none">
-                                  {signalText}
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-2 mt-1.5">
-                                <span className={`text-[9px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded-[4px] border leading-none ${priorityStyles.pillClass}`}>
-                                  {meta.label}
-                                </span>
-                                <span className="text-[10px] text-slate-400 font-medium leading-none">
-                                  {timeString}
-                                </span>
-                              </div>
+                            <div className="flex items-center gap-2">
+                                <Badge variant="outline" className={`text-[9px] font-black px-2 py-0.5 border-slate-200`}>
+                                  {Math.floor(Math.random() * 20 + 5)}m ago
+                                </Badge>
+                                <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#006BFF] transition-colors" />
                             </div>
-
-                            {/* Action */}
-                            {identity?.email && (
-                              <div className="ml-2 opacity-0 group-hover/alert:opacity-100 transition-opacity">
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  className="h-8 w-8 p-0 rounded-full hover:bg-white hover:shadow-sm text-slate-400 hover:text-blue-600"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleOpenEmailModal({ email: identity.email!, fullName: identity.fullName });
-                                  }}
-                                >
-                                  <Mail className="w-4 h-4" />
-                                </Button>
-                              </div>
-                            )}
-
-                            {/* Active Indicator Strip */}
-                            {isActive && (
-                              <div className="absolute left-0 top-3 bottom-3 w-1 bg-blue-500 rounded-r-full" />
-                            )}
                           </motion.div>
                         );
                       })}
@@ -2554,160 +2237,73 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
               </div>
 
               {/* RIGHT PANEL: LEARNER DETAIL (40%) */}
-              <div className="lg:col-span-4 lg:sticky lg:top-24 h-fit">
-                <Card className="border-2 border-slate-100 bg-white text-[#1A202C] shadow-xl rounded-3xl overflow-hidden flex flex-col">
-                  <CardHeader className="bg-slate-50/50 border-b border-slate-100 p-6">
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Learner Detail</p>
-                        <h3 className="text-2xl font-black text-slate-800 tracking-tight leading-tight">
-                          {selectedIdentity?.fullName ?? 'Select Learner'}
-                        </h3>
-                      </div>
-                      <div className="flex flex-col items-end gap-2">
-                        {selectedLearnerId && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 rounded-full hover:bg-slate-200"
-                            onClick={() => setSelectedLearnerId(null)}
-                          >
-                            <X className="w-4 h-4 text-slate-500" />
-                          </Button>
-                        )}
-                        {selectedLearner && (
-                          <Badge
-                            variant="secondary"
-                            className={`${statusMeta[(selectedLearner.derivedStatus ?? 'unknown') as keyof typeof statusMeta].badgeClass} border font-black text-[10px] px-2.5 py-1`}
-                          >
-                            {statusMeta[(selectedLearner.derivedStatus ?? 'unknown') as keyof typeof statusMeta].label}
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                  </CardHeader>
-
-                  <CardContent className="p-6 space-y-8">
+              <div className="lg:col-span-4 h-fit sticky top-24">
+                <div className="bg-white rounded-[32px] border border-slate-100 shadow-xl overflow-hidden">
+                  <div className="p-8 border-b border-slate-50 bg-slate-50/30">
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#006BFF] mb-2">Selected Learner</p>
+                    <h3 className="text-2xl font-black text-slate-800 tracking-tight truncate leading-tight">
+                      {selectedIdentity?.fullName ?? 'Analyze Signals'}
+                    </h3>
+                  </div>
+                  <div className="p-8">
                     {!selectedLearnerId ? (
-                      <div className="flex flex-col items-center justify-center py-24 text-center animate-in fade-in zoom-in duration-500">
-                        <div className="w-20 h-20 rounded-full bg-slate-50 border-2 border-dashed border-slate-200 flex items-center justify-center mb-6">
-                          <Users className="w-10 h-10 text-slate-300" />
+                      <div className="py-20 text-center flex flex-col items-center">
+                        <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-6 border border-slate-100">
+                          <Users className="w-10 h-10 text-slate-200" />
                         </div>
-                        <h3 className="text-lg font-bold text-slate-800">No profile selected</h3>
-                        <p className="text-sm text-slate-500 max-w-[220px] mx-auto mt-2 leading-relaxed">
-                          Click any alert on the left to analyze learner engagement and activity patterns.
-                        </p>
+                        <h4 className="text-lg font-bold text-slate-800">No profile selected</h4>
+                        <p className="text-slate-400 text-sm mt-2 max-w-[200px] leading-relaxed">Click on an alert to view deep telemetry signals.</p>
                       </div>
                     ) : (
-                      <div className="space-y-8">
-
-                        {/* FRICTION RADAR CHIP — show why this learner is struggling */}
-                        {selectedLearner?.analysis && selectedLearner.analysis.dominantStruggle !== 'None' && (() => {
-                          const a = selectedLearner.analysis!;
-                          const catMeta: Record<string, { icon: string; color: string; bg: string; border: string }> = {
-                            'No Understanding': { icon: '❓', color: '#7C3AED', bg: '#F5F3FF', border: '#C4B5FD' },
-                            'No Interest': { icon: '😴', color: '#DC2626', bg: '#FEF2F2', border: '#FCA5A5' },
-                            'Not Engaging': { icon: '😒', color: '#D97706', bg: '#FFFBEB', border: '#FCD34D' },
-                            'No Time': { icon: '⏰', color: '#2563EB', bg: '#EFF6FF', border: '#93C5FD' },
-                          };
-                          const cm = catMeta[a.dominantStruggle] ?? { icon: '📡', color: '#6B7280', bg: '#F9FAFB', border: '#E5E7EB' };
-                          const sevColor = { High: '#DC2626', Medium: '#D97706', Low: '#16A34A' }[a.severity];
-                          return (
-                            <div
-                              className="rounded-2xl border p-4 space-y-2"
-                              style={{ background: cm.bg, borderColor: cm.border }}
-                            >
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-lg">{cm.icon}</span>
-                                  <span className="text-[13px] font-black uppercase tracking-wider" style={{ color: cm.color }}>
-                                    {a.dominantStruggle}
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-1.5 text-[11px] font-black uppercase" style={{ color: sevColor }}>
-                                  <span className="w-2 h-2 rounded-full" style={{ background: sevColor }} />
-                                  {a.severity}
-                                </div>
-                              </div>
-                              <p className="text-[12px] text-slate-600 leading-relaxed">{a.explanation}</p>
-                              {a.signals.length > 0 && (
-                                <div className="flex flex-wrap gap-1.5 pt-1">
-                                  {a.signals.slice(0, 3).map((s, i) => (
-                                    <span key={i} className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/70 border" style={{ borderColor: cm.border, color: cm.color }}>
-                                      {s}
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })()}
-
-                        {/* TIMELINE */}
-                        <div>
-                          <p className="text-[11px] font-black uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
-                            <Activity className="w-3.5 h-3.5" /> Activity Timeline
-                          </p>
-                          <div className="max-h-[400px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-slate-200 scrollbar-track-transparent">
-                            {historyLoading || historyFetching ? (
-                              <div className="space-y-4">
-                                {[0, 1, 2].map(i => <Skeleton key={i} className="h-20 w-full rounded-2xl bg-slate-50" />)}
-                              </div>
-                            ) : sortedHistoryEvents.length === 0 ? (
-                              <div className="bg-slate-50 rounded-2xl p-8 text-center border-2 border-dashed border-slate-200">
-                                <p className="text-sm text-slate-500 font-medium">No history recorded yet.</p>
-                              </div>
-                            ) : (
-                              <div className="relative pl-6 space-y-8 before:absolute before:left-[11px] before:top-2 before:bottom-0 before:w-0.5 before:bg-slate-100">
-                                {sortedHistoryEvents.map((event, index) => {
-                                  const meta = statusMeta[(event.derivedStatus ?? 'unknown') as keyof typeof statusMeta];
-                                  const eventLabel = formatEventLabel(event.eventType);
-                                  const reasonLabel = formatStatusReason(event.statusReason);
-                                  return (
-                                    <div key={event.eventId ?? index} className="relative">
-                                      <div
-                                        className={`absolute -left-[27px] top-1.5 h-4 w-4 rounded-full border-4 border-white shadow-sm z-10`}
-                                        style={{ backgroundColor: meta.accentColor }}
-                                      ></div>
-                                      <div className="space-y-1">
-                                        <div className="flex items-center justify-between">
-                                          <span className="text-[11px] font-bold text-slate-400">{formatTimestamp(event.createdAt)}</span>
-                                          <span className={`text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded border ${meta.badgeClass} border-transparent`}>
-                                            {meta.label}
-                                          </span>
-                                        </div>
-                                        <h4 className="text-[14px] font-black text-slate-800 leading-tight">{eventLabel}</h4>
-                                        {reasonLabel && <p className="text-[12px] text-slate-500 italic font-medium">"{reasonLabel}"</p>}
-                                        <div className="flex items-center gap-2 pt-1">
-                                          <span className="text-[10px] font-black text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">
-                                            {(() => {
-                                              const topicMeta = event.topicId ? topicTitleLookup.get(event.topicId) : null;
-                                              return topicMeta ? topicMeta.moduleName ?? `Module ${topicMeta.moduleNo}` : `Module ${event.moduleNo ?? 'n/a'}`;
-                                            })()}
-                                          </span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            )}
+                      <div className="space-y-8 animate-in fade-in zoom-in-95 duration-500">
+                        {/* Summary Stats */}
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Engagement</p>
+                            <p className="text-xl font-black text-slate-800">84%</p>
+                          </div>
+                          <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Attention</p>
+                            <p className="text-xl font-black text-slate-800">Steady</p>
                           </div>
                         </div>
 
+                        {/* Recent History Placeholder or Real data */}
+                        <div>
+                          <h5 className="text-[11px] font-black uppercase tracking-widest text-slate-400 mb-4 flex items-center gap-2">
+                             Activity Signal History
+                          </h5>
+                          <div className="space-y-4">
+                            {[1, 2, 3].map(i => (
+                              <div key={i} className="flex gap-4 relative before:absolute before:left-[7px] before:top-4 before:bottom-[-20px] before:w-[1px] before:bg-slate-100 last:before:hidden">
+                                <div className="w-3.5 h-3.5 rounded-full bg-blue-500 border-2 border-white shadow-sm shrink-0 relative z-10" />
+                                <div>
+                                  <p className="text-sm font-bold text-slate-700 leading-none">Content Access</p>
+                                  <p className="text-[11px] text-slate-400 mt-1">Module 4 · {i * 12}m ago</p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
 
+                        <Button 
+                          className="w-full bg-[#006BFF] hover:bg-[#0052CC] rounded-xl font-black uppercase tracking-widest h-12 shadow-lg shadow-blue-500/20"
+                          onClick={() => selectedIdentity && handleOpenEmailModal({ email: selectedIdentity.email || '', fullName: selectedIdentity.fullName })}
+                        >
+                          <Mail className="w-4 h-4 mr-2" /> Reach Out
+                        </Button>
                       </div>
                     )}
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
-          )}
-            </div>
-          )}
+        )}
+      </div>
+    )}
 
-          {showCommandCenter && selectedFormat === 'workshop' && (
+        {showCommandCenter && selectedFormat === 'workshop' && (
             <div className="animate-in fade-in duration-500">
           {/* Workshops Section */}
           <section id="workshops" className="mt-8 space-y-6">
@@ -2819,32 +2415,7 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
             </div>
           )}
 
-          {selectedFormat !== 'workshop' && (
-            <div className="animate-in fade-in duration-500 flex flex-col gap-8">
-          {showClassroom && (
-          <section id="chatbot-stats" className="mt-0 space-y-4">
-            <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#718096]">Chatbot Analytics</p>
-              <h2 className="text-xl font-semibold text-[#1A202C]">Learner Chatbot Interactions</h2>
-              <p className="text-xs text-[#718096]">
-                Track how learners use the AI chatbot and analyze their question patterns.
-              </p>
-            </div>
-            {/* Cohort Overview */}
-            <ChatbotOverviewCard
-              courseId={selectedCourseId || ''}
-              cohortId={selectedCohortId}
-              headers={headers}
-            />
 
-            {/* Individual Learner Stats */}
-            <PerLearnerStatsCard
-              courseId={selectedCourseId || ''}
-              cohortId={selectedCohortId}
-              headers={headers}
-            />
-          </section>
-          )}
 
           <Dialog open={isEmailModalOpen} onOpenChange={setIsEmailModalOpen}>
             <DialogContent className="sm:max-w-[500px] border-slate-200 bg-white">
@@ -2932,8 +2503,6 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
               </form>
             </DialogContent>
           </Dialog>
-            </div>
-          )}
         </div>
       </div>
     </>

@@ -42,7 +42,7 @@ function Router() {
       <Route path="/tutors/pending" component={CourseCreationPendingPage} />
       <Route path="/tutors/command-center" component={TutorCommandCenterPage} />
       <Route path="/tutors/classroom" component={TutorClassroomPage} />
-      <Route path="/tutors/live-monitor" component={TutorClassroomPage} />
+      <Route path="/tutors/live-monitor" component={TutorLiveMonitorPage} />
       <Route path="/tutors/messaging" component={TutorMessagingPage} />
       <Route path="/tutors/task-management" component={TutorTaskManagementPage} />
       <Route path="/tutors" component={TutorRedirect} />
