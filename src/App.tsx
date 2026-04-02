@@ -20,6 +20,7 @@ import WorkshopCreatePage from "@/pages/WorkshopCreatePage";
 import WorkshopDetailPage from "@/pages/WorkshopDetailPage";
 import ColdCallManager from "@/pages/ColdCallManager";
 import AdminDashboardPage from "@/pages/AdminDashboardPage";
+import CourseBuilderIDE from "@/components/content-management/CourseBuilderIDE";
 
 function TutorRedirect() {
   const [, setLocation] = useLocation();
@@ -41,7 +42,7 @@ function Router() {
       <Route path="/tutors/pending" component={CourseCreationPendingPage} />
       <Route path="/tutors/command-center" component={TutorCommandCenterPage} />
       <Route path="/tutors/classroom" component={TutorClassroomPage} />
-      <Route path="/tutors/live-monitor" component={TutorLiveMonitorPage} />
+      <Route path="/tutors/live-monitor" component={TutorClassroomPage} />
       <Route path="/tutors/messaging" component={TutorMessagingPage} />
       <Route path="/tutors/task-management" component={TutorTaskManagementPage} />
       <Route path="/tutors" component={TutorRedirect} />
@@ -52,6 +53,9 @@ function Router() {
 
       {/* Admin Routes */}
       <Route path="/admin" component={AdminDashboardPage} />
+      <Route path="/admin/builder/:courseId">
+        {(params) => <CourseBuilderIDE params={params} />}
+      </Route>
 
       {/* Default route - Tutor Landing Page */}
       <Route path="/" component={BecomeTutorPage} />

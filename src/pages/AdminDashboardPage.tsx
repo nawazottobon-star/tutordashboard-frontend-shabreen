@@ -21,12 +21,14 @@ import {
   Linkedin,
   MapPin,
   Calendar,
-  Briefcase
+  Briefcase,
+  ClipboardList
 } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { readAdminSession, clearStoredSession } from '@/utils/session';
 import { useLocation } from 'wouter';
 import { useToast } from '@/hooks/use-toast';
+import { CourseApprovalGrid } from '@/components/content-management/CourseApprovalGrid';
 
 type TutorApplication = {
   applicationId: string;
@@ -145,7 +147,9 @@ const AdminDashboardPage = () => {
         <nav className="flex-1 px-4 space-y-1.5">
           {[
             { name: 'Dashboard', icon: LayoutDashboard },
-            { name: 'Applications', icon: ClipboardListIcon },
+            { name: 'Applications', icon: ClipboardList },
+            { name: 'Course Approval', icon: BookOpen },
+            { name: 'Content Management', icon: Activity },
             { name: 'Active Tutors', icon: UserCheck },
             { name: 'Students', icon: Users },
             { name: 'Analytics', icon: TrendingUp },
@@ -215,7 +219,7 @@ const AdminDashboardPage = () => {
               {/* Stats Grid */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                 {[
-                  { label: 'Total', value: stats.total, icon: ClipboardListIcon, color: '#006BFF', bg: 'bg-blue-50' },
+                  { label: 'Total', value: stats.total, icon: ClipboardList, color: '#006BFF', bg: 'bg-blue-50' },
                   { label: 'Pending', value: stats.pending, icon: Clock, color: '#D97706', bg: 'bg-amber-50' },
                   { label: 'Approved', value: stats.approved, icon: CheckCircle2, color: '#059669', bg: 'bg-emerald-50' },
                   { label: 'Rejected', value: stats.rejected, icon: XCircle, color: '#E11D48', bg: 'bg-rose-50' },
@@ -436,6 +440,8 @@ const AdminDashboardPage = () => {
                 </div>
               </div>
             </div>
+          ) : activeTab === 'Course Approval' || activeTab === 'Content Management' ? (
+            <CourseApprovalGrid />
           ) : (
             <div className="h-full flex flex-col items-center justify-center py-20">
               <div className="w-24 h-24 rounded-[32px] bg-slate-50 flex items-center justify-center text-[#006BFF] mb-6 shadow-sm border border-slate-100 italic font-black text-4xl">
@@ -468,6 +474,6 @@ const AdminDashboardPage = () => {
 };
 
 // Help helper
-const ClipboardListIcon = ({ size }: { size: number }) => <Activity size={size} />;
+// Empty - Helper since Lucide icons can be imported by name
 
 export default AdminDashboardPage;
