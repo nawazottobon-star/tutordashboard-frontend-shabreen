@@ -492,9 +492,8 @@ function ColdCallMessageCard({
               type="button"
               onClick={() => onToggleStar(message)}
               disabled={starDisabled}
-              className={`inline-flex items-center gap-1 font-semibold ${
-                message.starredByMe ? "text-[#f59e0b]" : "text-[#4a4845]"
-              }`}
+              className={`inline-flex items-center gap-1 font-semibold ${message.starredByMe ? "text-[#f59e0b]" : "text-[#4a4845]"
+                }`}
             >
               <Star className={`h-4 w-4 ${message.starredByMe ? "fill-[#f59e0b]" : ""}`} />
               <span>{message.starCount}</span>
