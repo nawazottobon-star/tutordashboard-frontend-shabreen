@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
 import { useLocation } from 'wouter';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -122,18 +122,21 @@ type FrictionAnalysis = {
 };
 
 type ActivityLearner = {
-  eventId?: string;
+  id: string;
   userId: string;
   courseId: string;
   fullName?: string | null;
   email?: string | null;
-  moduleNo: number | null;
+  module: string;
+  moduleName?: string | null;
   topicId: string | null;
   topicTitle?: string | null;
-  eventType: string;
+  type: string;
+  title: string;
+  description: string;
   derivedStatus: string | null;
-  statusReason: string | null;
-  createdAt: string;
+  statusReason?: string | null;
+  timestamp: string;
   analysis?: FrictionAnalysis | null;
 };
 
@@ -216,6 +219,35 @@ interface Workshop {
 }
 
 type TutorDashboardView = 'command-center' | 'classroom' | 'live-monitor';
+
+const formatRelativeTime = (dateString: string | Date | undefined) => {
+  if (!dateString) return 'Unknown';
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+
+  if (diffInSeconds < 0) return 'Just now';
+  if (diffInSeconds < 60) return `${diffInSeconds}s ago`;
+  const diffInMinutes = Math.floor(diffInSeconds / 60);
+  if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
+  const diffInHours = Math.floor(diffInMinutes / 60);
+  if (diffInHours < 24) return `${diffInHours}h ago`;
+  const diffInDays = Math.floor(diffInHours / 24);
+  return `${diffInDays}d ago`;
+};
+
+const formatFullTimestamp = (dateString: string | Date | undefined) => {
+  if (!dateString) return 'Missing Timestamp';
+  const date = new Date(dateString);
+  return date.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true
+  });
+};
 
 export default function TutorDashboardPage({ view = 'command-center' }: { view?: TutorDashboardView }) {
   const {
@@ -398,7 +430,7 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
   } = useQuery<{ learners: ActivityLearner[]; summary: ActivitySummary }>({
     queryKey: ['activity-summary', selectedCourseId, selectedCohortId, selectedFormat],
     enabled: Boolean(selectedCourseId) && Boolean(headers) && isStatsReady,
-    refetchInterval: autoRefreshEnabled ? 30_000 : false,
+    refetchInterval: autoRefreshEnabled ? 10_000 : false,
     staleTime: 20_000,
     placeholderData: (previous) => previous,
     queryFn: async () => {
@@ -530,20 +562,58 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
   const {
     data: historyResponse,
     isLoading: historyLoading,
-    isFetching: historyFetching
-  } = useQuery<{ events: ActivityLearner[] }>({
+    isFetchingNextPage: historyFetchingMore,
+    fetchNextPage: fetchMoreHistory,
+    hasNextPage: canFetchMoreHistory
+  } = useInfiniteQuery<{ events: ActivityLearner[]; nextCursor: string | null; hasMore: boolean }>({
     queryKey: ['activity-history', selectedLearnerId, selectedCourseId],
     enabled: Boolean(selectedLearnerId) && Boolean(selectedCourseId) && Boolean(headers),
-    queryFn: async () => {
+    initialPageParam: null,
+    getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,
+    queryFn: async ({ pageParam }) => {
+      const cursorParam = pageParam ? `&before=${encodeURIComponent(pageParam as string)}` : '';
       const response = await apiRequest(
         'GET',
-        `/api/activity/learners/${selectedLearnerId}/history?courseId=${selectedCourseId}&limit=40`,
+        `/api/activity/learners/${selectedLearnerId}/history?courseId=${selectedCourseId}&limit=15${cursorParam}`,
         undefined,
         headers ? { headers } : undefined
       );
       return response.json();
     }
   });
+
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+  const timelineContainerRef = useRef<HTMLDivElement>(null);
+  
+  useEffect(() => {
+    if (!canFetchMoreHistory || historyFetchingMore) return;
+    
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        fetchMoreHistory();
+      }
+    }, { 
+      root: timelineContainerRef.current,
+      threshold: 0.1 
+    });
+
+    if (loadMoreRef.current) {
+      observer.observe(loadMoreRef.current);
+    }
+    
+    return () => observer.disconnect();
+  }, [canFetchMoreHistory, historyFetchingMore, fetchMoreHistory]);
+
+  const flattenedHistory = useMemo(() => {
+    return historyResponse?.pages.flatMap(page => page.events) ?? [];
+  }, [historyResponse]);
+
+  // CRITICAL: Log API response for validation
+  useEffect(() => {
+    if (historyResponse) {
+      console.log("Activity API:", historyResponse);
+    }
+  }, [historyResponse]);
 
 
 
@@ -617,18 +687,19 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
   const selectedLearner = activityPayload.learners.find((learner) => learner.userId === selectedLearnerId) ?? null;
   const directoryIdentity = selectedLearnerId ? learnerDirectory.get(selectedLearnerId) : null;
   const selectedIdentity = selectedLearnerId ? {
+    ...selectedLearner,
     fullName: directoryIdentity?.fullName || selectedLearner?.fullName || selectedLearner?.email?.split('@')[0] || 'Learner',
     email: directoryIdentity?.email || selectedLearner?.email
   } : null;
-  const historyEvents = historyResponse?.events ?? [];
+  const historyEvents = flattenedHistory;
   const sortedHistoryEvents = useMemo(() => {
     return [...historyEvents].sort((a, b) => {
-      const diff = new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      const diff = new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime();
       if (diff !== 0) {
         return diff;
       }
-      if (a.eventId && b.eventId && a.eventId !== b.eventId) {
-        return a.eventId < b.eventId ? 1 : -1;
+      if (a.id && b.id && a.id !== b.id) {
+        return a.id < b.id ? 1 : -1;
       }
       return 0;
     });
@@ -2224,7 +2295,7 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                             </div>
                             <div className="flex items-center gap-2">
                                 <Badge variant="outline" className={`text-[9px] font-black px-2 py-0.5 border-slate-200`}>
-                                  {Math.floor(Math.random() * 20 + 5)}m ago
+                                   {formatRelativeTime(learner.timestamp)}
                                 </Badge>
                                 <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#006BFF] transition-colors" />
                             </div>
@@ -2256,33 +2327,111 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                       </div>
                     ) : (
                       <div className="space-y-8 animate-in fade-in zoom-in-95 duration-500">
-                        {/* Summary Stats */}
+                         {/* Summary Stats */}
                         <div className="grid grid-cols-2 gap-4">
                           <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                             <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Engagement</p>
-                            <p className="text-xl font-black text-slate-800">84%</p>
+                            <p className="text-xl font-black text-slate-800">
+                              {selectedIdentity?.analysis?.scores?.['Engaged'] ?? 84}%
+                            </p>
                           </div>
                           <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                             <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Attention</p>
-                            <p className="text-xl font-black text-slate-800">Steady</p>
+                            <p className="text-xl font-black text-slate-800 uppercase tracking-tight text-[15px]">
+                              {selectedIdentity?.derivedStatus?.replace(/_/g, ' ') || 'Steady'}
+                            </p>
                           </div>
                         </div>
 
                         {/* Recent History Placeholder or Real data */}
                         <div>
-                          <h5 className="text-[11px] font-black uppercase tracking-widest text-slate-400 mb-4 flex items-center gap-2">
-                             Activity Signal History
-                          </h5>
-                          <div className="space-y-4">
-                            {[1, 2, 3].map(i => (
-                              <div key={i} className="flex gap-4 relative before:absolute before:left-[7px] before:top-4 before:bottom-[-20px] before:w-[1px] before:bg-slate-100 last:before:hidden">
-                                <div className="w-3.5 h-3.5 rounded-full bg-blue-500 border-2 border-white shadow-sm shrink-0 relative z-10" />
-                                <div>
-                                  <p className="text-sm font-bold text-slate-700 leading-none">Content Access</p>
-                                  <p className="text-[11px] text-slate-400 mt-1">Module 4 · {i * 12}m ago</p>
+                          <div className="flex items-center justify-between mb-4">
+                            <h5 className="text-[11px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                               Activity Signal History
+                            </h5>
+                          </div>
+                          
+                          <div 
+                            ref={timelineContainerRef}
+                            className="relative max-h-[550px] overflow-y-auto pr-2 scroll-smooth scrollbar-thin scrollbar-thumb-slate-200 hover:scrollbar-thumb-slate-300 scrollbar-track-transparent"
+                          >
+                            <div className="space-y-4 pb-12">
+                              {historyLoading ? (
+                                Array(3).fill(0).map((_, i) => (
+                                  <div key={i} className="flex gap-4 animate-pulse">
+                                    <div className="w-3.5 h-3.5 rounded-full bg-slate-100 shrink-0" />
+                                    <div className="flex-1 space-y-2">
+                                      <div className="h-3 bg-slate-100 rounded w-24" />
+                                      <div className="h-2 bg-slate-50 rounded w-32" />
+                                    </div>
+                                  </div>
+                                ))
+                              ) : flattenedHistory.length > 0 ? (
+                                <div className="space-y-4">
+                                  {flattenedHistory.map((event, i) => {
+                                    const topicInfo = topicTitleLookup.get(event.topicId || '');
+                                    const meta = statusMeta[(event.derivedStatus as any) || 'engaged'] || statusMeta.engaged;
+                                    return (
+                                      <div key={event.id || i} className="flex gap-4 relative before:absolute before:left-[7px] before:top-4 before:bottom-[-20px] before:w-[1px] before:bg-slate-100 last:before:hidden">
+                                        <div className="w-3.5 h-3.5 rounded-full border-2 border-white shadow-sm shrink-0 relative z-10" style={{ background: meta.accentColor }} />
+                                        <div className="flex-1 min-w-0">
+                                          <div className="flex items-center gap-2 mb-1">
+                                             <Badge variant="secondary" className="text-[8px] font-black uppercase px-1.5 py-0 bg-slate-100 text-slate-500 border-none">
+                                                {event.type}
+                                             </Badge>
+                                             <span className="text-[10px] font-bold text-slate-300">
+                                                {formatFullTimestamp(event.timestamp)}
+                                             </span>
+                                          </div>
+                                          <p className="text-[13px] font-black text-slate-700 leading-tight uppercase tracking-tight">
+                                            {event.title}
+                                          </p>
+                                          <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                                            {event.description}
+                                          </p>
+                                          <div className="mt-2 flex items-center gap-1.5">
+                                             <span className="text-[9px] font-black text-[#006BFF] uppercase tracking-widest bg-blue-50 px-2 py-0.5 rounded-md">
+                                                {event.moduleName ? `${event.module} • ${event.moduleName}` : event.module}
+                                             </span>
+                                             <span className="text-[9px] font-bold text-slate-300 italic">
+                                                {formatRelativeTime(event.timestamp)}
+                                             </span>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+
+                                  <div ref={loadMoreRef} className="py-4 flex justify-center">
+                                    {historyFetchingMore ? (
+                                      <div className="flex items-center gap-2 text-slate-400 italic text-[10px] font-black uppercase tracking-[0.2em] animate-pulse">
+                                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                        Synchronizing signals...
+                                      </div>
+                                    ) : canFetchMoreHistory ? (
+                                      <div className="h-4" />
+                                    ) : (
+                                      <div className="py-2 px-4 bg-slate-50 rounded-full text-[9px] font-black text-slate-300 uppercase tracking-widest border border-slate-100/50">
+                                        End of Signal History
+                                      </div>
+                                    )}
+                                  </div>
                                 </div>
-                              </div>
-                            ))}
+                              ) : (
+                                <div className="py-12 text-center border-2 border-dashed border-slate-50 rounded-[24px] flex flex-col items-center">
+                                  <div className="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mb-3 text-slate-200">
+                                    <Activity className="w-6 h-6" />
+                                  </div>
+                                  <h5 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">No activity yet</h5>
+                                  <p className="text-[11px] text-slate-300 mt-1 font-medium">Wait for learner actions.</p>
+                                </div>
+                              )}
+                            </div>
+                            
+                            {/* Subtle Bottom Fade */}
+                            {canFetchMoreHistory && (
+                              <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white to-transparent pointer-events-none z-20" />
+                            )}
                           </div>
                         </div>
 
