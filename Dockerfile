@@ -3,58 +3,46 @@
 # =============================================================================
 FROM node:20-alpine AS builder
 
-# Set working directory
 WORKDIR /app
 
-# Install dependencies first (better caching)
-# Copy package files
 COPY package.json package-lock.json ./
-
-# Install all dependencies (including devDependencies for build)
 RUN npm ci --legacy-peer-deps || npm install --legacy-peer-deps
 
-# Copy source code
 COPY . .
 
-# Build arguments for environment variables (passed at build time)
 ARG VITE_GOOGLE_CLIENT_ID
-
-# Set environment variables for the build
 ENV VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID}
 ENV NODE_ENV=production
 
-# Build the application
 RUN npm run build
 
+
 # =============================================================================
-# STAGE 2: Production Stage - Nginx
+# STAGE 2: Production Stage (Node server instead of Nginx)
 # =============================================================================
-FROM nginx:alpine AS production
+FROM node:20-alpine AS production
 
-# Remove default nginx config
-RUN rm -rf /etc/nginx/conf.d/default.conf
+WORKDIR /app
 
-# Copy custom nginx configuration
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Install a tiny static server
+RUN npm install -g serve
 
-# Copy built assets from builder stage
-COPY --from=builder /app/dist /usr/share/nginx/html
+# Copy build output
+COPY --from=builder /app/dist ./dist
 
-# Create a non-root user for security
+# Use non-root user
 RUN addgroup -g 1001 -S appgroup && \
     adduser -u 1001 -S appuser -G appgroup && \
-    chown -R appuser:appgroup /usr/share/nginx/html && \
-    chown -R appuser:appgroup /var/cache/nginx && \
-    chown -R appuser:appgroup /var/log/nginx && \
-    touch /var/run/nginx.pid && \
-    chown -R appuser:appgroup /var/run/nginx.pid
+    chown -R appuser:appgroup /app
 
-# Expose port 80
-EXPOSE 80
+USER appuser
+
+# Expose port
+EXPOSE 6710
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget --no-verbose --tries=1 --spider http://localhost:80/ || exit 1
+  CMD wget --no-verbose --tries=1 --spider http://localhost:6710/ || exit 1
 
-# Start nginx
-CMD ["nginx", "-g", "daemon off;"]
+# Start server
+CMD ["serve", "-s", "dist", "-l", "6710"]
