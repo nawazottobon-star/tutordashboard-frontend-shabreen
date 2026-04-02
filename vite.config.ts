@@ -28,10 +28,12 @@ export default defineConfig({
     emptyOutDir: true,
   },
   server: {
+    port: 6710,
     proxy: {
       "/api": {
-        target: "http://127.0.0.1:4000",
+        target: "http://localhost:6720",
         changeOrigin: true,
+        secure: false,
       },
     },
     fs: {

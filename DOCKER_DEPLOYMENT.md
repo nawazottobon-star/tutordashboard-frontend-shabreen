@@ -38,7 +38,7 @@ docker-compose ps
 docker-compose logs -f frontend
 ```
 
-The frontend will be available at: **http://your-server-ip:5173**
+The frontend will be available at: **http://your-server-ip:6710**
 
 ---
 
@@ -48,7 +48,7 @@ The frontend will be available at: **http://your-server-ip:5173**
 |----------|-------------|---------|
 | `VITE_API_BASE_URL` | Backend API URL | `http://localhost:4000` |
 | `VITE_GOOGLE_CLIENT_ID` | Google OAuth Client ID | (optional) |
-| `FRONTEND_PORT` | Host port to expose | `5173` |
+| `FRONTEND_PORT` | Host port to expose | `6710` |
 
 > ⚠️ **Important**: `VITE_*` variables are baked into the build at compile time.
 > If you change them, you must rebuild: `docker-compose up -d --build`
@@ -184,7 +184,7 @@ docker-compose up -d --build
 │  │              │                                 │  │
 │  └──────────────┼─────────────────────────────────┘  │
 │                 │                                    │
-│                 ▼ Port 5173 (mapped)                │
+│                 ▼ Port 6710 (mapped)                │
 └─────────────────┼────────────────────────────────────┘
                   │
                   ▼
