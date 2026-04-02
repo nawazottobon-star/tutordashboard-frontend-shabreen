@@ -208,14 +208,15 @@
   h4,
   h5,
   h6 {
-    @apply font-sans font-black tracking-tight;
+    @apply font-sans font-semibold tracking-tight;
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans antialiased bg-background text-foreground text-sm leading-relaxed;
   }
 
   html {
+    font-size: 14px;
     color-scheme: light dark;
   }
 

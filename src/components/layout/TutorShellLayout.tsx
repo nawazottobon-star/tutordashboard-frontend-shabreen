@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useLocation } from "wouter";
-import { Activity, BookOpen, Home, Mail, MessageSquare, Sparkles } from "lucide-react";
+import { Activity, BookOpen, ClipboardList, Home, Mail, MessageSquare, Sparkles } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import TutorCopilotSheet from "@/components/tutor/TutorCopilotSheet";
 import { TutorDashboardProvider, useTutorDashboard } from "@/contexts/TutorDashboardContext";
@@ -32,6 +32,7 @@ function TutorShellLayoutContent({ children }: TutorShellLayoutProps) {
     { label: "Classroom", icon: BookOpen, href: "/tutors/classroom" },
     { label: "Live Monitor", icon: Activity, href: "/tutors/live-monitor" },
     { label: "Messaging", icon: Mail, href: "/tutors/messaging" },
+    { label: "Task Management", icon: ClipboardList, href: "/tutors/task-management" },
     { label: "AI Copilot", icon: Sparkles, action: () => setCopilotOpen(true) },
     { label: "Cold Calling", icon: MessageSquare, href: "/tutors/cold-calling" },
   ] as const;
