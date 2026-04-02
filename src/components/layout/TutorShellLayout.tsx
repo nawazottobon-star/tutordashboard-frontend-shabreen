@@ -23,7 +23,7 @@ type TutorShellLayoutProps = {
 };
 
 function TutorShellLayoutContent({ children }: TutorShellLayoutProps) {
-  const { handleLogout } = useTutorDashboard();
+  const { handleLogout, selectedFormat } = useTutorDashboard();
   const [location, setLocation] = useLocation();
   const [copilotOpen, setCopilotOpen] = useState(false);
 
@@ -37,45 +37,60 @@ function TutorShellLayoutContent({ children }: TutorShellLayoutProps) {
     { label: "Cold Calling", icon: MessageSquare, href: "/tutors/cold-calling" },
   ] as const;
 
+  const isWorkshopView = location === "/tutors/command-center" && selectedFormat === 'workshop';
+  const isOnDemandView = location === "/tutors/command-center" && selectedFormat === 'ondemand';
+
+  const filteredNavItems = navItems.filter(item => {
+    if (isOnDemandView) {
+      return !["Messaging", "Task Management", "Cold Calling"].includes(item.label);
+    }
+    return true;
+  });
+
   return (
     <SiteLayout headerProps={{ onLogout: handleLogout }}>
       <SidebarProvider>
-        <Sidebar variant="inset" collapsible="icon">
-          <SidebarHeader className="gap-2 px-2 pb-0 pt-2">
-            <div className="flex items-center justify-between px-2">
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Tutor Ops</p>
-              <SidebarTrigger className="text-slate-500" />
-            </div>
-          </SidebarHeader>
-          <SidebarContent>
-            <SidebarMenu>
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = item.href ? location === item.href : false;
-                return (
-                  <SidebarMenuItem key={item.label}>
-                    <SidebarMenuButton
-                      isActive={isActive}
-                      onClick={() => {
-                        if (item.action) {
-                          item.action();
-                          return;
-                        }
-                        if (item.href) {
-                          setLocation(item.href);
-                        }
-                      }}
-                    >
-                      <Icon />
-                      <span>{item.label}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarContent>
-          <SidebarRail />
-        </Sidebar>
+        {!isWorkshopView && (
+          <Sidebar variant="inset" collapsible="icon">
+            <SidebarHeader className="gap-2 px-2 pb-0 pt-2">
+              <div className="flex items-center justify-between px-2">
+                <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Tutor Ops</p>
+                <SidebarTrigger className="text-slate-500" />
+              </div>
+            </SidebarHeader>
+            <SidebarContent>
+              <SidebarMenu>
+                {filteredNavItems.map((item) => {
+                  const Icon = item.icon;
+                  const href = 'href' in item ? (item as any).href : undefined;
+                  const action = 'action' in item ? (item as any).action : undefined;
+                  const isActive = href ? location === href : false;
+                  
+                  return (
+                    <SidebarMenuItem key={item.label}>
+                      <SidebarMenuButton
+                        isActive={isActive}
+                        onClick={() => {
+                          if (action) {
+                            action();
+                            return;
+                          }
+                          if (href) {
+                            setLocation(href);
+                          }
+                        }}
+                      >
+                        <Icon />
+                        <span>{item.label}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarContent>
+            <SidebarRail />
+          </Sidebar>
+        )}
         <SidebarInset className="min-h-[calc(100svh-4rem)]">
           {children}
         </SidebarInset>
