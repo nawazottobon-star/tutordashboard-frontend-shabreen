@@ -1547,7 +1547,6 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                               />
                             </TableHead>
                             <TableHead className="text-slate-400 text-[9px] font-black uppercase tracking-[2px] px-6 align-middle">Learner</TableHead>
-                            <TableHead className="text-slate-400 text-[9px] font-black uppercase tracking-[2px] px-6 align-middle">Email</TableHead>
                             <TableHead className="text-slate-400 text-[9px] font-black uppercase tracking-[2px] px-6 align-middle text-center">Status</TableHead>
                             <TableHead className="text-slate-400 text-[9px] font-black uppercase tracking-[2px] px-6 align-middle text-center">Enrolled</TableHead>
                           </TableRow>
@@ -1599,14 +1598,9 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                                       </Button>
                                     </div>
                                     <span className="text-[11px] text-[#9CA3AF] mt-0.5 font-medium whitespace-nowrap">
-                                      {total > 0 ? `${completed}/${total} modules completed` : 'No modules started'}
+                                      {enrollment.email}
                                     </span>
                                   </div>
-                                </TableCell>
-                                <TableCell className="px-6 py-0 align-middle">
-                                  <span className="text-[13px] text-[#718096] font-medium block truncate max-w-[180px]">
-                                    {enrollment.email}
-                                  </span>
                                 </TableCell>
                                 <TableCell className="px-6 py-0 align-middle text-center">
                                   <div className="flex justify-center">
