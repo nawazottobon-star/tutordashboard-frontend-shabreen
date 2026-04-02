@@ -1501,6 +1501,14 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                     </Button>
 
                     <Button
+                      variant="outline"
+                      onClick={() => setLocation('/tutors/command-center/onboarding')}
+                      className="text-xs font-black uppercase tracking-widest px-6 h-14 rounded-xl border-slate-200"
+                    >
+                      Student Onboarding
+                    </Button>
+
+                    <Button
                       variant="ghost"
                       className="text-rose-600 text-xs font-black uppercase tracking-widest hover:text-rose-500 hover:bg-rose-50 px-4 h-14 rounded-xl"
                       onClick={handleLogout}
