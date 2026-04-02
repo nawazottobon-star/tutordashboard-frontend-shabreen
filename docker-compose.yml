@@ -36,3 +36,8 @@ services:
     #     reservations:
     #       cpus: '0.1'
     #       memory: 64M
+
+networks:
+  cp-network:
+    driver: bridge
+
