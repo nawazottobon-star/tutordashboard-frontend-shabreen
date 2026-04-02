@@ -5,7 +5,7 @@
  * including most active modules and curiosity hotspots.
  */
 
-import React from 'react';
+import { useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -24,15 +24,29 @@ export function ChatbotOverviewCard({ courseId, cohortId, headers }: ChatbotOver
     const {
         data: modules,
         isLoading,
+        isFetching,
         error
     } = useQuery<ModuleActivity[]>({
         queryKey: ['chatbot-module-overview', courseId, cohortId],
         enabled: Boolean(courseId) && Boolean(headers),
         queryFn: () => fetchModuleActivityOverview(courseId, cohortId || undefined, headers),
-        retry: 1
+        retry: 1,
+        staleTime: 20_000,
+        placeholderData: (previous) => previous
     });
 
-    if (isLoading) {
+    const lastModulesRef = useRef<ModuleActivity[] | null>(null);
+
+    useEffect(() => {
+        if (modules && modules.length > 0) {
+            lastModulesRef.current = modules;
+        }
+    }, [modules]);
+
+    const displayModules = modules ?? lastModulesRef.current ?? [];
+    const isUpdating = isFetching && !isLoading;
+
+    if (isLoading && displayModules.length === 0) {
         return (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Skeleton className="h-[200px] w-full rounded-xl" />
@@ -41,7 +55,7 @@ export function ChatbotOverviewCard({ courseId, cohortId, headers }: ChatbotOver
         );
     }
 
-    if (error) {
+    if (error && displayModules.length === 0) {
         return (
             <Card className="border-red-100 bg-red-50/30 p-4">
                 <p className="text-xs text-red-600 font-medium flex items-center gap-2">
@@ -51,21 +65,21 @@ export function ChatbotOverviewCard({ courseId, cohortId, headers }: ChatbotOver
         );
     }
 
-    if (!modules || modules.length === 0) {
+    if (!displayModules || displayModules.length === 0) {
         return null; // Don't show anything if no activity
     }
 
-    const totalSessions = modules.reduce((sum, m) => sum + m.totalSessions, 0);
-    const totalQuestions = modules.reduce((sum, m) => sum + m.totalQuestions, 0);
+    const totalSessions = displayModules.reduce((sum, m) => sum + m.totalSessions, 0);
+    const totalQuestions = displayModules.reduce((sum, m) => sum + m.totalQuestions, 0);
     const avgCustomPercentage = Math.round(
-        modules.reduce((sum, m) => sum + m.customQuestionPercentage, 0) / modules.length
+        displayModules.reduce((sum, m) => sum + m.customQuestionPercentage, 0) / displayModules.length
     );
 
     // Get top 3 most active modules by sessions
-    const mostActive = [...modules].sort((a, b) => b.totalSessions - a.totalSessions).slice(0, 3);
+    const mostActive = [...displayModules].sort((a, b) => b.totalSessions - a.totalSessions).slice(0, 3);
 
     // Get top 3 curiosity hotspots by custom percentage (min 2 questions)
-    const curiosityHotspots = [...modules]
+    const curiosityHotspots = [...displayModules]
         .filter(m => m.totalQuestions >= 2)
         .sort((a, b) => b.customQuestionPercentage - a.customQuestionPercentage)
         .slice(0, 3);
@@ -82,6 +96,7 @@ export function ChatbotOverviewCard({ courseId, cohortId, headers }: ChatbotOver
                         <div>
                             <p className="text-[10px] font-bold uppercase tracking-wider text-[#718096]">Total Sessions</p>
                             <p className="text-xl font-bold text-[#1A202C]">{totalSessions}</p>
+                            {isUpdating && <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest">Updating...</p>}
                         </div>
                     </CardContent>
                 </Card>

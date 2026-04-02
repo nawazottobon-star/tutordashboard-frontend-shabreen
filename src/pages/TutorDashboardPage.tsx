@@ -7,20 +7,18 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
-import { readStoredSession, clearStoredSession, resetSessionHeartbeat } from '@/utils/session';
-import { SiteLayout } from '@/components/layout/SiteLayout';
+import { useTutorDashboard, type DeliveryFormat } from '@/contexts/TutorDashboardContext';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import {
   Mail,
   Sparkles,
   Loader2,
-  MessageSquare,
   ChevronDown,
   ChevronUp,
   Users,
@@ -29,7 +27,6 @@ import {
   Home,
   BookOpen,
   Activity,
-  Zap,
   Filter,
   ListFilter,
   X,
@@ -48,18 +45,6 @@ import {
   MonitorPlay,
   BookText
 } from "lucide-react";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useEmailSelection } from '@/hooks/useEmailSelection';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -78,21 +63,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import { ChatbotStatsCard } from '@/components/tutor/ChatbotStatsCard';
 import { ChatbotOverviewCard } from '@/components/tutor/ChatbotOverviewCard';
 import { PerLearnerStatsCard } from '@/components/tutor/PerLearnerStatsCard';
 
 
-
-type TutorCourse = {
-  courseId: string;
-  slug: string;
-  title: string;
-  description?: string;
-  role?: string;
-};
 
 type EnrollmentRow = {
   enrollmentId: string;
@@ -126,13 +101,6 @@ enum LearnerStatus {
 interface Learner extends ProgressRow {
   status: LearnerStatus;
 }
-
-type TutorAssistantMessage = {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  timestamp: string;
-};
 
 type Cohort = {
   cohortId: string;
@@ -235,59 +203,34 @@ interface Workshop {
   };
 }
 
-export type DeliveryFormat = 'cohort' | 'workshop' | 'ondemand' | null;
+type TutorDashboardView = 'command-center' | 'classroom' | 'live-monitor';
 
-export default function TutorDashboardPage() {
-  const session = readStoredSession();
+export default function TutorDashboardPage({ view = 'command-center' }: { view?: TutorDashboardView }) {
+  const {
+    session,
+    headers,
+    isTutorOrAdmin,
+    selectedCourseId,
+    selectedFormat,
+    selectedCohortId,
+    courses,
+    coursesLoading,
+    coursesFetched,
+    handleCourseSelect,
+    handleFormatSelect,
+    handleCohortSelect,
+    handleLogout,
+  } = useTutorDashboard();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
-  const didAutoSelectRef = useRef(false);
-
-  // --- NEW: State Machine for View Separation ---
-  const [selectedFormat, setSelectedFormat] = useState<DeliveryFormat>(() => {
-    return (sessionStorage.getItem('last_selected_format') as DeliveryFormat) || null;
-  });
-
-  const handleFormatSelect = (format: DeliveryFormat) => {
-    setSelectedFormat(format);
-    if (format) {
-      sessionStorage.setItem('last_selected_format', format);
-    } else {
-      sessionStorage.removeItem('last_selected_format');
-    }
-  };
-
-  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(() => {
-    return sessionStorage.getItem('last_selected_course') || null;
-  });
-
-  const handleCourseSelect = (courseId: string | null) => {
-    setSelectedCourseId(courseId);
-    if (courseId) {
-      sessionStorage.setItem('last_selected_course', courseId);
-    } else {
-      sessionStorage.removeItem('last_selected_course');
-      handleFormatSelect(null);
-    }
-  };
 
   const [selectedLearnerId, setSelectedLearnerId] = useState<string | null>(null);
-  const [assistantMessages, setAssistantMessages] = useState<TutorAssistantMessage[]>([]);
-  const [assistantInput, setAssistantInput] = useState('');
-  const [assistantLoading, setAssistantLoading] = useState(false);
-  const [selectedCohortId, setSelectedCohortId] = useState<string | null>(() => {
-    // Attempt to recover previous cohort selection from this session
-    return sessionStorage.getItem('last_selected_cohort_id');
-  });
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
   const [emailFormData, setEmailFormData] = useState({ to: '' as string | string[], fullName: '', subject: '', message: '' });
   const [emailSending, setEmailSending] = useState(false);
   const [isImprovingEmail, setIsImprovingEmail] = useState(false);
   const alertSelection = useEmailSelection();
   const enrollmentSelection = useEmailSelection();
-  const [isAssistantSheetOpen, setIsAssistantSheetOpen] = useState(false);
-  const assistantChatRef = useRef<HTMLDivElement>(null);
-  const lastMessageRef = useRef<HTMLDivElement>(null);
 
   // --- Learner Progress Sort & Filter State ---
   const [progressSort, setProgressSort] = useState<string>('progress-desc');
@@ -303,58 +246,10 @@ export default function TutorDashboardPage() {
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
   // --- Friction Radar State ---
   const [alertViewMode, setAlertViewMode] = useState<'all' | 'radar'>('all');
+  const lastEnrollmentsRef = useRef<EnrollmentRow[] | null>(null);
+  const lastProgressRef = useRef<{ learners: ProgressRow[]; totalModules: number } | null>(null);
+  const lastActivityRef = useRef<{ learners: ActivityLearner[]; summary: ActivitySummary } | null>(null);
 
-  const QUICK_PROMPTS = [
-    "Which learners are inactive this week?",
-    "Summarize course completion by module",
-    "Show engagement trends for my classes"
-  ];
-
-  // Manual scroll control for assistant chat
-  const scrollAssistantToBottom = () => {
-    if (assistantChatRef.current) {
-      assistantChatRef.current.scrollTo({
-        top: assistantChatRef.current.scrollHeight,
-        behavior: 'smooth'
-      });
-    }
-  };
-
-  const scrollAssistantToLastMessage = () => {
-    if (lastMessageRef.current) {
-      lastMessageRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-  useEffect(() => {
-    if (!session) {
-      return;
-    }
-    resetSessionHeartbeat();
-  }, [session]);
-
-  const headers = useMemo(() => {
-    if (!session?.accessToken) return undefined;
-    const h = new Headers();
-    h.set('Authorization', `Bearer ${session.accessToken}`);
-    return h;
-  }, [session?.accessToken]);
-
-  const isTutorOrAdmin = session?.role === 'tutor' || session?.role === 'admin';
-
-  const {
-    data: coursesResponse,
-    isLoading: coursesLoading,
-    isFetched: coursesFetched,
-    error: coursesError
-  } = useQuery<{ courses: TutorCourse[] }>({
-    queryKey: ['tutor-courses'],
-    enabled: isTutorOrAdmin,
-    queryFn: async () => {
-      const response = await apiRequest('GET', '/api/tutors/me/courses', undefined, headers ? { headers } : undefined);
-      return response.json();
-    }
-  });
 
   const {
     data: workshopsResponse,
@@ -368,39 +263,12 @@ export default function TutorDashboardPage() {
     }
   });
 
-  const courses = coursesResponse?.courses ?? [];
-
   // Protect the dashboard: Redirect logic is now handled in the render phase
   // based on selectedFormat and courses.length to support the Topic-First flow.
   useEffect(() => {
-    if (didAutoSelectRef.current) {
-      return;
-    }
-    if (!coursesFetched || courses.length === 0) {
-      return;
-    }
-
-    if (!selectedCourseId) {
-      const defaultCourseId = courses[0]?.courseId;
-      if (defaultCourseId) {
-        setSelectedCourseId(defaultCourseId);
-        sessionStorage.setItem('last_selected_course', defaultCourseId);
-      }
-    }
-
-    if (!selectedFormat) {
-      setSelectedFormat('cohort');
-      sessionStorage.setItem('last_selected_format', 'cohort');
-    }
-
-    didAutoSelectRef.current = true;
-  }, [coursesFetched, courses.length, selectedCourseId, selectedFormat]);
-
-  useEffect(() => {
-    setAssistantMessages([]);
     setSelectedLearnerId(null);
-    setSelectedCohortId(null);
-  }, [selectedCourseId]);
+    handleCohortSelect(null);
+  }, [selectedCourseId, handleCohortSelect]);
 
   const {
     data: cohortsResponse,
@@ -409,6 +277,8 @@ export default function TutorDashboardPage() {
   } = useQuery<{ cohorts: Cohort[] }>({
     queryKey: ['tutor-cohorts', selectedCourseId],
     enabled: Boolean(selectedCourseId) && Boolean(headers),
+    staleTime: 20_000,
+    placeholderData: (previous) => previous,
     queryFn: async () => {
       const response = await apiRequest(
         'GET',
@@ -432,10 +302,9 @@ export default function TutorDashboardPage() {
 
   useEffect(() => {
     if (cohortsFetched && cohorts.length > 0 && !selectedCohortId) {
-      setSelectedCohortId(cohorts[0].cohortId);
-      sessionStorage.setItem('last_selected_cohort_id', cohorts[0].cohortId);
+      handleCohortSelect(cohorts[0].cohortId);
     }
-  }, [cohorts, cohortsFetched, selectedCohortId]);
+  }, [cohorts, cohortsFetched, selectedCohortId, handleCohortSelect]);
 
   // Track if we are in the middle of picking the default cohort
   const isCohortInitializing = cohortsFetched && cohorts.length > 0 && !selectedCohortId;
@@ -445,10 +314,13 @@ export default function TutorDashboardPage() {
 
   const {
     data: enrollmentsResponse,
-    isLoading: enrollmentsLoading
+    isLoading: enrollmentsLoading,
+    isFetching: enrollmentsFetching
   } = useQuery<{ enrollments: EnrollmentRow[] }>({
     queryKey: ['tutor-enrollments', selectedCourseId, selectedCohortId, selectedFormat],
     enabled: Boolean(selectedCourseId) && Boolean(headers) && isStatsReady,
+    staleTime: 20_000,
+    placeholderData: (previous) => previous,
     queryFn: async () => {
       const url = `/api/tutors/${selectedCourseId}/enrollments${selectedFormat === 'ondemand' ? '?format=ondemand' : selectedCohortId ? `?cohortId=${selectedCohortId}` : ''}`;
       const response = await apiRequest(
@@ -461,9 +333,15 @@ export default function TutorDashboardPage() {
     }
   });
 
-  const { data: progressResponse, isLoading: progressLoading } = useQuery<{ learners: ProgressRow[]; totalModules: number }>({
+  const {
+    data: progressResponse,
+    isLoading: progressLoading,
+    isFetching: progressFetching
+  } = useQuery<{ learners: ProgressRow[]; totalModules: number }>({
     queryKey: ['tutor-progress', selectedCourseId, selectedCohortId, selectedFormat],
     enabled: Boolean(selectedCourseId) && Boolean(headers) && isStatsReady,
+    staleTime: 20_000,
+    placeholderData: (previous) => previous,
     queryFn: async () => {
       const url = `/api/tutors/${selectedCourseId}/progress${selectedFormat === 'ondemand' ? '?format=ondemand' : selectedCohortId ? `?cohortId=${selectedCohortId}` : ''}`;
       const response = await apiRequest(
@@ -483,13 +361,79 @@ export default function TutorDashboardPage() {
     return LearnerStatus.NEEDS_SUPPORT;
   };
 
+  const {
+    data: topicsResponse,
+    isLoading: topicsLoading
+  } = useQuery<{ topics: CourseTopic[] }>({
+    queryKey: ['tutor-topics', selectedCourseId],
+    enabled: Boolean(selectedCourseId),
+    queryFn: async () => {
+      const response = await apiRequest(
+        'GET',
+        `/api/lessons/courses/${selectedCourseId}/topics`,
+        undefined,
+        headers ? { headers } : undefined
+      );
+      return response.json();
+    }
+  });
+
+  const {
+    data: activityResponse,
+    isLoading: activityLoading,
+    isFetching: activityFetching,
+    error: activityError
+  } = useQuery<{ learners: ActivityLearner[]; summary: ActivitySummary }>({
+    queryKey: ['activity-summary', selectedCourseId, selectedCohortId, selectedFormat],
+    enabled: Boolean(selectedCourseId) && Boolean(headers) && isStatsReady,
+    refetchInterval: autoRefreshEnabled ? 30_000 : false,
+    staleTime: 20_000,
+    placeholderData: (previous) => previous,
+    queryFn: async () => {
+      const url = `/api/activity/courses/${selectedCourseId}/learners${selectedFormat === 'ondemand' ? '?format=ondemand' : selectedCohortId ? `?cohortId=${selectedCohortId}` : ''}`;
+      const response = await apiRequest(
+        'GET',
+        url,
+        undefined,
+        headers ? { headers } : undefined
+      );
+      return response.json();
+    }
+  });
+
+  useEffect(() => {
+    if (enrollmentsResponse?.enrollments) {
+      lastEnrollmentsRef.current = enrollmentsResponse.enrollments;
+    }
+  }, [enrollmentsResponse?.enrollments]);
+
+  useEffect(() => {
+    if (progressResponse) {
+      lastProgressRef.current = progressResponse;
+    }
+  }, [progressResponse]);
+
+  useEffect(() => {
+    if (activityResponse) {
+      lastActivityRef.current = activityResponse;
+      setLastUpdated(new Date());
+    }
+  }, [activityResponse]);
+
+  const enrollments = enrollmentsResponse?.enrollments ?? lastEnrollmentsRef.current ?? [];
+  const progressPayload = progressResponse ?? lastProgressRef.current ?? { learners: [], totalModules: 0 };
+  const activityPayload = activityResponse ?? lastActivityRef.current ?? {
+    learners: [],
+    summary: { engaged: 0, attention_drift: 0, content_friction: 0, unknown: 0 }
+  };
+
   const allLearners = useMemo<Learner[]>(() => {
-    if (!progressResponse?.learners) return [];
-    return progressResponse.learners.map(l => ({
+    if (!progressPayload.learners) return [];
+    return progressPayload.learners.map(l => ({
       ...l,
       status: getLearnerStatusEnum(l.percent)
     }));
-  }, [progressResponse?.learners]);
+  }, [progressPayload.learners]);
 
   const filteredAndSortedLearners = useMemo(() => {
     // 1. Filter First
@@ -526,56 +470,11 @@ export default function TutorDashboardPage() {
     });
   }, [allLearners, progressSort, progressFilters]);
 
-
-  const {
-    data: topicsResponse,
-    isLoading: topicsLoading
-  } = useQuery<{ topics: CourseTopic[] }>({
-    queryKey: ['tutor-topics', selectedCourseId],
-    enabled: Boolean(selectedCourseId),
-    queryFn: async () => {
-      const response = await apiRequest(
-        'GET',
-        `/api/lessons/courses/${selectedCourseId}/topics`,
-        undefined,
-        headers ? { headers } : undefined
-      );
-      return response.json();
-    }
-  });
-
-  const {
-    data: activityResponse,
-    isLoading: activityLoading,
-    isFetching: activityFetching,
-    error: activityError
-  } = useQuery<{ learners: ActivityLearner[]; summary: ActivitySummary }>({
-    queryKey: ['activity-summary', selectedCourseId, selectedCohortId, selectedFormat],
-    enabled: Boolean(selectedCourseId) && Boolean(headers) && isStatsReady,
-    refetchInterval: autoRefreshEnabled ? 30_000 : false,
-    queryFn: async () => {
-      const url = `/api/activity/courses/${selectedCourseId}/learners${selectedFormat === 'ondemand' ? '?format=ondemand' : selectedCohortId ? `?cohortId=${selectedCohortId}` : ''}`;
-      const response = await apiRequest(
-        'GET',
-        url,
-        undefined,
-        headers ? { headers } : undefined
-      );
-      return response.json();
-    }
-  });
-
-  useEffect(() => {
-    if (activityResponse) {
-      setLastUpdated(new Date());
-    }
-  }, [activityResponse]);
-
   const filteredAlerts = useMemo(() => {
-    const list = activityResponse?.learners ?? [];
+    const list = activityPayload.learners ?? [];
     if (activeAlertFilter === 'all') return list;
     return list.filter(l => l.derivedStatus === activeAlertFilter);
-  }, [activityResponse, activeAlertFilter]);
+  }, [activityPayload.learners, activeAlertFilter]);
 
   // Friction Radar — groups learners by their dominant struggle category
   type FrictionCategory = 'No Understanding' | 'No Interest' | 'Not Engaging' | 'No Time';
@@ -587,7 +486,7 @@ export default function TutorDashboardPage() {
   ];
 
   const frictionGroups = useMemo(() => {
-    const learners = activityResponse?.learners ?? [];
+    const learners = activityPayload.learners ?? [];
     // 🔍 TEMP DEBUG
     console.log('[FrictionRadar] learners from API:', learners.map(l => ({
       name: l.fullName,
@@ -610,7 +509,7 @@ export default function TutorDashboardPage() {
       }
     });
     return groups;
-  }, [activityResponse]);
+  }, [activityPayload.learners]);
 
   const totalFrictionLearners = useMemo(() => {
     return FRICTION_CATEGORIES.reduce((sum, c) => sum + frictionGroups[c.key].length, 0);
@@ -638,16 +537,16 @@ export default function TutorDashboardPage() {
 
   const learnerDirectory = useMemo(() => {
     const map = new Map<string, { fullName?: string; email?: string }>();
-    (enrollmentsResponse?.enrollments ?? []).forEach((row) => {
+    enrollments.forEach((row) => {
       map.set(row.userId, { fullName: row.fullName, email: row.email });
     });
-    (progressResponse?.learners ?? []).forEach((row) => {
+    (progressPayload.learners ?? []).forEach((row) => {
       if (!map.has(row.userId)) {
         map.set(row.userId, { fullName: row.fullName, email: row.email });
       }
     });
     return map;
-  }, [enrollmentsResponse?.enrollments, progressResponse?.learners]);
+  }, [enrollments, progressPayload.learners]);
 
   const topicTitleLookup = useMemo(() => {
     const map = new Map<string, { title: string; moduleNo: number; moduleName?: string }>();
@@ -657,7 +556,7 @@ export default function TutorDashboardPage() {
     return map;
   }, [topicsResponse?.topics]);
 
-  const activitySummary = activityResponse?.summary ?? { engaged: 0, attention_drift: 0, content_friction: 0, unknown: 0 };
+  const activitySummary = activityPayload.summary;
   const statusMeta: Record<
     NonNullable<ActivityLearner['derivedStatus']> | 'unknown',
     { label: string; badgeClass: string; description: string; dotClass: string; icon: string; accentColor: string; bgGradient: string }
@@ -703,7 +602,7 @@ export default function TutorDashboardPage() {
 
   const statusOrder = ['engaged', 'attention_drift', 'content_friction', 'unknown'] as const;
 
-  const selectedLearner = activityResponse?.learners.find((learner) => learner.userId === selectedLearnerId) ?? null;
+  const selectedLearner = activityPayload.learners.find((learner) => learner.userId === selectedLearnerId) ?? null;
   const selectedIdentity = selectedLearnerId ? learnerDirectory.get(selectedLearnerId) : null;
   const historyEvents = historyResponse?.events ?? [];
   const sortedHistoryEvents = useMemo(() => {
@@ -780,86 +679,6 @@ export default function TutorDashboardPage() {
     return friendlyLabel(reason, STATUS_REASON_LABELS);
   }
 
-  const handleLogout = () => {
-    // Clear all dashboard-related session storage to ensure fresh entry on next login
-    sessionStorage.removeItem('last_selected_course');
-    sessionStorage.removeItem('last_selected_format');
-    sessionStorage.removeItem('last_selected_cohort_id');
-    
-    clearStoredSession();
-    toast({ title: 'Signed out' });
-    setLocation('/become-a-tutor');
-  };
-
-  const performAssistantQuery = async (question: string) => {
-    if (!selectedCourseId || !question.trim()) {
-      return;
-    }
-
-    if (!headers) {
-      toast({ variant: 'destructive', title: 'Session missing', description: 'Please sign in again.' });
-      return;
-    }
-
-    const trimmedQuestion = question.trim();
-    const userMessage: TutorAssistantMessage = {
-      id: `${Date.now()}-${Math.random()}`,
-      role: 'user',
-      content: trimmedQuestion,
-      timestamp: new Date().toISOString()
-    };
-
-    setAssistantMessages((prev) => [...prev, userMessage]);
-    setAssistantInput('');
-    setAssistantLoading(true);
-
-    // Scroll to bottom when user sends a question
-    setTimeout(scrollAssistantToBottom, 100);
-
-    try {
-      const history = assistantMessages.slice(-10).map(m => ({
-        role: m.role,
-        content: m.content
-      }));
-
-      const response = await apiRequest(
-        'POST',
-        '/api/tutors/assistant/query',
-        {
-          courseId: selectedCourseId,
-          cohortId: selectedCohortId,
-          question: trimmedQuestion,
-          history
-        },
-        { headers }
-      );
-      const payload = await response.json();
-      const assistantMessage: TutorAssistantMessage = {
-        id: `${Date.now()}-${Math.random()}`,
-        role: 'assistant',
-        content: payload?.answer ?? 'No response available.',
-        timestamp: new Date().toISOString()
-      };
-      setAssistantMessages((prev) => [...prev, assistantMessage]);
-
-      // Scroll to the top of the NEW assistant's response
-      setTimeout(scrollAssistantToLastMessage, 100);
-    } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Assistant unavailable',
-        description: error?.message ?? 'Unable to fetch response'
-      });
-    } finally {
-      setAssistantLoading(false);
-    }
-  };
-
-  const handleAssistantSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    await performAssistantQuery(assistantInput);
-  };
-
   const handleOpenEmailModal = (students: { email: string; fullName: string } | Array<{ email: string; fullName: string }>) => {
     if (Array.isArray(students)) {
       if (students.length === 0) return;
@@ -887,8 +706,8 @@ export default function TutorDashboardPage() {
 
     // Gather details for selected emails from reachable data
     const allLearners = [
-      ...(enrollmentsResponse?.enrollments ?? []),
-      ...(progressResponse?.learners ?? [])
+      ...enrollments,
+      ...(progressPayload.learners ?? [])
     ];
 
     selection.selectedEmails.forEach(email => {
@@ -1002,25 +821,16 @@ export default function TutorDashboardPage() {
   };
 
 
-  const totalEnrollments = enrollmentsResponse?.enrollments?.length ?? 0;
+  const totalEnrollments = enrollments.length;
   const averageProgressPercent = useMemo(() => {
-    const learners = progressResponse?.learners ?? [];
+    const learners = progressPayload.learners ?? [];
     if (learners.length === 0) {
       return 0;
     }
     const total = learners.reduce((acc, learner) => acc + learner.percent, 0);
     return Math.floor(total / learners.length);
-  }, [progressResponse?.learners]);
-
-  const navItems = [
-    { id: 'overview', label: 'Command Center', icon: Home },
-    { id: 'classroom', label: 'Classroom', icon: BookOpen },
-    { id: 'monitoring', label: 'Live Monitor', icon: Activity },
-    { id: 'copilot', label: 'AI Copilot', icon: Zap },
-    { id: 'cold-calling', label: 'Cold Calling', icon: MessageSquare }
-  ];
-
-  const [activeTab, setActiveTab] = useState('overview');
+  }, [progressPayload.learners]);
+  const isStatsFetching = enrollmentsFetching || progressFetching || activityFetching;
 
   const overviewStats = [
     {
@@ -1037,7 +847,7 @@ export default function TutorDashboardPage() {
       label: 'Avg. progress',
       value: averageProgressPercent,
       suffix: '%',
-      helper: progressResponse?.totalModules ? `${progressResponse.totalModules} modules tracked` : 'Across current cohort',
+      helper: progressPayload.totalModules ? `${progressPayload.totalModules} modules tracked` : 'Across current cohort',
       color: 'text-[#006BFF]',
       cardClass: 'stat-card-blue', // Standardized to blue
       icon: TrendingUp,
@@ -1056,99 +866,72 @@ export default function TutorDashboardPage() {
     }
   ];
 
-  const handleSectionNav = (sectionId: string) => {
-    if (sectionId === 'copilot') {
-      setIsAssistantSheetOpen(true);
-      return;
-    }
-
-    if (sectionId === 'cold-calling') {
-      setLocation('/tutors/cold-calling');
-      return;
-    }
-
-    if (typeof document === 'undefined') {
-      return;
-    }
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
   if (!session) {
     return (
-      <SiteLayout headerProps={{ onLogout: handleLogout }}>
-        <div className="max-w-3xl mx-auto py-10 px-4 space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Sign in required</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-muted-foreground text-sm">Use your tutor credentials to access the dashboard.</p>
-              <Button onClick={() => setLocation('/become-a-tutor')}>Go to landing page</Button>
-            </CardContent>
-          </Card>
-        </div>
-      </SiteLayout>
+      <div className="max-w-3xl mx-auto py-10 px-4 space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>Sign in required</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-muted-foreground text-sm">Use your tutor credentials to access the dashboard.</p>
+            <Button onClick={() => setLocation('/become-a-tutor')}>Go to landing page</Button>
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 
   if (session.role !== 'tutor' && session.role !== 'admin') {
     return (
-      <SiteLayout headerProps={{ onLogout: handleLogout }}>
-        <div className="max-w-3xl mx-auto py-10 px-4 space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Access restricted</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground text-sm">This area is only for tutors or admins.</p>
-              <Button className="mt-3" onClick={handleLogout} variant="outline">
-                Logout
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      </SiteLayout>
+      <div className="max-w-3xl mx-auto py-10 px-4 space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>Access restricted</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground text-sm">This area is only for tutors or admins.</p>
+            <Button className="mt-3" onClick={handleLogout} variant="outline">
+              Logout
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 
   // --- View 0: EMPTY STATE (No courses exist) ---
   if (coursesFetched && courses.length === 0) {
     return (
-      <SiteLayout headerProps={{ onLogout: handleLogout }}>
-        <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-3xl p-10 max-w-lg w-full text-center shadow-xl border border-slate-100"
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-white rounded-3xl p-10 max-w-lg w-full text-center shadow-xl border border-slate-100"
+        >
+          <div className="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-6">
+            <BookOpen className="w-10 h-10 text-[#006BFF]" />
+          </div>
+          <h2 className="text-2xl font-black text-slate-900 tracking-tight mb-3 uppercase">Welcome! Let's get started.</h2>
+          <p className="text-slate-500 mb-8 leading-relaxed font-medium">
+            Before you can manage cohorts, workshops, or on-demand learners, you need to create your first topic.
+          </p>
+          <Button 
+            onClick={() => setLocation('/tutors/submit-course')}
+            className="w-full bg-[#006BFF] hover:bg-[#0052CC] text-white rounded-xl h-12 font-black uppercase tracking-widest text-xs shadow-lg shadow-[#006BFF]/20 transition-all"
           >
-            <div className="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-6">
-              <BookOpen className="w-10 h-10 text-[#006BFF]" />
-            </div>
-            <h2 className="text-2xl font-black text-slate-900 tracking-tight mb-3 uppercase">Welcome! Let's get started.</h2>
-            <p className="text-slate-500 mb-8 leading-relaxed font-medium">
-              Before you can manage cohorts, workshops, or on-demand learners, you need to create your first topic.
-            </p>
-            <Button 
-              onClick={() => setLocation('/tutors/submit-course')}
-              className="w-full bg-[#006BFF] hover:bg-[#0052CC] text-white rounded-xl h-12 font-black uppercase tracking-widest text-xs shadow-lg shadow-[#006BFF]/20 transition-all"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Submit Your First Topic
-            </Button>
-          </motion.div>
-        </div>
-      </SiteLayout>
+            <Plus className="w-4 h-4 mr-2" />
+            Submit Your First Topic
+          </Button>
+        </motion.div>
+      </div>
     );
   }
 
   // --- View 1: TOPIC SELECTION HUB ---
   if (!selectedCourseId) {
     return (
-      <SiteLayout headerProps={{ onLogout: handleLogout }} fixedHeight={true}>
-        <div className="h-full bg-[#F8FAFF] py-6 px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center overflow-hidden relative">
+      <div className="min-h-screen bg-[#F8FAFF] py-6 px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center overflow-hidden relative">
           {/* Organic Background Element */}
           <div className="absolute top-0 left-0 w-full h-[400px] bg-[radial-gradient(circle_at_top_right,_#006BFF10_0%,_transparent_70%)] opacity-70 pointer-events-none" />
           <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-[radial-gradient(circle_at_bottom_left,_#006BFF05_0%,_transparent_70%)] opacity-50 pointer-events-none" />
@@ -1277,7 +1060,6 @@ export default function TutorDashboardPage() {
             </motion.div>
           </div>
         </div>
-      </SiteLayout>
     );
   }
 
@@ -1286,7 +1068,6 @@ export default function TutorDashboardPage() {
 
   if (!selectedFormat) {
     return (
-      <SiteLayout headerProps={{ onLogout: handleLogout }}>
         <div className="min-h-screen bg-[#FCFCFD] flex flex-col items-center">
           {/* Top Breadcrumb Hook - Glassmorphism floating pill */}
           <div className="w-full max-w-7xl px-6 pt-4 relative z-50">
@@ -1497,7 +1278,6 @@ export default function TutorDashboardPage() {
             </div>
           </div>
         </div>
-      </SiteLayout>
     );
   }
 
@@ -1556,13 +1336,18 @@ export default function TutorDashboardPage() {
     );
   };
 
+  const showCommandCenter = view === 'command-center';
+  const showClassroom = view === 'classroom';
+  const showMonitoring = view === 'live-monitor';
+
   return (
-    <SiteLayout headerProps={{ onLogout: handleLogout }}>
+    <>
       {renderBreadcrumbHeader()}
       <div className="min-h-screen">
         <div className="w-full pb-16 pt-6 text-[#1A202C]">
           {selectedFormat !== 'workshop' && (
             <div className="animate-in fade-in duration-500 flex flex-col gap-8">
+          {showCommandCenter && (
           <section id="overview" className="mb-0">
             {/* Two-Column Hero Section */}
             <div className="bg-white rounded-[32px] p-10 shadow-xl shadow-blue-500/5 mb-8 border border-slate-100/50">
@@ -1587,7 +1372,7 @@ export default function TutorDashboardPage() {
 
                   {/* Controls Row */}
                   <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                    <Select value={selectedCourseId ?? undefined} onValueChange={(value) => setSelectedCourseId(value)}>
+                    <Select value={selectedCourseId ?? undefined} onValueChange={(value) => handleCourseSelect(value)}>
                       <SelectTrigger className="w-full sm:w-auto min-w-[280px] border-2 border-slate-100 bg-slate-50 text-left text-[#1A1A2E] rounded-xl px-4 py-6 text-sm font-black hover:border-[#006BFF]/30 transition-all focus:ring-0 focus:border-[#006BFF]">
                         <SelectValue placeholder={coursesLoading ? 'Loading...' : 'Select course'} />
                       </SelectTrigger>
@@ -1669,9 +1454,14 @@ export default function TutorDashboardPage() {
                           {/* Helper text */}
                           <p className="text-xs text-slate-400 font-bold opacity-70">
                             {isLoading ? (
-                                <Skeleton className="h-4 w-32 bg-slate-100/50" />
+                              <Skeleton className="h-4 w-32 bg-slate-100/50" />
                             ) : (
-                                stat.helper
+                              <span>
+                                {stat.helper}
+                                {isStatsFetching && (
+                                  <span className="ml-2 text-[10px] text-slate-400">Updating...</span>
+                                )}
+                              </span>
                             )}
                           </p>
                         </motion.div>
@@ -1682,32 +1472,9 @@ export default function TutorDashboardPage() {
               </div>
             </div>
           </section>
+          )}
 
-          <nav className="mt-8 inline-flex bg-slate-50 p-2 rounded-2xl gap-2 shadow-inner border border-slate-100" aria-label="Tutor sections">
-            {navItems.map((item) => {
-              const ItemIcon = item.icon;
-              const isActive = activeTab === item.id;
-
-              return (
-                <button
-                  type="button"
-                  key={item.id}
-                  onClick={() => {
-                    setActiveTab(item.id);
-                    handleSectionNav(item.id);
-                  }}
-                  className={`tab-transition relative rounded-[14px] px-6 py-3 text-xs font-black uppercase tracking-widest flex items-center gap-2 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] ${isActive
-                    ? 'bg-[#006BFF] text-white shadow-lg shadow-blue-500/20'
-                    : 'text-slate-500 hover:bg-white hover:text-[#006BFF] hover:shadow-sm'
-                    }`}
-                >
-                  <ItemIcon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-slate-400'}`} />
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
-
+          {showClassroom && (
           <section id="classroom" className="mt-20 space-y-6">
             {/* Clean Section Header */}
             <div className="mb-10">
@@ -1726,6 +1493,7 @@ export default function TutorDashboardPage() {
                       <CardTitle className="text-xl font-black text-[#1A1A2E] tracking-tighter">Enrollments</CardTitle>
                       <p className="text-xs text-slate-400 font-bold opacity-60 mt-1">
                         {totalEnrollments} {selectedFormat === 'ondemand' ? 'on-demand learners' : 'learners in the cohort'}
+                        {enrollmentsFetching && <span className="ml-2 text-[10px] text-slate-400">Updating...</span>}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
@@ -1743,8 +1511,7 @@ export default function TutorDashboardPage() {
                           <Select 
                             value={selectedCohortId ?? undefined} 
                             onValueChange={(value) => {
-                              setSelectedCohortId(value);
-                              sessionStorage.setItem('last_selected_cohort_id', value);
+                              handleCohortSelect(value);
                             }}
                           >
                             <SelectTrigger className="w-full border-slate-100 bg-slate-50 text-left text-[#1A1A2E] sm:w-[220px] font-black h-9 text-xs rounded-lg focus:ring-1 focus:ring-[#006BFF]/20">
@@ -1765,8 +1532,8 @@ export default function TutorDashboardPage() {
                 <CardContent className="flex-1 overflow-hidden p-0">
                   {enrollmentsLoading ? (
                     <p className="text-sm text-[#718096] p-6">Loading enrollments...</p>
-                  ) : (enrollmentsResponse?.enrollments ?? []).length === 0 ? (
-                    <p className="text-sm text-[#718096] p-6">No enrollments yet.</p>
+                  ) : enrollments.length === 0 ? (
+                    <p className="text-sm text-[#718096] p-6">{enrollmentsFetching ? 'Updating...' : 'No enrollments yet.'}</p>
                   ) : (
                     <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-slate-200 scrollbar-track-transparent hover:scrollbar-thumb-slate-300 scroll-smooth">
                       <Table>
@@ -1774,8 +1541,8 @@ export default function TutorDashboardPage() {
                           <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-b border-slate-100 h-12 shadow-sm">
                             <TableHead className="w-12 py-0 align-middle text-center">
                               <Checkbox
-                                checked={enrollmentSelection.isAllSelected((enrollmentsResponse?.enrollments ?? []).map(e => e.email))}
-                                onCheckedChange={() => enrollmentSelection.toggleSelectAll((enrollmentsResponse?.enrollments ?? []).map(e => e.email))}
+                                checked={enrollmentSelection.isAllSelected(enrollments.map(e => e.email))}
+                                onCheckedChange={() => enrollmentSelection.toggleSelectAll(enrollments.map(e => e.email))}
                                 className="border-slate-200 data-[state=checked]:bg-[#006BFF] data-[state=checked]:border-[#006BFF]"
                               />
                             </TableHead>
@@ -1786,7 +1553,7 @@ export default function TutorDashboardPage() {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {(enrollmentsResponse?.enrollments ?? []).map((enrollment) => {
+                          {enrollments.map((enrollment) => {
                             const progressInfo = allLearners.find(l => l.userId === enrollment.userId);
                             const status = progressInfo?.status || LearnerStatus.NEEDS_SUPPORT;
                             const percent = progressInfo?.percent || 0;
@@ -1875,6 +1642,7 @@ export default function TutorDashboardPage() {
                       <div className="flex items-center gap-2">
                         <Sparkles className="w-5 h-5 text-[#006BFF]" />
                         <CardTitle className="text-xl font-black text-[#1A1A2E] tracking-tighter">Learner Progress</CardTitle>
+                        {progressFetching && <span className="text-[10px] text-slate-400 font-black uppercase tracking-widest">Updating...</span>}
                       </div>
                       <div className="w-10 h-1 bg-[#006BFF] rounded-full" />
                     </div>
@@ -1993,25 +1761,25 @@ export default function TutorDashboardPage() {
                       <span className={`text-[20px] tabular-nums font-black leading-none ${averageProgressPercent < 30 ? 'text-rose-600' : 'text-[#006BFF]'}`}>
                         {averageProgressPercent}%
                       </span>
-                      <span className="text-slate-400 lowercase tracking-normal font-bold">across {progressResponse?.totalModules ?? 0} modules</span>
+                      <span className="text-slate-400 lowercase tracking-normal font-bold">across {progressPayload.totalModules ?? 0} modules</span>
                     </div>
                     <span className="text-slate-100">•</span>
                     <div className="flex items-center gap-1.5 text-amber-500">
                       <span>⚠️</span>
-                      <span>{(progressResponse?.learners ?? []).filter(l => l.percent < 30).length} attention</span>
+                      <span>{(progressPayload.learners ?? []).filter(l => l.percent < 30).length} attention</span>
                     </div>
                     <span className="text-slate-100">•</span>
                     <div className="flex items-center gap-1.5 text-emerald-500">
                       <span>✅</span>
-                      <span>{(progressResponse?.learners ?? []).filter(l => l.percent === 100).length} done</span>
+                      <span>{(progressPayload.learners ?? []).filter(l => l.percent === 100).length} done</span>
                     </div>
                   </div>
                 </CardHeader>
                 <CardContent className="flex-1 overflow-hidden p-0">
                   {progressLoading ? (
                     <p className="text-sm text-[#718096] p-6">Loading progress...</p>
-                  ) : (progressResponse?.learners ?? []).length === 0 ? (
-                    <p className="text-sm text-[#718096] p-6">No progress yet.</p>
+                  ) : (progressPayload.learners ?? []).length === 0 ? (
+                    <p className="text-sm text-[#718096] p-6">{progressFetching ? 'Updating...' : 'No progress yet.'}</p>
                   ) : (
                     <div className="relative group/scroll h-full">
                       <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-[#E2E8F0] scrollbar-track-transparent hover:scrollbar-thumb-[#CBD5E0] scroll-smooth">
@@ -2229,8 +1997,10 @@ export default function TutorDashboardPage() {
                 </CardContent>
               </Card>
             </div >
-          </section >
+          </section>
+          )}
 
+          {showMonitoring && (
           <section id="monitoring" className="mt-12 space-y-6">
             {/* 1. SECTION HEADER - Compact */}
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-3">
@@ -2251,7 +2021,7 @@ export default function TutorDashboardPage() {
                     variant="ghost" 
                     size="icon" 
                     className="h-8 w-8 rounded-xl bg-slate-50 hover:bg-blue-50 transition-all border border-slate-100 group"
-                    onClick={() => activityResponse && setLastUpdated(new Date())}
+                    onClick={() => activityPayload.learners.length > 0 && setLastUpdated(new Date())}
                   >
                     <Activity className={`w-3.5 h-3.5 text-slate-400 ${activityFetching ? 'animate-spin' : 'group-hover:text-[#006BFF]'}`} />
                   </Button>
@@ -2415,8 +2185,8 @@ export default function TutorDashboardPage() {
                         <div className="flex items-center gap-3 px-4 py-2 rounded-[14px] bg-slate-50 border border-slate-100">
                           <Checkbox
                             id="select-all-alerts"
-                            checked={alertSelection.isAllSelected((activityResponse?.learners ?? []).map(l => l.email).filter((e): e is string => !!e))}
-                            onCheckedChange={() => alertSelection.toggleSelectAll((activityResponse?.learners ?? []).map(l => l.email).filter((e): e is string => !!e))}
+                            checked={alertSelection.isAllSelected(activityPayload.learners.map(l => l.email).filter((e): e is string => !!e))}
+                            onCheckedChange={() => alertSelection.toggleSelectAll(activityPayload.learners.map(l => l.email).filter((e): e is string => !!e))}
                             className="border-slate-200 shadow-sm data-[state=checked]:bg-[#006BFF] data-[state=checked]:border-[#006BFF]"
                           />
                           <label htmlFor="select-all-alerts" className="text-[10px] font-black uppercase tracking-[2px] text-slate-400 cursor-pointer select-none">
@@ -2436,7 +2206,7 @@ export default function TutorDashboardPage() {
                       </div>
                       <h4 className="font-bold text-red-900">Connection Interrupted</h4>
                       <p className="text-red-700 text-sm mt-1">Unable to load learner telemetry right now. Please retry shortly.</p>
-                      <Button onClick={() => activityResponse && setLastUpdated(new Date())} variant="outline" className="mt-4 border-red-200 text-red-700 hover:bg-red-100">Retry Manual Refresh</Button>
+                      <Button onClick={() => activityPayload.learners.length > 0 && setLastUpdated(new Date())} variant="outline" className="mt-4 border-red-200 text-red-700 hover:bg-red-100">Retry Manual Refresh</Button>
                     </div>
                   ) : activityLoading ? (
                     <div className="space-y-4">
@@ -2939,10 +2709,11 @@ export default function TutorDashboardPage() {
               </div>
             </div>
           </section>
+          )}
             </div>
           )}
 
-          {selectedFormat === 'workshop' && (
+          {showCommandCenter && selectedFormat === 'workshop' && (
             <div className="animate-in fade-in duration-500">
           {/* Workshops Section */}
           <section id="workshops" className="mt-8 space-y-6">
@@ -3056,7 +2827,7 @@ export default function TutorDashboardPage() {
 
           {selectedFormat !== 'workshop' && (
             <div className="animate-in fade-in duration-500 flex flex-col gap-8">
-          {/* Chatbot Interaction Stats Section */}
+          {showClassroom && (
           <section id="chatbot-stats" className="mt-0 space-y-4">
             <div>
               <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#718096]">Chatbot Analytics</p>
@@ -3079,151 +2850,7 @@ export default function TutorDashboardPage() {
               headers={headers}
             />
           </section>
-
-          {/* Persistent AI Copilot Button - Anchored horizontally to white surface, fixed to viewport bottom */}
-          {
-            !isAssistantSheetOpen && (
-              <div className="fixed inset-x-0 bottom-6 z-50 pointer-events-none">
-                <div className="mx-auto max-w-[96%] px-6 sm:px-10 flex justify-end">
-                  <motion.div
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="pointer-events-auto"
-                  >
-                    <motion.div
-                      animate={{
-                        boxShadow: [
-                          "0 0 0 0px rgba(16, 185, 129, 0)",
-                          "0 0 0 10px rgba(16, 185, 129, 0.2)",
-                          "0 0 0 0px rgba(16, 185, 129, 0)"
-                        ]
-                      }}
-                      transition={{
-                        duration: 2,
-                        repeat: Infinity,
-                        ease: "easeInOut"
-                      }}
-                      className="rounded-full"
-                    >
-                      <Button
-                        onClick={() => setIsAssistantSheetOpen(true)}
-                        className="h-12 px-6 rounded-full bg-[#2D3748] hover:bg-[#1A202C] text-white shadow-xl flex items-center gap-2 group transition-all hover:scale-105 active:scale-95"
-                      >
-                        <Sparkles className="w-4 h-4 group-hover:rotate-12 transition-transform" />
-                        <span className="font-semibold tracking-tight text-sm">AI Copilot</span>
-                      </Button>
-                    </motion.div>
-                  </motion.div>
-                </div>
-              </div>
-            )
-          }
-
-          {/* AI Copilot Side Panel (Sheet) */}
-          <Sheet open={isAssistantSheetOpen} onOpenChange={setIsAssistantSheetOpen}>
-            <SheetContent side="right" className="w-full sm:max-w-[400px] md:max-w-[450px] p-0 border-l border-slate-200 bg-white flex flex-col">
-              <SheetHeader className="p-6 border-b border-slate-200">
-                <div className="flex items-center gap-2 text-emerald-600 mb-1">
-                  <Sparkles className="w-4 h-4" />
-                  <p className="text-[10px] uppercase tracking-[0.3em] font-bold">AI Copilot</p>
-                </div>
-                <SheetTitle className="text-xl font-bold text-slate-900">Classroom Analyst</SheetTitle>
-              </SheetHeader>
-
-              {/* Quick Suggestions */}
-              <div className="px-6 py-4 bg-slate-50 border-b border-slate-200">
-                <p className="text-[10px] uppercase tracking-wider text-slate-500 font-bold mb-3">Quick Suggestions</p>
-                <div className="flex flex-col gap-2">
-                  {QUICK_PROMPTS.map((prompt, i) => (
-                    <button
-                      key={i}
-                      onClick={() => performAssistantQuery(prompt)}
-                      className="text-left text-sm p-3 rounded-xl border-2 border-emerald-100 bg-white hover:border-emerald-500 hover:bg-emerald-50/50 transition-all text-slate-700 hover:text-emerald-700 font-medium shadow-sm"
-                    >
-                      {prompt}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div
-                ref={assistantChatRef}
-                className="flex-1 overflow-y-auto p-6 space-y-4"
-              >
-                {assistantMessages.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center h-full text-center space-y-4 opacity-60">
-                    <div className="p-4 rounded-full bg-slate-100">
-                      <MessageSquare className="w-8 h-8 text-slate-400" />
-                    </div>
-                    <p className="text-sm text-slate-500 max-w-[200px]">
-                      Ask about enrollments, stuck learners, or classroom engagement.
-                    </p>
-                  </div>
-                ) : (
-                  assistantMessages.map((message, idx) => (
-                    <div
-                      key={message.id}
-                      ref={idx === assistantMessages.length - 1 ? lastMessageRef : null}
-                      className={`flex flex-col ${message.role === 'assistant' ? 'items-start' : 'items-end'}`}
-                    >
-                      <div
-                        className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${message.role === 'assistant'
-                          ? 'bg-slate-100 text-slate-900 rounded-tl-none'
-                          : 'bg-emerald-600 text-white rounded-tr-none shadow-md shadow-emerald-600/20'
-                          }`}
-                      >
-                        <p className="text-[9px] uppercase tracking-wider opacity-60 font-bold mb-1">
-                          {message.role === 'assistant' ? 'Copilot' : 'You'}
-                        </p>
-                        <div className="leading-relaxed assistant-markdown">
-                          {message.role === 'assistant' ? (
-                            <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                              {message.content}
-                            </ReactMarkdown>
-                          ) : (
-                            message.content
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                )}
-                {assistantLoading && (
-                  <div className="flex items-start">
-                    <div className="bg-slate-100 text-slate-900 rounded-2xl rounded-tl-none px-4 py-3 text-sm flex items-center gap-2">
-                      <Loader2 className="w-3 h-3 animate-spin opacity-60" />
-                      <span className="text-xs font-medium opacity-60">Analysing classroom data...</span>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="p-4 border-t border-[#EDF2F7] bg-white">
-                <form onSubmit={handleAssistantSubmit} className="flex flex-row flex-nowrap items-center gap-2">
-                  <Input
-                    value={assistantInput}
-                    onChange={(event) => setAssistantInput(event.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleAssistantSubmit(e as any);
-                      }
-                    }}
-                    placeholder="Ask about learners..."
-                    disabled={!selectedCourseId}
-                    className="flex-1 border-[#E2E8F0] focus:border-[#2D3748] bg-white text-[#1A202C] placeholder:text-[#A0AEC0] rounded-xl h-11"
-                  />
-                  <Button
-                    type="submit"
-                    disabled={!selectedCourseId || assistantLoading || !assistantInput.trim()}
-                    className="bg-[#2D3748] text-white hover:bg-[#1A202C] shadow-sm rounded-xl px-4 h-11 shrink-0 font-bold whitespace-nowrap"
-                  >
-                    {assistantLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Ask'}
-                  </Button>
-                </form>
-              </div>
-            </SheetContent>
-          </Sheet>
+          )}
 
           <Dialog open={isEmailModalOpen} onOpenChange={setIsEmailModalOpen}>
             <DialogContent className="sm:max-w-[500px] border-slate-200 bg-white">
@@ -3315,7 +2942,7 @@ export default function TutorDashboardPage() {
           )}
         </div>
       </div>
-    </SiteLayout>
+    </>
   );
 }
 

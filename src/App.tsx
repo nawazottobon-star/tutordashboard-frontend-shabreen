@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { useEffect, useRef } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -8,7 +8,10 @@ import ScrollToTop from "@/components/layout/ScrollToTop";
 import { logoutAndRedirect, resetSessionHeartbeat, subscribeToSession } from "@/utils/session";
 import NotFound from "@/pages/not-found";
 import BecomeTutorPage from "@/pages/BecomeTutorPage";
-import TutorDashboardPage from "@/pages/TutorDashboardPage";
+import TutorCommandCenterPage from "@/pages/tutor/TutorCommandCenterPage";
+import TutorClassroomPage from "@/pages/tutor/TutorClassroomPage";
+import TutorLiveMonitorPage from "@/pages/tutor/TutorLiveMonitorPage";
+import TutorMessagingPage from "@/pages/tutor/TutorMessagingPage";
 import TutorLoginPage from "@/pages/TutorLoginPage";
 import CourseSubmissionWizardPage from "@/pages/CourseSubmissionWizardPage";
 import CourseCreationPendingPage from "@/pages/CourseCreationPendingPage";
@@ -16,6 +19,16 @@ import WorkshopCreatePage from "@/pages/WorkshopCreatePage";
 import WorkshopDetailPage from "@/pages/WorkshopDetailPage";
 import ColdCallManager from "@/pages/ColdCallManager";
 import AdminDashboardPage from "@/pages/AdminDashboardPage";
+
+function TutorRedirect() {
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    setLocation("/tutors/command-center");
+  }, [setLocation]);
+
+  return null;
+}
 
 function Router() {
   return (
@@ -25,8 +38,12 @@ function Router() {
       <Route path="/tutors/login" component={TutorLoginPage} />
       <Route path="/tutors/submit-course" component={CourseSubmissionWizardPage} />
       <Route path="/tutors/pending" component={CourseCreationPendingPage} />
-      <Route path="/tutors" component={TutorDashboardPage} />
-      <Route path="/tutor" component={TutorDashboardPage} />
+      <Route path="/tutors/command-center" component={TutorCommandCenterPage} />
+      <Route path="/tutors/classroom" component={TutorClassroomPage} />
+      <Route path="/tutors/live-monitor" component={TutorLiveMonitorPage} />
+      <Route path="/tutors/messaging" component={TutorMessagingPage} />
+      <Route path="/tutors" component={TutorRedirect} />
+      <Route path="/tutor" component={TutorRedirect} />
       <Route path="/tutors/workshops/create" component={WorkshopCreatePage} />
       <Route path="/tutors/workshops/:id" component={WorkshopDetailPage} />
       <Route path="/tutors/cold-calling" component={ColdCallManager} />

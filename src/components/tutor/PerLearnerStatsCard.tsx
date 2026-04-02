@@ -5,7 +5,7 @@
  * individual chatbot interaction statistics and question patterns.
  */
 
-import React, { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -32,19 +32,33 @@ export function PerLearnerStatsCard({ courseId, cohortId, headers }: PerLearnerS
   const {
     data: learners,
     isLoading,
+    isFetching,
     error
   } = useQuery<PerLearnerStats[]>({
     queryKey: ['chatbot-learner-stats', courseId, cohortId],
     enabled: Boolean(courseId) && Boolean(headers),
     queryFn: () => fetchPerLearnerStats(courseId, cohortId || undefined, headers),
-    retry: 1
+    retry: 1,
+    staleTime: 20_000,
+    placeholderData: (previous) => previous
   });
 
-  if (isLoading) {
+  const lastLearnersRef = useRef<PerLearnerStats[] | null>(null);
+
+  useEffect(() => {
+    if (learners && learners.length > 0) {
+      lastLearnersRef.current = learners;
+    }
+  }, [learners]);
+
+  const displayLearners = learners ?? lastLearnersRef.current ?? [];
+  const isUpdating = isFetching && !isLoading;
+
+  if (isLoading && displayLearners.length === 0) {
     return <Skeleton className="h-[400px] w-full rounded-xl" />;
   }
 
-  if (error) {
+  if (error && displayLearners.length === 0) {
     return (
       <Card className="border-red-100 bg-red-50 shadow-sm p-8 text-center">
         <div className="bg-red-100 p-3 rounded-full mb-3 inline-block">
@@ -56,7 +70,7 @@ export function PerLearnerStatsCard({ courseId, cohortId, headers }: PerLearnerS
     );
   }
 
-  if (!learners || learners.length === 0) {
+  if (!displayLearners || displayLearners.length === 0) {
     return (
       <Card className="border-[#E6EAF0] bg-white shadow-sm">
         <CardHeader>
@@ -66,7 +80,7 @@ export function PerLearnerStatsCard({ courseId, cohortId, headers }: PerLearnerS
           <div className="bg-slate-50 p-3 rounded-full mb-3">
             <User className="w-6 h-6 text-slate-300" />
           </div>
-          <p className="text-sm text-[#718096]">No individual learner activity recorded for this cohort.</p>
+          <p className="text-sm text-[#718096]">{isUpdating ? 'Updating...' : 'No individual learner activity recorded for this cohort.'}</p>
         </CardContent>
       </Card>
     );
@@ -95,12 +109,13 @@ export function PerLearnerStatsCard({ courseId, cohortId, headers }: PerLearnerS
               <p className="text-[10px] text-[#718096]">Detailed usage breakdown per student</p>
             </div>
             <span className="text-[10px] bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-bold">
-              {learners.length} Active Learners
+              {displayLearners.length} Active Learners
             </span>
+            {isUpdating && <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Updating...</span>}
           </div>
         </CardHeader>
         <CardContent className="p-0 divide-y divide-slate-100">
-          {learners.map((learner) => {
+          {displayLearners.map((learner) => {
             const isExpanded = expandedLearner === learner.userId;
 
             return (

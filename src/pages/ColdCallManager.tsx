@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { SiteLayout } from "@/components/layout/SiteLayout";
+import TutorShellLayout from "@/components/layout/TutorShellLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,8 +10,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { readStoredSession } from "@/utils/session";
 import { useLocation } from "wouter";
+import { useTutorDashboard } from "@/contexts/TutorDashboardContext";
 import { 
     MessageSquare, 
     Send, 
@@ -63,38 +63,24 @@ type HistoricalPrompt = {
 };
 
 export default function ColdCallManager() {
-    const session = readStoredSession();
+    return (
+        <TutorShellLayout>
+            <ColdCallManagerContent />
+        </TutorShellLayout>
+    );
+}
+
+function ColdCallManagerContent() {
+    const { session, headers, selectedCourseId, courses, coursesLoading, handleCourseSelect } = useTutorDashboard();
     const { toast } = useToast();
     const queryClient = useQueryClient();
     const [, setLocation] = useLocation();
 
-    const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
     const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
     const [selectedCohortId, setSelectedCohortId] = useState<string>("all");
     const [isEditing, setIsEditing] = useState(false);
     const [viewMode, setViewMode] = useState<"debate" | "history">("debate");
     const [newPromptText, setNewPromptText] = useState("");
-
-    const headers = useMemo(() => {
-        if (!session?.accessToken) return undefined;
-        return { Authorization: `Bearer ${session.accessToken}` };
-    }, [session]);
-
-    // 0. Fetch Courses
-    const { data: coursesData } = useQuery<{ courses: { courseId: string, title: string }[] }>({
-        queryKey: ["tutor-courses"],
-        queryFn: async () => {
-            const res = await apiRequest("GET", "/api/tutors/me/courses", undefined, { headers });
-            return res.json();
-        },
-        enabled: !!headers
-    });
-
-    useMemo(() => {
-        if (coursesData?.courses?.length && !selectedCourseId) {
-            setSelectedCourseId(coursesData.courses[0].courseId);
-        }
-    }, [coursesData, selectedCourseId]);
 
     // 1. Fetch Overview
     const { data: overviewData, isLoading: overviewLoading } = useQuery<{ topics: TopicOverview[] }>({
@@ -193,7 +179,6 @@ export default function ColdCallManager() {
     };
 
     return (
-        <SiteLayout>
             <div className="min-h-screen bg-[#F8FAFF] py-20 px-4 lg:px-12">
                 <div className="max-w-[1700px] mx-auto">
                     {/* COMMAND HEADER */}
@@ -201,7 +186,7 @@ export default function ColdCallManager() {
                         <div className="space-y-4">
                             <Button
                                 variant="ghost"
-                                onClick={() => setLocation('/tutors')}
+                                onClick={() => setLocation('/tutors/command-center')}
                                 className="group flex items-center gap-3 text-slate-400 hover:text-[#006BFF] font-black text-[10px] uppercase tracking-[0.3em] transition-all p-0 hover:bg-transparent"
                             >
                                 <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
@@ -226,12 +211,12 @@ export default function ColdCallManager() {
                                 <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Target Module</p>
                                 <p className="text-xs font-black text-[#1A1A2E] uppercase">Encryption Layer Alpha</p>
                             </div>
-                            <Select value={selectedCourseId || ""} onValueChange={setSelectedCourseId}>
+                            <Select value={selectedCourseId || ""} onValueChange={(value) => handleCourseSelect(value || null)}>
                                 <SelectTrigger className="w-[320px] bg-slate-50 border-none h-14 rounded-2xl font-black text-[11px] uppercase tracking-widest text-[#1A1A2E] focus:ring-0 shadow-inner">
-                                    <SelectValue placeholder="Manifest Course Signal" />
+                                    <SelectValue placeholder={coursesLoading ? "Loading courses..." : "Manifest Course Signal"} />
                                 </SelectTrigger>
                                 <SelectContent className="rounded-2xl border-slate-100 shadow-2xl">
-                                    {coursesData?.courses.map(c => <SelectItem key={c.courseId} value={c.courseId}>{c.title}</SelectItem>)}
+                                    {courses.map(c => <SelectItem key={c.courseId} value={c.courseId}>{c.title}</SelectItem>)}
                                 </SelectContent>
                             </Select>
                         </div>
@@ -561,6 +546,5 @@ export default function ColdCallManager() {
                     </div>
                 </div>
             </div>
-        </SiteLayout>
     );
 }
