@@ -669,12 +669,14 @@ const BecomeTutor: React.FC = () => {
         {/* Layered Liquid Waves */}
         <svg viewBox="0 0 1440 120" className="absolute bottom-[-1px] w-full h-full" preserveAspectRatio="none">
           <motion.path
+            initial={{ d: "M0,60 C480,120 960,0 1440,60 L1440,120 L0,120 Z" }}
             animate={{ d: ["M0,60 C480,120 960,0 1440,60 L1440,120 L0,120 Z", "M0,60 C480,0 960,120 1440,60 L1440,120 L0,120 Z", "M0,60 C480,120 960,0 1440,60 L1440,120 L0,120 Z"] }}
             transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
             fill="#E0E7FF"
             fillOpacity="0.4"
           />
           <motion.path
+            initial={{ d: "M0,80 C360,20 1080,140 1440,80 L1440,120 L0,120 Z" }}
             animate={{ d: ["M0,80 C360,20 1080,140 1440,80 L1440,120 L0,120 Z", "M0,80 C360,140 1080,20 1440,80 L1440,120 L0,120 Z", "M0,80 C360,20 1080,140 1440,80 L1440,120 L0,120 Z"] }}
             transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
             fill="#F8FAFF"
@@ -736,12 +738,14 @@ const BecomeTutor: React.FC = () => {
         {/* Layered Liquid Waves - FeatureGrid Transition */}
         <svg viewBox="0 0 1440 120" className="absolute bottom-[-1px] w-full h-full" preserveAspectRatio="none">
           <motion.path
+            initial={{ d: "M0,40 C480,100 960,0 1440,40 L1440,120 L0,120 Z" }}
             animate={{ d: ["M0,40 C480,100 960,0 1440,40 L1440,120 L0,120 Z", "M0,40 C480,0 960,100 1440,40 L1440,120 L0,120 Z", "M0,40 C480,100 960,0 1440,40 L1440,120 L0,120 Z"] }}
             transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
             fill="#E0E7FF"
             fillOpacity="0.3"
           />
           <motion.path
+            initial={{ d: "M0,60 C360,10 1080,120 1440,60 L1440,120 L0,120 Z" }}
             animate={{ d: ["M0,60 C360,10 1080,120 1440,60 L1440,120 L0,120 Z", "M0,60 C360,120 1080,10 1440,60 L1440,120 L0,120 Z", "M0,60 C360,10 1080,120 1440,60 L1440,120 L0,120 Z"] }}
             transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
             fill="#F8FAFF"
@@ -796,12 +800,14 @@ const BecomeTutor: React.FC = () => {
         {/* Layered Liquid Waves - Timeline to Form Transition */}
         <svg viewBox="0 0 1440 120" className="absolute bottom-[-1px] w-full h-full" preserveAspectRatio="none">
           <motion.path
+            initial={{ d: "M0,60 C480,0 960,120 1440,60 L1440,120 L0,120 Z" }}
             animate={{ d: ["M0,60 C480,0 960,120 1440,60 L1440,120 L0,120 Z", "M0,60 C480,120 960,0 1440,60 L1440,120 L0,120 Z", "M0,60 C480,0 960,120 1440,60 L1440,120 L0,120 Z"] }}
             transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
             fill="#F0F4FF"
             fillOpacity="0.3"
           />
           <motion.path
+            initial={{ d: "M0,80 C360,140 1080,20 1440,80 L1440,120 L0,120 Z" }}
             animate={{ d: ["M0,80 C360,140 1080,20 1440,80 L1440,120 L0,120 Z", "M0,80 C360,20 1080,140 1440,80 L1440,120 L0,120 Z", "M0,80 C360,140 1080,20 1440,80 L1440,120 L0,120 Z"] }}
             transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
             fill="#F8FAFF"
