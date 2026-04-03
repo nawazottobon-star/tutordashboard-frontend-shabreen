@@ -18,8 +18,8 @@ interface MessagingSidebarProps {
 
 const categories = [
   { id: "myself", label: "Members", icon: MessageCircle, description: "Direct messages" },
-  { id: "team", label: "Cohort-Teams", icon: Users, description: "Team conversations" },
-  { id: "organization", label: "Cohorts", icon: Building2, description: "Company-wide chat" },
+  { id: "team", label: "Cohort Teams", icon: Users, description: "Team conversations" },
+  { id: "organization", label: "Cohorts", icon: Building2, description: "Community & Announcements" },
 ];
 
 export default function MessagingSidebar({
