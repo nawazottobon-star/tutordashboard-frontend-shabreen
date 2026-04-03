@@ -142,7 +142,7 @@ export const useCourseBuilder = (complexity: string) => {
         ...s,
         content: s.content.map(b => {
           if (b.id !== blockId) return b;
-          
+
           if (b.type === 'material' && asset?.type === 'image') {
             let sections: any[] = [];
             try {
@@ -154,16 +154,16 @@ export const useCourseBuilder = (complexity: string) => {
             } catch (e) {
               if (b.content) sections = [{ id: 'legacy', type: 'text', value: b.content }];
             }
-            
+
             const newSection = {
               id: Math.random().toString(36).substring(2, 9),
               type: 'image',
               assetId: asset.id
             };
-            
+
             return { ...b, content: JSON.stringify([...sections, newSection]) };
           }
-          
+
           return { ...b, assetId: asset?.id || null };
         })
       }))

@@ -48,10 +48,16 @@ export const INITIAL_MODULES: Module[] = [
       {
         id: "s3",
         title: "Module Final Assessment",
-        type: "quiz",
+        type: "learning",
         isModuleQuiz: true,
-        content: [],
-        quizData: { questions: [] }
+        content: [
+          {
+            id: "q_final_1",
+            type: "quiz",
+            title: "Final Assessment",
+            content: JSON.stringify({ questions: [] })
+          }
+        ]
       }
     ]
   }
