@@ -536,18 +536,32 @@ const BecomeTutor: React.FC = () => {
     setIsLoggingIn(true);
 
     try {
-      const response = await fetch("/api/tutors/login", {
+      const response = await fetch(buildApiUrl("/api/tutors/login"), {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: loginEmail.trim().toLowerCase(), password: loginPassword }),
       });
+      const contentType = response.headers.get("content-type") ?? "";
+      const responseText = await response.text();
+      const payload = contentType.includes("application/json")
+        ? JSON.parse(responseText)
+        : null;
 
       if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.message ?? "Wrong email or wrong password");
+        throw new Error(payload?.message ?? "Wrong email or wrong password");
       }
 
-      const payload = await response.json();
+      if (!payload) {
+        console.error("Tutor login returned a non-JSON response", {
+          url: buildApiUrl("/api/tutors/login"),
+          status: response.status,
+          contentType,
+          preview: responseText.slice(0, 200),
+        });
+        throw new Error("Login endpoint returned HTML instead of JSON. Check the frontend Docker VITE_API_BASE_URL value.");
+      }
+
       const session: StoredSession = {
         accessToken: payload.session?.accessToken,
         accessTokenExpiresAt: payload.session?.accessTokenExpiresAt,
@@ -669,12 +683,14 @@ const BecomeTutor: React.FC = () => {
         {/* Layered Liquid Waves */}
         <svg viewBox="0 0 1440 120" className="absolute bottom-[-1px] w-full h-full" preserveAspectRatio="none">
           <motion.path
+            initial={{ d: "M0,60 C480,120 960,0 1440,60 L1440,120 L0,120 Z" }}
             animate={{ d: ["M0,60 C480,120 960,0 1440,60 L1440,120 L0,120 Z", "M0,60 C480,0 960,120 1440,60 L1440,120 L0,120 Z", "M0,60 C480,120 960,0 1440,60 L1440,120 L0,120 Z"] }}
             transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
             fill="#E0E7FF"
             fillOpacity="0.4"
           />
           <motion.path
+            initial={{ d: "M0,80 C360,20 1080,140 1440,80 L1440,120 L0,120 Z" }}
             animate={{ d: ["M0,80 C360,20 1080,140 1440,80 L1440,120 L0,120 Z", "M0,80 C360,140 1080,20 1440,80 L1440,120 L0,120 Z", "M0,80 C360,20 1080,140 1440,80 L1440,120 L0,120 Z"] }}
             transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
             fill="#F8FAFF"
@@ -736,12 +752,14 @@ const BecomeTutor: React.FC = () => {
         {/* Layered Liquid Waves - FeatureGrid Transition */}
         <svg viewBox="0 0 1440 120" className="absolute bottom-[-1px] w-full h-full" preserveAspectRatio="none">
           <motion.path
+            initial={{ d: "M0,40 C480,100 960,0 1440,40 L1440,120 L0,120 Z" }}
             animate={{ d: ["M0,40 C480,100 960,0 1440,40 L1440,120 L0,120 Z", "M0,40 C480,0 960,100 1440,40 L1440,120 L0,120 Z", "M0,40 C480,100 960,0 1440,40 L1440,120 L0,120 Z"] }}
             transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
             fill="#E0E7FF"
             fillOpacity="0.3"
           />
           <motion.path
+            initial={{ d: "M0,60 C360,10 1080,120 1440,60 L1440,120 L0,120 Z" }}
             animate={{ d: ["M0,60 C360,10 1080,120 1440,60 L1440,120 L0,120 Z", "M0,60 C360,120 1080,10 1440,60 L1440,120 L0,120 Z", "M0,60 C360,10 1080,120 1440,60 L1440,120 L0,120 Z"] }}
             transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
             fill="#F8FAFF"
@@ -796,12 +814,14 @@ const BecomeTutor: React.FC = () => {
         {/* Layered Liquid Waves - Timeline to Form Transition */}
         <svg viewBox="0 0 1440 120" className="absolute bottom-[-1px] w-full h-full" preserveAspectRatio="none">
           <motion.path
+            initial={{ d: "M0,60 C480,0 960,120 1440,60 L1440,120 L0,120 Z" }}
             animate={{ d: ["M0,60 C480,0 960,120 1440,60 L1440,120 L0,120 Z", "M0,60 C480,120 960,0 1440,60 L1440,120 L0,120 Z", "M0,60 C480,0 960,120 1440,60 L1440,120 L0,120 Z"] }}
             transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
             fill="#F0F4FF"
             fillOpacity="0.3"
           />
           <motion.path
+            initial={{ d: "M0,80 C360,140 1080,20 1440,80 L1440,120 L0,120 Z" }}
             animate={{ d: ["M0,80 C360,140 1080,20 1440,80 L1440,120 L0,120 Z", "M0,80 C360,20 1080,140 1440,80 L1440,120 L0,120 Z", "M0,80 C360,140 1080,20 1440,80 L1440,120 L0,120 Z"] }}
             transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
             fill="#F8FAFF"

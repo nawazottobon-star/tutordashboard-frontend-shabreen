@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useLocation } from "wouter";
-import { Activity, BookOpen, ClipboardList, Home, Mail, MessageSquare, Sparkles } from "lucide-react";
+import { Activity, BookOpen, ClipboardList, Home, Mail, MessageSquare, Sparkles, Users } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import TutorCopilotSheet from "@/components/tutor/TutorCopilotSheet";
 import TutorGlobalSelector from "@/components/tutor/TutorGlobalSelector";
@@ -33,6 +33,7 @@ function TutorShellLayoutContent({ children }: TutorShellLayoutProps) {
     { label: "Classroom", icon: BookOpen, href: "/tutors/classroom" },
     { label: "Live Monitor", icon: Activity, href: "/tutors/live-monitor" },
     { label: "Messaging", icon: Mail, href: "/tutors/messaging" },
+    { label: "Cohort Members", icon: Users, href: "/tutors/command-center/members" },
     { label: "Task Management", icon: ClipboardList, href: "/tutors/task-management" },
     { label: "AI Copilot", icon: Sparkles, action: () => setCopilotOpen(true) },
     { label: "Cold Calling", icon: MessageSquare, href: "/tutors/cold-calling" },
@@ -43,7 +44,10 @@ function TutorShellLayoutContent({ children }: TutorShellLayoutProps) {
 
   const filteredNavItems = navItems.filter(item => {
     if (isOnDemandView) {
-      return !["Messaging", "Task Management", "Cold Calling"].includes(item.label);
+      return !["Messaging", "Task Management", "Cold Calling", "Cohort Members"].includes(item.label);
+    }
+    if (selectedFormat !== 'cohort') {
+      return item.label !== "Cohort Members";
     }
     return true;
   });

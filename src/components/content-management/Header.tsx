@@ -136,7 +136,6 @@ export function Header({
         </button>
       </div>
 
-      {/* Right Section */}
       <div className="flex items-center justify-end gap-2 lg:gap-4">
         {isPreview ? (
            <div className="flex items-center gap-3 text-xs md:text-sm text-[#f8f1e6]/70">
@@ -144,6 +143,16 @@ export function Header({
            </div>
         ) : (
           <>
+            <Button 
+              variant="outline"
+              size="sm"
+              onClick={() => alert("💾 Progress Saved Locally!")}
+              className="hidden sm:flex h-9 rounded-xl border-[#1E3A47]/10 bg-white hover:bg-slate-50 text-[#1E3A47]/60 font-bold px-4 transition-all"
+            >
+              <Save className="w-4 h-4 mr-2 text-[#B24531]" />
+              Save
+            </Button>
+
             <Button 
               variant="outline" 
               size="sm"
