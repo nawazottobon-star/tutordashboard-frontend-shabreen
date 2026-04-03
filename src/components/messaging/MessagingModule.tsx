@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import MessagingSidebar from "./MessagingSidebar";
 import ChatWindow from "./ChatWindow";
 import Composer from "./Composer";
@@ -47,6 +47,13 @@ const MOCK_CONVERSATIONS: Conversation[] = [
     conversation_indexes: [{ last_message: "Next session is on Friday", last_message_at: new Date(Date.now() - 86400000).toISOString(), last_sender_id: "u4" }],
     members: [MOCK_USERS[0], MOCK_USERS[3]],
   },
+  {
+    id: "c5",
+    type: "organization",
+    name: "Python Fullstack Cohort",
+    conversation_indexes: [{ last_message: "Welcome to the cohort everyone! 🚀", last_message_at: new Date(Date.now() - 172800000).toISOString(), last_sender_id: "u1" }],
+    members: MOCK_USERS,
+  },
 ];
 
 const MOCK_MESSAGES: Message[] = [
@@ -91,6 +98,14 @@ export default function MessagingModule() {
     setMobileView("list");
   }, []);
 
+  useEffect(() => {
+    // Hide outer scrollbar while messaging is active
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, []);
+
   const handleSendMessage = useCallback((content: string, files: File[]) => {
     if (!selectedConversation) return;
     const newMsg: Message = {
@@ -102,6 +117,7 @@ export default function MessagingModule() {
       attachments: files.map((f) => ({ id: "a" + Date.now() + Math.random(), file_name: f.name, url: URL.createObjectURL(f) })),
       replied_message_content: replyingTo?.content || null,
       replied_message_sender_name: replyingTo?.sender_name || null,
+      status: "sent",
     };
     setMessages((prev) => [...prev, newMsg]);
     setReplyingTo(null);
@@ -135,18 +151,39 @@ export default function MessagingModule() {
   const handleReaction = useCallback((messageId: string, emoji: string) => {
     setMessageReactions((prev) => {
       const msgReactions = { ...(prev[messageId] || {}) };
-      const emojiData = msgReactions[emoji] || { count: 0, users: [] };
-      const alreadyReacted = emojiData.users.some((u) => u.user_id === CURRENT_USER_ID);
-      if (alreadyReacted) {
-        emojiData.users = emojiData.users.filter((u) => u.user_id !== CURRENT_USER_ID);
-        emojiData.count = Math.max(0, emojiData.count - 1);
-        if (emojiData.count === 0) delete msgReactions[emoji];
-        else msgReactions[emoji] = emojiData;
-      } else {
-        emojiData.users = [...emojiData.users, { user_id: CURRENT_USER_ID, name: "Alice Johnson" }];
-        emojiData.count = emojiData.users.length;
-        msgReactions[emoji] = emojiData;
+      const currentUser = MOCK_USERS.find(u => u.id === CURRENT_USER_ID);
+      const currentUserName = currentUser?.full_name || "You";
+
+      // 1. Find if the user has any existing reaction on this message
+      let existingEmoji: string | null = null;
+      for (const [key, data] of Object.entries(msgReactions)) {
+        if (data.users.some(u => u.user_id === CURRENT_USER_ID)) {
+          existingEmoji = key;
+          break;
+        }
       }
+
+      // 2. If clicking the SAME emoji -> Remove it
+      if (existingEmoji === emoji) {
+        msgReactions[emoji].users = msgReactions[emoji].users.filter(u => u.user_id !== CURRENT_USER_ID);
+        msgReactions[emoji].count = msgReactions[emoji].users.length;
+        if (msgReactions[emoji].count === 0) delete msgReactions[emoji];
+      }
+      // 3. If clicking a DIFFERENT emoji -> Remove old, Add new
+      else {
+        // Remove from old emoji if it exists
+        if (existingEmoji) {
+          msgReactions[existingEmoji].users = msgReactions[existingEmoji].users.filter(u => u.user_id !== CURRENT_USER_ID);
+          msgReactions[existingEmoji].count = msgReactions[existingEmoji].users.length;
+          if (msgReactions[existingEmoji].count === 0) delete msgReactions[existingEmoji];
+        }
+
+        // Add to new emoji
+        if (!msgReactions[emoji]) msgReactions[emoji] = { count: 0, users: [] };
+        msgReactions[emoji].users = [...msgReactions[emoji].users, { user_id: CURRENT_USER_ID, name: currentUserName }];
+        msgReactions[emoji].count = msgReactions[emoji].users.length;
+      }
+
       return { ...prev, [messageId]: msgReactions };
     });
   }, []);
@@ -170,6 +207,10 @@ export default function MessagingModule() {
       }
       return { ...prev, [messageId]: votes };
     });
+  }, []);
+
+  const handlePinMessage = useCallback((messageId: string) => {
+    setMessages((prev) => prev.map((m) => m.id === messageId ? { ...m, is_pinned: !m.is_pinned } : m));
   }, []);
 
   const handleCreateTeamChat = useCallback((name: string, memberIds: string[]) => {
@@ -236,6 +277,7 @@ export default function MessagingModule() {
           onVote={handleVote}
           onDeleteForMe={handleDeleteForMe}
           onDeleteForEveryone={handleDeleteForEveryone}
+          onPinMessage={handlePinMessage}
           onBackToList={handleBackToList}
         />
         <Composer
@@ -244,6 +286,7 @@ export default function MessagingModule() {
           setReplyingTo={setReplyingTo}
           onSendMessage={handleSendMessage}
           onSendPoll={handleSendPoll}
+          currentMembers={selectedConversation?.members || []}
         />
       </div>
     </div>

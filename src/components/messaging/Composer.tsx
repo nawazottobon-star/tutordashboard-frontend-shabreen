@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { Paperclip, Send, X, Plus, Trash2, BarChart2 } from "lucide-react";
-import type { Conversation, ReplyInfo } from "./types";
+import UserAvatar from "./UserAvatar";
+import type { Conversation, ReplyInfo, MsgUser } from "./types";
 
 interface ComposerProps {
   selectedConversation: Conversation | null;
@@ -8,26 +9,70 @@ interface ComposerProps {
   setReplyingTo: (r: ReplyInfo | null) => void;
   onSendMessage: (content: string, files: File[]) => void;
   onSendPoll: (question: string, options: string[], allowMultiple: boolean) => void;
+  currentMembers: MsgUser[];
 }
 
-export default function Composer({ selectedConversation, replyingTo, setReplyingTo, onSendMessage, onSendPoll }: ComposerProps) {
+export default function Composer({ selectedConversation, replyingTo, setReplyingTo, onSendMessage, onSendPoll, currentMembers }: ComposerProps) {
   const [messageInput, setMessageInput] = useState("");
   const [attachments, setAttachments] = useState<File[]>([]);
   const [showPollModal, setShowPollModal] = useState(false);
   const [pollQuestion, setPollQuestion] = useState("");
   const [pollOptions, setPollOptions] = useState(["", ""]);
   const [allowMultiple, setAllowMultiple] = useState(false);
+  
+  const [showMentions, setShowMentions] = useState(false);
+  const [mentionQuery, setMentionQuery] = useState("");
+  const [mentionIndex, setMentionIndex] = useState(0);
+  
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  const filteredMentions = currentMembers.filter(m => 
+    m.full_name.toLowerCase().includes(mentionQuery) || 
+    m.email.toLowerCase().includes(mentionQuery)
+  ).slice(0, 5);
+
   const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setMessageInput(e.target.value);
+    const val = e.target.value;
+    setMessageInput(val);
+    
+    // Suggestion logic
+    const cursor = e.target.selectionStart;
+    const textBefore = val.substring(0, cursor);
+    const lastAt = textBefore.lastIndexOf("@");
+    if (lastAt !== -1 && !textBefore.substring(lastAt).includes(" ")) {
+      setShowMentions(true);
+      setMentionQuery(textBefore.substring(lastAt + 1).toLowerCase());
+      setMentionIndex(0);
+    } else {
+      setShowMentions(false);
+    }
+
     if (textareaRef.current) {
       textareaRef.current.style.height = "auto";
       textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 120) + "px";
     }
   };
 
+  const insertMention = (user: MsgUser) => {
+    if (!textareaRef.current) return;
+    const cursor = textareaRef.current.selectionStart;
+    const textBefore = messageInput.substring(0, cursor);
+    const textAfter = messageInput.substring(cursor);
+    const lastAt = textBefore.lastIndexOf("@");
+    const newVal = textBefore.substring(0, lastAt) + "@" + user.full_name + " " + textAfter;
+    setMessageInput(newVal);
+    setShowMentions(false);
+    textareaRef.current.focus();
+  };
+
   const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (showMentions && filteredMentions.length > 0) {
+      if (e.key === "ArrowDown") { e.preventDefault(); setMentionIndex(i => (i + 1) % filteredMentions.length); return; }
+      if (e.key === "ArrowUp") { e.preventDefault(); setMentionIndex(i => (i - 1 + filteredMentions.length) % filteredMentions.length); return; }
+      if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); insertMention(filteredMentions[mentionIndex]); return; }
+      if (e.key === "Escape") { e.preventDefault(); setShowMentions(false); return; }
+    }
+
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSend();
@@ -38,7 +83,8 @@ export default function Composer({ selectedConversation, replyingTo, setReplying
     const items = e.clipboardData?.items;
     if (!items) return;
     const files: File[] = [];
-    for (const item of items) {
+    const itemsArray = Array.from(items);
+    for (const item of itemsArray) {
       if (item.kind === "file") {
         const file = item.getAsFile();
         if (file) files.push(file);
@@ -106,26 +152,43 @@ export default function Composer({ selectedConversation, replyingTo, setReplying
         )}
 
         {/* Input Box */}
-        <div className="msg-input-box">
-          <label className="msg-attach-btn" style={{ cursor: "pointer" }}>
-            <Paperclip size={18} />
-            <input type="file" multiple onChange={handleFileAttachment} style={{ display: "none" }} />
-          </label>
-          <button className="msg-attach-btn" onClick={() => setShowPollModal(true)} title="Create Poll">
-            <BarChart2 size={18} />
-          </button>
-          <textarea
-            ref={textareaRef}
-            placeholder="Type a message..."
-            value={messageInput}
-            onChange={handleTextareaChange}
-            onKeyDown={handleKeyPress}
-            onPaste={handlePaste}
-            rows={1}
-          />
-          <button className="msg-send-btn" onClick={handleSend} disabled={!messageInput.trim() && attachments.length === 0}>
-            <Send size={18} />
-          </button>
+        <div className="msg-input-area-wrapper" style={{ position: "relative" }}>
+          {showMentions && filteredMentions.length > 0 && (
+            <div className="msg-mention-list">
+              {filteredMentions.map((user, i) => (
+                <div 
+                  key={user.id} 
+                  className={`msg-mention-item ${i === mentionIndex ? "active" : ""}`}
+                  onClick={() => insertMention(user)}
+                >
+                  <UserAvatar user={user} size={24} />
+                  <span>{user.full_name}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          
+          <div className="msg-input-box">
+            <label className="msg-attach-btn" style={{ cursor: "pointer" }}>
+              <Paperclip size={18} />
+              <input type="file" multiple onChange={handleFileAttachment} style={{ display: "none" }} />
+            </label>
+            <button className="msg-attach-btn" onClick={() => setShowPollModal(true)} title="Create Poll">
+              <BarChart2 size={18} />
+            </button>
+            <textarea
+              ref={textareaRef}
+              placeholder="Type a message..."
+              value={messageInput}
+              onChange={handleTextareaChange}
+              onKeyDown={handleKeyPress}
+              onPaste={handlePaste}
+              rows={1}
+            />
+            <button className="msg-send-btn" onClick={handleSend} disabled={!messageInput.trim() && attachments.length === 0}>
+              <Send size={18} />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -205,4 +268,3 @@ export default function Composer({ selectedConversation, replyingTo, setReplying
     </>
   );
 }
-

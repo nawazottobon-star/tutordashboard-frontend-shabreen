@@ -108,7 +108,7 @@ export default function TutorGlobalSelector() {
     if (offeringsByProgram.ondemand.length > 0) {
       programs.push("ondemand");
     }
-    return programs;
+    return programs.filter((p): p is "cohort" | "workshop" | "ondemand" => p !== null);
   }, [cohorts.length, offeringsByProgram]);
 
   useEffect(() => {
@@ -169,38 +169,38 @@ export default function TutorGlobalSelector() {
         <SelectContent>
           {availablePrograms.map((program) => (
             <SelectItem key={program} value={program} className="text-xs font-semibold">
-              {PROGRAM_LABELS[program]}
+              {PROGRAM_LABELS[program as string] || program}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
 
-      <Select
-        value={selectedCohortId ?? undefined}
-        onValueChange={handleCohortSelect}
-        disabled={cohortDisabled}
-      >
-        <SelectTrigger className="h-8 min-w-[150px] rounded-xl border-slate-200 bg-white text-[10px] font-semibold">
-          <SelectValue
-            placeholder={
-              selectedFormat !== "cohort"
-                ? "Cohort"
-                : cohortsLoading
-                ? "Loading cohorts..."
-                : cohorts.length === 0
-                ? "No cohorts"
-                : "Select cohort"
-            }
-          />
-        </SelectTrigger>
-        <SelectContent>
-          {cohorts.map((cohort) => (
-            <SelectItem key={cohort.cohortId} value={cohort.cohortId}>
-              {cohort.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      {selectedFormat === "cohort" && (
+        <Select
+          value={selectedCohortId ?? undefined}
+          onValueChange={handleCohortSelect}
+          disabled={cohortDisabled}
+        >
+          <SelectTrigger className="h-8 min-w-[150px] rounded-xl border-slate-200 bg-white text-[10px] font-semibold">
+            <SelectValue
+              placeholder={
+                cohortsLoading
+                  ? "Loading cohorts..."
+                  : cohorts.length === 0
+                  ? "No cohorts"
+                  : "Select cohort"
+              }
+            />
+          </SelectTrigger>
+          <SelectContent>
+            {cohorts.map((cohort) => (
+              <SelectItem key={cohort.cohortId} value={cohort.cohortId}>
+                {cohort.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
     </div>
   );
 }

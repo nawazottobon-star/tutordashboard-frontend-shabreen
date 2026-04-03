@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
   MessageCircle, Users, Search, X, Trash2, Settings,
   UserPlus, Edit2, Reply, Smile, ChevronUp, ChevronDown, ArrowLeft,
+  Pin, PinOff, Copy, Forward, CheckSquare, Check
 } from "lucide-react";
 import MessageRenderer from "./MessageRenderer";
 import { DocumentViewerModal, ReactionDetailsModal, VoteDetailsModal, MembersModal, AddMemberModal, RenameGroupModal } from "./ChatModals";
@@ -36,6 +37,7 @@ interface ChatWindowProps {
   onVote: (messageId: string, optionIndex: number, allowMultiple?: boolean) => void;
   onDeleteForMe: (messageId: string) => void;
   onDeleteForEveryone: (messageId: string) => void;
+  onPinMessage: (messageId: string) => void;
   onBackToList?: () => void;
 }
 
@@ -45,11 +47,12 @@ export default function ChatWindow({
   selectedConversation, messages, currentUserId, orgUsers,
   isCurrentUserAdmin, currentMembers, messageReactions, allPollVotes,
   replyingTo, setReplyingTo, onReaction, onVote, onDeleteForMe, onDeleteForEveryone,
-  onBackToList,
+  onPinMessage, onBackToList,
 }: ChatWindowProps) {
   const [hoveredMessageId, setHoveredMessageId] = useState<string | null>(null);
   const [showReactionPicker, setShowReactionPicker] = useState<string | null>(null);
   const [viewingReactionsFor, setViewingReactionsFor] = useState<string | null>(null);
+  const [showDeleteMenu, setShowDeleteMenu] = useState<string | null>(null);
   const [showSearch, setShowSearch] = useState(false);
   const [messageSearchQuery, setMessageSearchQuery] = useState("");
   const [searchResultIndex, setSearchResultIndex] = useState(0);
@@ -59,29 +62,38 @@ export default function ChatWindow({
   const [showAddMemberModal, setShowAddMemberModal] = useState(false);
   const [showRenameModal, setShowRenameModal] = useState(false);
   const [showVoteDetails, setShowVoteDetails] = useState<string | null>(null);
+  const [copyFeedbackId, setCopyFeedbackId] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [previewFileName, setPreviewFileName] = useState("");
   const [showPreview, setShowPreview] = useState(false);
+  const [contextMenu, setContextMenu] = useState<{ x: number, y: number, msgId: string } | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messageRefs = useRef<Record<string, HTMLDivElement>>({});
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const prevConversationIdRef = useRef<string | null>(null);
-
-  // Auto-scroll
+  const prevMessagesCountRef = useRef(messages.length);
   useEffect(() => {
-    const isNew = selectedConversation?.id !== prevConversationIdRef.current;
-    if (isNew) {
+    const isNewConversation = selectedConversation?.id !== prevConversationIdRef.current;
+    const isNewMessage = messages.length > prevMessagesCountRef.current;
+
+    if (isNewConversation) {
       prevConversationIdRef.current = selectedConversation?.id ?? null;
+      prevMessagesCountRef.current = messages.length;
       setTimeout(() => {
         if (messagesContainerRef.current) {
           messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
         }
       }, 50);
-    } else {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    } else if (isNewMessage) {
+      prevMessagesCountRef.current = messages.length;
+      if (messagesContainerRef.current) {
+        messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+      }
     }
-  }, [messages, selectedConversation]);
+    prevMessagesCountRef.current = messages.length;
+  }, [messages.length, selectedConversation?.id]);
 
   const getSenderName = (senderId: string) => {
     const user = orgUsers.find((u) => u.id === senderId);
@@ -91,9 +103,9 @@ export default function ChatWindow({
   // Search logic
   const searchResultIds = messageSearchQuery
     ? messages.filter((msg) => {
-        const q = messageSearchQuery.toLowerCase();
-        return (msg.content || "").toLowerCase().includes(q) || (msg.poll_question || "").toLowerCase().includes(q) || getSenderName(msg.sender_user_id).toLowerCase().includes(q);
-      }).map((m) => m.id)
+      const q = messageSearchQuery.toLowerCase();
+      return (msg.content || "").toLowerCase().includes(q) || (msg.poll_question || "").toLowerCase().includes(q) || getSenderName(msg.sender_user_id).toLowerCase().includes(q);
+    }).map((m) => m.id)
     : [];
 
   useEffect(() => {
@@ -106,12 +118,42 @@ export default function ChatWindow({
 
   useEffect(() => { setSearchResultIndex(0); }, [messageSearchQuery]);
 
+  useEffect(() => {
+    const handleGlobalClick = () => setContextMenu(null);
+    window.addEventListener("click", handleGlobalClick);
+    return () => window.removeEventListener("click", handleGlobalClick);
+  }, []);
+
+  const handleContextMenu = (e: React.MouseEvent, msgId: string) => {
+    e.preventDefault();
+    const menuWidth = 210;
+    const menuHeight = 320;
+    let x = e.clientX;
+    let y = e.clientY;
+
+    if (x + menuWidth > window.innerWidth) x -= menuWidth;
+    if (y + menuHeight > window.innerHeight) y -= menuHeight;
+
+    setContextMenu({ x, y, msgId });
+  };
+
   const goNext = useCallback(() => { if (searchResultIds.length) setSearchResultIndex((p) => (p + 1) % searchResultIds.length); }, [searchResultIds.length]);
   const goPrev = useCallback(() => { if (searchResultIds.length) setSearchResultIndex((p) => (p - 1 + searchResultIds.length) % searchResultIds.length); }, [searchResultIds.length]);
 
   const handleSearchKey = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") { e.preventDefault(); e.shiftKey ? goPrev() : goNext(); }
     if (e.key === "Escape") { setShowSearch(false); setMessageSearchQuery(""); setHighlightedMessageId(null); }
+  };
+
+  const pinnedMessages = messages.filter((m) => m.is_pinned && !m.is_deleted && m.conversation_id === selectedConversation?.id);
+
+  const scrollToMessage = (msgId: string) => {
+    const target = messageRefs.current[msgId];
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      setHighlightedMessageId(msgId);
+      setTimeout(() => setHighlightedMessageId(null), 2000);
+    }
   };
 
   if (!selectedConversation) {
@@ -209,6 +251,24 @@ export default function ChatWindow({
         </div>
       )}
 
+      {/* Pinned Messages Header */}
+      {pinnedMessages.length > 0 && (
+        <div className="msg-pinned-header">
+          <div className="msg-pinned-icon"><Pin size={14} fill="currentColor" /></div>
+          <div className="msg-pinned-list">
+            {pinnedMessages.map((pm) => {
+              const senderName = pm.sender_user_id === currentUserId ? "You" : getSenderName(pm.sender_user_id);
+              return (
+                <button key={pm.id} className="msg-pinned-item" onClick={() => scrollToMessage(pm.id)}>
+                  <span className="msg-pinned-sender">{senderName}:</span>
+                  <span className="msg-pinned-text">{pm.content || "Pinned message"}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Messages */}
       <div className="msg-messages-container" ref={messagesContainerRef}>
         {messages.length === 0 ? (
@@ -217,12 +277,13 @@ export default function ChatWindow({
             <p>No messages yet. Start the conversation!</p>
           </div>
         ) : (
-          messages.map((msg, index) => {
-            const prevMsg = messages[index - 1];
+          messages.map((msg, idx) => {
+            const prevMsg = messages[idx - 1];
             const isNewDay = !prevMsg || new Date(msg.created_at).toDateString() !== new Date(prevMsg.created_at).toDateString();
             const isSearchMatch = messageSearchQuery && searchResultIds.includes(msg.id);
             const isCurrentResult = highlightedMessageId === msg.id;
             const isSent = msg.sender_user_id === currentUserId;
+            const showTopMenu = idx < 2; // Open DOWN for the first two messages
 
             return (
               <React.Fragment key={msg.id}>
@@ -239,10 +300,11 @@ export default function ChatWindow({
                     position: "relative",
                     ...(isCurrentResult ? { background: "rgba(251,191,36,0.2)", borderLeft: "3px solid #f59e0b", borderRadius: 8, padding: 4, transition: "all 0.3s" }
                       : isSearchMatch ? { background: "rgba(251,191,36,0.08)", borderRadius: 8, padding: 4, transition: "all 0.3s" }
-                      : messageSearchQuery ? { opacity: 0.4, transition: "all 0.3s" } : {}),
+                        : messageSearchQuery ? { opacity: 0.4, transition: "all 0.3s" } : {}),
                   }}
                   onMouseEnter={() => setHoveredMessageId(msg.id)}
-                  onMouseLeave={() => { setHoveredMessageId(null); setShowReactionPicker(null); }}
+                  onMouseLeave={() => { setHoveredMessageId(null); setShowReactionPicker(null); setShowDeleteMenu(null); }}
+                  onContextMenu={(e) => handleContextMenu(e, msg.id)}
                 >
                   <div className="msg-message-bubble" style={{ position: "relative" }}>
                     {/* Sender name in groups */}
@@ -264,42 +326,51 @@ export default function ChatWindow({
                       </div>
                     )}
 
-                    {/* Action buttons on hover */}
+                    {/* Hover Action: Reaction icon on the SIDE */}
                     {hoveredMessageId === msg.id && !msg.is_deleted && (
-                      <div style={{ position: "absolute", top: -30, right: isSent ? 4 : "auto", left: !isSent ? 4 : "auto", zIndex: 100 }}>
-                        {showReactionPicker === msg.id && (
-                          <div className="msg-emoji-picker" style={{ position: "absolute", bottom: "100%", right: isSent ? 0 : "auto", left: !isSent ? 0 : "auto", marginBottom: 4 }}>
-                            {REACTION_EMOJIS.map((emoji) => (
-                              <button key={emoji} className="msg-emoji-btn" onClick={(e) => { e.stopPropagation(); setShowReactionPicker(null); onReaction(msg.id, emoji); }}>
-                                {emoji}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                        <div className="msg-action-bar">
-                          <button className="msg-action-btn" onClick={() => setReplyingTo({ id: msg.id, content: msg.content, sender_name: isSent ? "You" : getSenderName(msg.sender_user_id) })} title="Reply">
-                            <Reply size={14} />
-                          </button>
-                          <button className="msg-action-btn" onClick={() => setShowReactionPicker(showReactionPicker === msg.id ? null : msg.id)} title="React" style={{ color: showReactionPicker === msg.id ? "#eab308" : undefined }}>
-                            <Smile size={14} />
-                          </button>
-                          {isSent && (Date.now() - new Date(msg.created_at).getTime()) < 5 * 60 * 1000 && (
-                            <>
-                              <div style={{ width: 1, height: 16, background: "#e2e8f0", margin: "0 4px" }} />
-                              <button className="msg-action-btn" onClick={() => onDeleteForMe(msg.id)} title="Delete for me" style={{ fontSize: 10, fontWeight: 600, gap: 3 }}>
-                                <Trash2 size={12} />
-                              </button>
-                              <button className="msg-action-btn" onClick={() => onDeleteForEveryone(msg.id)} title="Delete for everyone" style={{ color: "#ef4444" }}>
-                                <Trash2 size={12} />
-                              </button>
-                            </>
+                      <div className="msg-side-action" style={{
+                        position: "absolute",
+                        top: "50%",
+                        transform: "translateY(-50%)",
+                        [isSent ? "left" : "right"]: "-45px",
+                        zIndex: 100
+                      }}>
+                        <div style={{ position: "relative" }}>
+                          {showReactionPicker === msg.id && (
+                            <div className="msg-emoji-picker-centered" style={{
+                              position: "absolute",
+                              bottom: "calc(100% + 12px)",
+                              left: "50%",
+                              transform: "translateX(-50%)",
+                              zIndex: 101,
+                              minWidth: "180px",
+                              display: "flex",
+                              justifyContent: "center"
+                            }} onClick={(e) => e.stopPropagation()}>
+                              {REACTION_EMOJIS.slice(0, 6).map((emoji) => (
+                                <button key={emoji} className="msg-emoji-btn" onClick={(e) => { e.stopPropagation(); setShowReactionPicker(null); onReaction(msg.id, emoji); }}>
+                                  {emoji}
+                                </button>
+                              ))}
+                            </div>
                           )}
+                          <div className="msg-action-bar-side">
+                            <button className="msg-action-btn-circle" onClick={(e) => { e.stopPropagation(); setShowReactionPicker(showReactionPicker === msg.id ? null : msg.id); }} title="React">
+                              <Smile size={20} />
+                            </button>
+                          </div>
                         </div>
                       </div>
                     )}
 
                     {/* Content */}
-                    <div style={{ fontStyle: msg.is_deleted ? "italic" : "normal", color: msg.is_deleted ? "#94a3b8" : "inherit", fontSize: 13 }}>
+                    <div style={{
+                      fontStyle: msg.is_deleted ? "italic" : "normal",
+                      color: msg.is_deleted ? "#94a3b8" : "inherit",
+                      fontSize: 13,
+                      overflowWrap: "anywhere",
+                      wordBreak: "break-word"
+                    }}>
                       {msg.is_deleted ? (
                         <><Trash2 size={11} style={{ display: "inline", marginRight: 3, verticalAlign: "middle" }} />{msg.content}</>
                       ) : (
@@ -318,30 +389,46 @@ export default function ChatWindow({
                       </div>
                     )}
 
-                    {/* Reactions */}
+                    {/* Floating Reaction Pill */}
                     {!msg.is_deleted && messageReactions[msg.id] && Object.keys(messageReactions[msg.id]).length > 0 && (
-                      <div style={{ display: "flex", gap: 4, marginTop: 4, flexWrap: "wrap", justifyContent: isSent ? "flex-end" : "flex-start" }}>
+                      <div className="msg-floating-reactions" style={{
+                        position: "absolute",
+                        bottom: -15,
+                        [isSent ? "right" : "left"]: 12,
+                        zIndex: 10
+                      }}>
                         {Object.entries(messageReactions[msg.id]).map(([emoji, data]) => {
                           const isSelf = data.users.some((u) => u.user_id === currentUserId);
                           return (
-                            <div key={emoji} className={`msg-reaction-chip ${isSelf ? "self" : ""}`} onClick={(e) => { e.stopPropagation(); onReaction(msg.id, emoji); }} title={data.users.map((u) => u.name).join(", ")}>
-                              <span style={{ transform: "scale(1.05)", display: "inline-block" }}>{emoji}</span>
-                              {data.count > 1 && <span style={{ fontSize: 10, color: isSelf ? "#006BFF" : "#64748b", fontWeight: 700, marginLeft: 3 }}>{data.count}</span>}
+                            <div key={emoji} className={`msg-reaction-pill ${isSelf ? "self" : ""}`} onClick={(e) => { e.stopPropagation(); onReaction(msg.id, emoji); }} title={data.users.map((u) => u.name).join(", ")}>
+                              <span className="msg-reaction-emoji">{emoji}</span>
+                              {data.count > 1 && <span className="msg-reaction-count">{data.count}</span>}
                             </div>
                           );
                         })}
                       </div>
                     )}
 
-                    {/* Timestamp */}
+                    {/* Timestamp & Status */}
                     <div className="msg-message-time">
                       {new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                       {isSent && (
-                        <span style={{ marginLeft: 3, display: "inline-flex", verticalAlign: "middle" }}>
-                          <svg width="14" height="10" viewBox="0 0 16 11" fill="none" style={{ color: "#006BFF" }}>
-                            <path d="M11.071 0.929L4.5 7.5L1.929 4.929" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                            <path d="M14.071 0.929L7.5 7.5L6.5 6.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                          </svg>
+                        <span className={`msg-status-indicator ${msg.status || "sent"}`} style={{ marginLeft: 4, display: "inline-flex", verticalAlign: "middle" }}>
+                          {msg.status === "seen" ? (
+                            <svg width="15" height="11" viewBox="0 0 16 11" fill="none" style={{ color: "#006BFF" }}>
+                              <path d="M11.071 0.929L4.5 7.5L1.929 4.929" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                              <path d="M14.071 0.929L7.5 7.5L6.5 6.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          ) : msg.status === "delivered" ? (
+                            <svg width="15" height="11" viewBox="0 0 16 11" fill="none" style={{ color: "#94a3b8" }}>
+                              <path d="M11.071 0.929L4.5 7.5L1.929 4.929" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                              <path d="M14.071 0.929L7.5 7.5L6.5 6.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          ) : (
+                            <svg width="11" height="10" viewBox="0 0 16 11" fill="none" style={{ color: "#94a3b8" }}>
+                              <path d="M11.071 0.929L4.5 7.5L1.929 4.929" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          )}
                         </span>
                       )}
                     </div>
@@ -359,7 +446,7 @@ export default function ChatWindow({
         <MembersModal members={currentMembers} currentUserId={currentUserId} isCurrentUserAdmin={isCurrentUserAdmin} isTeamChat={selectedConversation.type === "team"} onClose={() => setShowMembersModal(false)} />
       )}
       {showAddMemberModal && (
-        <AddMemberModal orgUsers={orgUsers} currentMembers={currentMembers} onClose={() => setShowAddMemberModal(false)} onAdd={() => {}} />
+        <AddMemberModal orgUsers={orgUsers} currentMembers={currentMembers} onClose={() => setShowAddMemberModal(false)} onAdd={() => { }} />
       )}
       {showRenameModal && (
         <RenameGroupModal currentName={selectedConversation.name} onClose={() => setShowRenameModal(false)} onRename={() => setShowRenameModal(false)} />
@@ -372,6 +459,61 @@ export default function ChatWindow({
       )}
       {showPreview && previewUrl && (
         <DocumentViewerModal url={previewUrl} fileName={previewFileName || "Attachment"} onClose={() => { setShowPreview(false); setPreviewUrl(""); setPreviewFileName(""); }} />
+      )}
+      {/* Custom Context Menu */}
+      {contextMenu && (
+        <div className="msg-context-menu" style={{ position: "fixed", top: contextMenu.y, left: contextMenu.x, zIndex: 1000 }} onClick={(e) => e.stopPropagation()}>
+          {(() => {
+            const msg = messages.find(m => m.id === contextMenu.msgId);
+            if (!msg) return null;
+            const isMe = msg.sender_user_id === currentUserId;
+            const canEdit = isMe && (Date.now() - new Date(msg.created_at).getTime()) < 2 * 60 * 1000;
+            const canDeleteForEveryone = isMe && msg.status !== "seen";
+
+            return (
+              <>
+                <button className="msg-context-item" onClick={() => { setReplyingTo({ id: msg.id, content: msg.content, sender_name: isMe ? "You" : getSenderName(msg.sender_user_id) }); setContextMenu(null); }}>
+                  <Reply size={14} /> Reply
+                </button>
+                <button className="msg-context-item" onClick={() => {
+                  navigator.clipboard.writeText(msg.content || "");
+                  setCopyFeedbackId(msg.id);
+                  setTimeout(() => setCopyFeedbackId(null), 2000);
+                  setTimeout(() => setContextMenu(null), 300);
+                }}>
+                  {copyFeedbackId === msg.id ? (
+                    <><Check size={14} color="#22c55e" /> Copied!</>
+                  ) : (
+                    <><Copy size={14} /> Copy Message</>
+                  )}
+                </button>
+                <button className="msg-context-item" onClick={() => { console.log("Forward", msg.id); setContextMenu(null); }}>
+                  <Forward size={14} /> Forward
+                </button>
+                {canEdit && (
+                  <button className="msg-context-item" onClick={() => { console.log("Edit", msg.id); setContextMenu(null); }}>
+                    <Edit2 size={14} /> Edit
+                  </button>
+                )}
+                <button className="msg-context-item" onClick={() => { onPinMessage(msg.id); setContextMenu(null); }}>
+                  <Pin size={14} /> {msg.is_pinned ? "Unpin" : "Pin"}
+                </button>
+                <button className="msg-context-item" onClick={() => { console.log("Select", msg.id); setContextMenu(null); }}>
+                  <CheckSquare size={14} /> Select
+                </button>
+                <div className="msg-context-divider" />
+                <button className="msg-context-item danger" onClick={() => { onDeleteForMe(msg.id); setContextMenu(null); }}>
+                  <Trash2 size={14} /> Delete for me
+                </button>
+                {canDeleteForEveryone && (
+                  <button className="msg-context-item danger" onClick={() => { onDeleteForEveryone(msg.id); setContextMenu(null); }}>
+                    <Trash2 size={14} /> Delete for everyone
+                  </button>
+                )}
+              </>
+            );
+          })()}
+        </div>
       )}
     </>
   );

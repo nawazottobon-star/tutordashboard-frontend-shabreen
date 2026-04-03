@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
 import { useLocation } from 'wouter';
+import { cn } from "@/lib/utils";
 import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -77,6 +78,7 @@ type EnrollmentRow = {
   userId: string;
   fullName: string;
   email: string;
+  batchNo?: number;
 };
 
 
@@ -90,6 +92,7 @@ type ProgressRow = {
   completedModules: number;
   totalModules: number;
   percent: number;
+  batchNo?: number;
 };
 
 enum LearnerStatus {
@@ -266,7 +269,7 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
     handleLogout,
   } = useTutorDashboard();
   const { toast } = useToast();
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
 
   const [selectedLearnerId, setSelectedLearnerId] = useState<string | null>(null);
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
@@ -290,9 +293,24 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
   // --- Friction Radar State ---
   const [alertViewMode, setAlertViewMode] = useState<'all' | 'radar'>('all');
+  const [selectedBatch, setSelectedBatch] = useState<string>('all');
+  const lastSyncedCohortRef = useRef<string | null>(null);
+  const [leaderboardMode, setLeaderboardMode] = useState<'individual' | 'batch'>('individual');
   const lastEnrollmentsRef = useRef<EnrollmentRow[] | null>(null);
   const lastProgressRef = useRef<{ learners: ProgressRow[]; totalModules: number } | null>(null);
   const lastActivityRef = useRef<{ learners: ActivityLearner[]; summary: ActivitySummary } | null>(null);
+
+  // --- Submissions / Proposals Query ---
+  const { data: submissionsData, isLoading: submissionsLoading } = useQuery({
+    queryKey: ["/api/course-submissions/me"],
+    queryFn: async () => {
+      const res = await apiRequest("GET", "/api/course-submissions/me", undefined, { headers });
+      return res.json();
+    },
+    enabled: !!session,
+  });
+
+  const submissions = submissionsData?.submissions ?? [];
 
 
   const {
@@ -558,6 +576,68 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
   const totalFrictionLearners = useMemo(() => {
     return FRICTION_CATEGORIES.reduce((sum, c) => sum + frictionGroups[c.key].length, 0);
   }, [frictionGroups]);
+
+  const availableBatches = useMemo(() => {
+    const batches = new Set<number>();
+    allLearners.forEach(l => {
+      if (l.batchNo !== undefined && l.batchNo !== null && l.batchNo !== 0) {
+        batches.add(l.batchNo);
+      }
+    });
+    return Array.from(batches).sort((a, b) => a - b);
+  }, [allLearners]);
+
+  const leaderboardData = useMemo(() => {
+    if (leaderboardMode === 'individual') {
+      // For individual mode, always show all learners in the cohort regardless of current batch filter
+      return allLearners.map(l => ({
+          ...l,
+          points: l.completedModules * 10 
+      })).sort((a, b) => b.percent - a.percent);
+    } else {
+      const batchMap = new Map<number, { batchNo: number; totalProgress: number; count: number; engagedCount: number }>();
+      
+      allLearners.forEach(l => {
+        if (!l.batchNo) return;
+        const entry = batchMap.get(l.batchNo) || { batchNo: l.batchNo, totalProgress: 0, count: 0, engagedCount: 0 };
+        entry.totalProgress += l.percent;
+        entry.count += 1;
+        if (l.percent > 70) entry.engagedCount += 1;
+        batchMap.set(l.batchNo, entry);
+      });
+      
+      return Array.from(batchMap.values()).map(b => ({
+        ...b,
+        avgProgress: Math.round(b.totalProgress / b.count),
+        engagementScore: Math.round((b.engagedCount / b.count) * 100)
+      })).sort((a, b) => b.avgProgress - a.avgProgress);
+    }
+  }, [allLearners, leaderboardMode, selectedBatch]);
+
+  // --- Batch Synchronization Logic ---
+  // Detect cohort changes and auto-select the first available batch.
+  useEffect(() => {
+    if (selectedFormat === 'cohort') {
+      // 1. Detect Cohort Change & Reset Selection
+      if (selectedCohortId !== lastSyncedCohortRef.current) {
+        setSelectedBatch('loading');
+        lastSyncedCohortRef.current = selectedCohortId;
+        return; // Wait for the fetch to resolve availableBatches
+      }
+
+      // 2. Once data is ready, pick the FIRST numerical batch
+      if (!progressFetching && selectedBatch === 'loading') {
+        if (availableBatches.length > 0) {
+          setSelectedBatch(availableBatches[0].toString());
+        } else {
+          setSelectedBatch('all'); // Fallback if no specific batches exist
+        }
+      }
+    } else {
+      // Default for non-cohort formats
+      if (selectedBatch !== 'all') setSelectedBatch('all');
+    }
+  }, [selectedCohortId, availableBatches, progressFetching, selectedFormat, selectedBatch]);
 
   const {
     data: historyResponse,
@@ -1131,19 +1211,80 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
               </motion.div>
             ))}
 
-            {/* Empty Context Card - Just for Visual Balance & Creativity */}
+            {/* My Proposals & New Course Section */}
             <motion.div 
-              initial={{ opacity: 0, scale: 0.9 }}
+              initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: courses.length * 0.1 }}
-              className="bg-slate-50/50 border-2 border-dashed border-slate-200 rounded-[32px] p-8 flex flex-col items-center justify-center text-center opacity-70 hover:opacity-100 transition-opacity cursor-pointer group"
-              onClick={() => setLocation('/tutors/submit-course')}
+              className="bg-white border border-slate-200 rounded-[32px] p-8 flex flex-col relative overflow-hidden group shadow-sm"
             >
-              <div className="w-12 h-12 rounded-full border-2 border-slate-300 flex items-center justify-center mb-4 group-hover:bg-slate-900 group-hover:border-slate-900 group-hover:text-white transition-all">
-                <Plus className="w-5 h-5" />
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-inner">
+                    <ClipboardList className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-black text-[#1A1A2E] leading-none mb-1">My Proposals</h3>
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Architect your curriculum</p>
+                  </div>
+                </div>
+                <Button 
+                  onClick={() => setLocation('/tutors/submit-course')}
+                  className="bg-slate-900 border-none text-white text-[10px] font-black py-1.5 px-4 rounded-xl uppercase tracking-widest hover:bg-black transition-all shadow-lg shadow-slate-200"
+                >
+                  <Plus className="w-3 h-3 mr-2" /> New Course
+                </Button>
               </div>
-              <p className="text-slate-600 font-bold mb-1">My Proposals & New Course</p>
-              <p className="text-slate-400 text-xs">Track your drafts or architect something new</p>
+
+              {/* Proposals List */}
+              <div className="flex-1 space-y-3 max-h-[320px] overflow-y-auto custom-scrollbar pr-2">
+                {submissionsLoading ? (
+                  <div className="py-12 flex flex-col items-center justify-center gap-3 opacity-20">
+                    <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
+                    <p className="text-[10px] font-black uppercase tracking-widest text-[#006BFF]">Syncing Proposals...</p>
+                  </div>
+                ) : submissions.length === 0 ? (
+                  <div className="py-12 border-2 border-dashed border-slate-100 rounded-[24px] flex flex-col items-center justify-center text-center px-6">
+                    <p className="text-slate-400 text-xs font-bold leading-relaxed">No proposals yet. Start architecting your first blueprint!</p>
+                  </div>
+                ) : (
+                  submissions.map((sub: any) => (
+                    <div 
+                      key={sub.submissionId}
+                      className="group/item flex items-center justify-between p-4 bg-slate-50/50 hover:bg-white border border-slate-100 hover:border-blue-200 rounded-2xl transition-all cursor-pointer shadow-sm hover:shadow-md"
+                      onClick={() => setLocation('/tutors/submit-course')}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className={`w-2 h-2 rounded-full shrink-0 ${
+                          sub.status === 'accepted' ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]' : 
+                          sub.status === 'pending_review' ? 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.4)]' : 
+                          'bg-[#006BFF] animate-pulse shadow-[0_0_8px_rgba(0,107,255,0.4)]'
+                        }`} />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                             <p className="text-xs font-black text-[#1A1A2E] truncate">{sub.courseName}</p>
+                             <Badge variant="outline" className={cn(
+                               "text-[8px] px-1.5 py-0 border-none uppercase font-black tracking-widest",
+                               sub.status === 'accepted' ? 'bg-green-50 text-green-600' : 
+                               sub.status === 'pending_review' ? 'bg-amber-50 text-amber-600' : 
+                               'bg-blue-50 text-[#006BFF]'
+                             )}>
+                               {sub.status.replace('_', ' ')}
+                             </Badge>
+                          </div>
+                          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
+                            Created on {new Date(sub.createdAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-slate-300 group-hover/item:text-blue-600 group-hover/item:translate-x-1 transition-all shrink-0" />
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* Footer Gradient Hook */}
+              <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white to-transparent pointer-events-none" />
             </motion.div>
           </div>
         </div>
@@ -1394,16 +1535,44 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
             >
               <Home className="w-3.5 h-3.5" /> Hub
             </button>
+            <Select value={selectedCourseId || ''} onValueChange={handleCourseSelect}>
+              <SelectTrigger className="bg-transparent border-none p-0 h-auto font-black text-[#1A1A2E] uppercase tracking-widest text-[10px] focus:ring-0 w-auto">
+                <SelectValue placeholder="Select Course" />
+              </SelectTrigger>
+              <SelectContent>
+                {courses.map(c => (
+                  <SelectItem key={c.courseId} value={c.courseId}>{c.title}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
             <span className="text-slate-200 shrink-0 mx-1">/</span>
-            <span className="text-[#1A1A2E]">{selectedCourseTitle}</span>
-            <span className="text-slate-200 shrink-0 mx-1">/</span>
-            <span className="text-[#006BFF]">{formatLabel}</span>
-            {selectedFormat === "cohort" ? (
+            <Select value={selectedFormat} onValueChange={(v) => handleFormatSelect(v as DeliveryFormat)}>
+              <SelectTrigger className="bg-transparent border-none p-0 h-auto font-black text-slate-500 uppercase tracking-widest text-[10px] focus:ring-0 w-auto">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="cohort">Cohorts</SelectItem>
+                <SelectItem value="ondemand">On-Demand</SelectItem>
+                <SelectItem value="workshop">Workshops</SelectItem>
+              </SelectContent>
+            </Select>
+
+            {selectedFormat === "cohort" && (
               <>
                 <span className="text-slate-200 shrink-0 mx-1">/</span>
-                <span className="text-[#006BFF]">{selectedCohortName}</span>
+                <Select value={selectedCohortId || ''} onValueChange={handleCohortSelect}>
+                  <SelectTrigger className="bg-transparent border-none p-0 h-auto font-black text-[#006BFF] uppercase tracking-widest text-[10px] focus:ring-0 w-auto min-w-[120px]">
+                    <SelectValue placeholder="Select Cohort" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {cohorts.map(c => (
+                      <SelectItem key={c.cohortId} value={c.cohortId}>{c.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </>
-            ) : null}
+            )}
           </div>
         </motion.div>
       </div>
@@ -1425,9 +1594,9 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
           <section id="overview" className="mb-0">
             {/* Two-Column Hero Section */}
             <div className="bg-white rounded-[32px] p-10 shadow-xl shadow-blue-500/5 mb-8 border border-slate-100/50">
-              <div className="flex flex-col lg:flex-row gap-12 items-center lg:items-start">
+              <div className="flex flex-col lg:flex-row gap-16 items-center lg:items-start">
                 {/* LEFT COLUMN - Welcome Content (40%) */}
-                <div className="flex-none lg:w-[420px] space-y-6">
+                <div className="flex-none lg:w-[500px] space-y-6">
                   {/* Label */}
                   <p className="text-[10px] font-black uppercase tracking-[2px] text-[#006BFF]">
                     TUTOR COMMAND CENTER
@@ -1445,63 +1614,94 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                   </div>
 
                   {/* Controls Row */}
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                    <div className="w-full sm:w-auto min-w-[280px] border-2 border-slate-100 bg-slate-50 text-[#1A1A2E] rounded-xl px-4 py-4 text-sm font-semibold">
-                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Course</p>
-                      <p className="mt-1 text-sm font-semibold text-[#1A1A2E]">
-                        {selectedCourseTitle}
-                      </p>
+                  <div className="flex flex-wrap items-center gap-4">
+                    {/* Course Selection + Submit Hub */}
+                    <div className="flex items-center gap-2 p-1.5 bg-slate-100/50 rounded-2xl border border-slate-200/40 backdrop-blur-sm shadow-inner group">
+                      <div className="min-w-[200px] bg-white rounded-xl px-4 py-2 text-sm font-semibold shadow-sm border border-slate-200/20">
+                        <Select value={selectedCourseId || ''} onValueChange={handleCourseSelect}>
+                          <SelectTrigger className="bg-transparent border-none p-0 h-auto font-black text-[#1A1A2E] focus:ring-0 text-[13px]">
+                            <SelectValue placeholder="Select Course" />
+                          </SelectTrigger>
+                          <SelectContent className="rounded-2xl border-slate-100 shadow-2xl">
+                            {courses.map(c => (
+                              <SelectItem key={c.courseId} value={c.courseId} className="font-bold">{c.title}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      
+                      <Button
+                        onClick={() => setLocation('/tutors/submit-course')}
+                        className="bg-[#006BFF] hover:bg-[#0052CC] text-white font-black uppercase tracking-widest text-[9px] rounded-xl px-4 h-10 flex items-center gap-2 shadow-lg shadow-[#006BFF]/20 transition-all active:scale-95"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        New Course
+                      </Button>
                     </div>
 
-                    <Button
-                      onClick={() => setLocation('/tutors/submit-course')}
-                      className="bg-[#006BFF] hover:bg-[#0052CC] text-white font-black uppercase tracking-widest text-[10px] rounded-xl px-8 flex items-center gap-2 h-14 shadow-lg shadow-[#006BFF]/20 transition-all"
-                    >
-                      <Plus className="w-4 h-4" />
-                      Submit New Course
-                    </Button>
-
-                    <Button
-                      variant="outline"
-                      onClick={() => setLocation('/tutors/command-center/onboarding')}
-                      className="text-xs font-black uppercase tracking-widest px-6 h-14 rounded-xl border-slate-200"
-                    >
-                      Student Onboarding
-                    </Button>
-
-                    {selectedFormat === "cohort" ? (
-                      <Button
-                        variant="outline"
-                        onClick={() => setLocation('/tutors/command-center/members')}
-                        className="text-xs font-black uppercase tracking-widest px-6 h-14 rounded-xl border-slate-200"
+                    {/* Navigation Hub - Separate Buttons */}
+                    <div className="flex items-center gap-2">
+                      {[
+                        { id: 'overview', label: 'Overview', icon: Home, path: '/tutors/command-center' },
+                        { id: 'onboarding', label: 'Onboarding', icon: Activity, path: '/tutors/command-center/onboarding' },
+                        ...(selectedFormat === 'cohort' ? [{ id: 'members', label: 'Members', icon: Users, path: '/tutors/command-center/members' }] : []),
+                        { id: 'leaderboard', label: 'Leaderboard', icon: TrendingUp, path: '#leaderboard' },
+                      ].map((item) => {
+                        const isActive = item.path.startsWith('#') 
+                          ? false // Section jump
+                          : location === item.path;
+                        
+                        return (
+                          <button
+                            key={item.id}
+                            onClick={() => {
+                              if (item.path.startsWith('#')) {
+                                document.getElementById('leaderboard')?.scrollIntoView({ behavior: 'smooth' });
+                              } else {
+                                setLocation(item.path);
+                              }
+                            }}
+                            className={`relative group flex items-center gap-2.5 px-6 h-12 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all duration-300 ${
+                              isActive ? 'text-[#006BFF]' : 'text-slate-400 hover:text-slate-600'
+                            }`}
+                          >
+                            <item.icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#006BFF]' : 'text-slate-400 group-hover:text-slate-600'}`} />
+                            {item.label}
+                            {isActive && (
+                              <motion.div
+                                layoutId="navIndicatorPill"
+                                className="absolute inset-0 bg-white shadow-[0_8px_20px_-6px_rgba(0,107,255,0.15)] border border-slate-200/60 rounded-2xl -z-10"
+                                transition={{ type: 'spring', bounce: 0.15, duration: 0.6 }}
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                      
+                      {/* Logout - Distinct Button */}
+                      <button
+                        onClick={handleLogout}
+                        className="ml-4 px-6 h-12 rounded-2xl text-rose-600 text-[10px] font-black uppercase tracking-widest hover:bg-rose-50 transition-all active:scale-95"
                       >
-                        Cohort Members
-                      </Button>
-                    ) : null}
-
-                    <Button
-                      variant="ghost"
-                      className="text-rose-600 text-xs font-black uppercase tracking-widest hover:text-rose-500 hover:bg-rose-50 px-4 h-14 rounded-xl"
-                      onClick={handleLogout}
-                    >
-                      Logout
-                    </Button>
+                        Logout
+                      </button>
+                    </div>
                   </div>
-
-                  {/* Info Text */}
-                  {courses.length > 0 && selectedCourseId && (
-                    <p className="text-[13px] text-[#9CA3AF]">
-                      Showing data for{' '}
-                      <span className="font-medium text-[#6B7280]">
-                        {courses.find((c) => c.courseId === selectedCourseId)?.title ?? 'your course'}
-                      </span>
-                    </p>
-                  )}
-                </div>
+                    
+                    {/* Info Text moved inside column to free up flex space */}
+                    {courses.length > 0 && selectedCourseId && (
+                      <p className="text-[11px] text-[#9CA3AF] mt-8 pt-6 border-t border-slate-100/50">
+                        Showing data for{' '}
+                        <span className="font-bold text-[#4B5563]">
+                          {courses.find((c) => c.courseId === selectedCourseId)?.title ?? 'your course'}
+                        </span>
+                      </p>
+                    )}
+                  </div>
 
                 {/* RIGHT COLUMN - Stats Cards (60%) */}
                 <div className="flex-1 w-full">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
                     {overviewStats.map((stat) => {
                       const IconComponent = stat.icon;
                       const isLoading = cohortsLoading || enrollmentsLoading || progressLoading || activityLoading;
@@ -1555,6 +1755,142 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                     })}
                   </div>
                 </div>
+              </div>
+
+              {/* New Leaderboard Section */}
+              <div id="leaderboard" className="mt-8 scroll-mt-10">
+                <Card className="border border-slate-100 bg-white shadow-xl shadow-blue-500/5 rounded-[24px] overflow-hidden">
+                  <CardHeader className="p-6 pb-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-2xl bg-[#006BFF]/5 flex items-center justify-center text-[#006BFF] shadow-inner">
+                          <TrendingUp className="w-6 h-6" />
+                        </div>
+                        <div>
+                          <CardTitle className="text-xl font-black text-[#1A1A2E] tracking-tight">Leaderboard</CardTitle>
+                          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">
+                            {leaderboardMode === 'individual' ? 'Global performance rankings' : 'Batch-wise competition'}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Rank Toggle - Premium Segmented Control */}
+                      <div className="relative flex bg-slate-100/50 p-1 rounded-2xl border border-slate-200/50 backdrop-blur-sm shadow-inner overflow-hidden">
+                        {['individual', 'batch'].map((mode) => (
+                          <button
+                            key={mode}
+                            onClick={() => setLeaderboardMode(mode as 'individual' | 'batch')}
+                            className={`relative z-10 px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all duration-300 ${
+                              leaderboardMode === mode ? 'text-[#006BFF]' : 'text-slate-400 hover:text-slate-600'
+                            }`}
+                          >
+                            {mode}
+                            {leaderboardMode === mode && (
+                              <motion.div
+                                layoutId="leaderboardModeIndicator"
+                                className="absolute inset-0 bg-white shadow-sm border border-slate-200/50 rounded-xl -z-10"
+                                transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
+                              />
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </CardHeader>
+                  
+                  <CardContent className="p-0">
+                    <div className="h-[400px] overflow-y-auto custom-scrollbar">
+                      {(progressFetching || selectedBatch === 'loading') ? (
+                        <div className="h-full flex flex-col items-center justify-center p-10 text-center space-y-4">
+                          <Loader2 className="w-8 h-8 text-[#006BFF] animate-spin opacity-20" />
+                          <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px] animate-pulse">Syncing leaderboard data...</p>
+                        </div>
+                      ) : leaderboardData.length === 0 ? (
+                        <div className="h-full flex flex-col items-center justify-center p-10 text-center">
+                          <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4 text-slate-300">
+                             <Filter className="w-8 h-8" />
+                          </div>
+                          <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">No leaderboard data available for selected cohort/batch</p>
+                        </div>
+                      ) : (
+                        <Table>
+                          <TableHeader className="sticky top-0 bg-white z-10">
+                            <TableRow className="bg-slate-50 border-b border-slate-100 h-10">
+                              <TableHead className="w-16 text-center text-[9px] font-black uppercase tracking-widest">Rank</TableHead>
+                              <TableHead className="text-[9px] font-black uppercase tracking-widest">
+                                {leaderboardMode === 'individual' ? 'Student Name' : 'Batch Name'}
+                              </TableHead>
+                              <TableHead className="text-[9px] font-black uppercase tracking-widest">
+                                {leaderboardMode === 'individual' ? 'Batch' : 'Total Students'}
+                              </TableHead>
+                              <TableHead className="text-center text-[9px] font-black uppercase tracking-widest">
+                                {leaderboardMode === 'individual' ? 'Progress %' : 'Avg Progress %'}
+                              </TableHead>
+                              <TableHead className="text-right pr-6 text-[9px] font-black uppercase tracking-widest">
+                                {leaderboardMode === 'individual' ? 'Points' : 'Engagement Score'}
+                              </TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {leaderboardData.map((item: any, idx: number) => {
+                              const rank = idx + 1;
+                              const isTop3 = rank <= 3;
+                              const rankColors = {
+                                 1: 'bg-amber-100 text-amber-700 ring-amber-200',
+                                 2: 'bg-slate-100 text-slate-700 ring-slate-200',
+                                 3: 'bg-orange-100 text-orange-700 ring-orange-200',
+                              };
+                              
+                              return (
+                                <TableRow key={idx} className="group hover:bg-blue-50/30 border-b border-slate-50 h-14 transition-colors">
+                                  <TableCell className="text-center">
+                                    <div className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-[11px] font-black ${isTop3 ? rankColors[rank as keyof typeof rankColors] : 'text-slate-400'}`}>
+                                      {rank}
+                                    </div>
+                                  </TableCell>
+                                  <TableCell>
+                                    <div className="font-bold text-[#1A1A2E] text-[13px]">
+                                       {leaderboardMode === 'individual' ? item.fullName : `Batch ${item.batchNo}`}
+                                    </div>
+                                    {leaderboardMode === 'individual' && (
+                                       <div className="text-[10px] text-slate-400 font-medium truncate max-w-[150px]">{item.email}</div>
+                                    )}
+                                  </TableCell>
+                                  <TableCell className="text-[11px] font-bold text-slate-500 uppercase tracking-tight">
+                                    {leaderboardMode === 'individual' ? `Batch ${item.batchNo || '-'}` : `${item.count} Learners`}
+                                  </TableCell>
+                                  <TableCell className="text-center">
+                                    <div className="flex flex-col items-center gap-1">
+                                       <span className="text-[13px] font-black text-[#006BFF]">
+                                          {leaderboardMode === 'individual' ? item.percent : item.avgProgress}%
+                                       </span>
+                                       <div className="w-16 h-1 rounded-full bg-slate-100 overflow-hidden">
+                                          <div 
+                                            className="h-full bg-[#006BFF] rounded-full" 
+                                            style={{ width: `${leaderboardMode === 'individual' ? item.percent : item.avgProgress}%` }}
+                                          />
+                                       </div>
+                                    </div>
+                                  </TableCell>
+                                  <TableCell className="text-right pr-6">
+                                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-50 group-hover:bg-white border border-slate-100 transition-colors shadow-sm">
+                                      <span className="text-[12px] font-black text-[#1A1A2E]">
+                                        {leaderboardMode === 'individual' ? item.points : item.engagementScore}
+                                      </span>
+                                      <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest opacity-60">
+                                        {leaderboardMode === 'individual' ? 'Pts' : 'Score'}
+                                      </span>
+                                    </div>
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            })}
+                          </TableBody>
+                        </Table>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
             </div>
           </section>
