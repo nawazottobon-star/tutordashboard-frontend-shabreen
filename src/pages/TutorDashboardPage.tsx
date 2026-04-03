@@ -1571,6 +1571,17 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                       Student Onboarding
                     </Button>
 
+                    {selectedFormat === 'cohort' && (
+                      <Button
+                        variant="outline"
+                        onClick={() => setLocation('/tutors/command-center/members')}
+                        className="text-xs font-black uppercase tracking-widest px-6 h-14 rounded-xl border-slate-200 flex items-center gap-2"
+                      >
+                        <Users className="w-4 h-4" />
+                        Cohort Members
+                      </Button>
+                    )}
+
                         <Button
                           variant="ghost"
                           className="text-rose-600 text-[9px] font-black uppercase tracking-widest hover:text-rose-500 hover:bg-rose-50 px-4 h-12 rounded-xl"
