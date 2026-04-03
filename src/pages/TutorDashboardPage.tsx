@@ -1593,7 +1593,6 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                       </span>
                     </p>
                   )}
-                </div>
 
                 {/* RIGHT COLUMN - Stats Cards (60%) */}
                 <div className="flex-1 w-full">
