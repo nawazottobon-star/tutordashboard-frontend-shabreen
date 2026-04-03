@@ -1,14 +1,21 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Module, SubModule, ContentBlock, Asset, QuizQuestion } from '../components/content-management/types';
 import { INITIAL_MODULES } from '../components/content-management/mockData';
 
 const generateId = () => Math.random().toString(36).substring(2, 9);
 
-export const useCourseBuilder = (complexity: string) => {
+export const useCourseBuilder = (complexity: string, initialModules?: Module[]) => {
   const expectedModuleCount = complexity === 'advanced' ? 6 : 3;
 
-  const [modules, setModules] = useState<Module[]>(INITIAL_MODULES);
+  const [modules, setModules] = useState<Module[]>(initialModules || INITIAL_MODULES);
   const [activeSubModuleId, setActiveSubModuleId] = useState<string | null>(null);
+
+  // Sync with initialModules when they are loaded asynchronously
+  useEffect(() => {
+    if (initialModules) {
+      setModules(initialModules);
+    }
+  }, [initialModules]);
 
   const activeSubModule = modules.flatMap(m => m.subModules).find(s => s.id === activeSubModuleId) || null;
   const activeModule = modules.find(m => m.subModules.some(s => s.id === activeSubModuleId)) || null;
@@ -127,11 +134,11 @@ export const useCourseBuilder = (complexity: string) => {
     })));
   };
 
-  const linkVideoToSubModule = (asset: Asset) => {
+  const linkVideoToSubModule = (asset: Asset | null) => {
     if (!activeSubModuleId) return;
     setModules(prev => prev.map(m => ({
       ...m,
-      subModules: m.subModules.map(s => s.id === activeSubModuleId ? { ...s, videoAssetId: asset.id } : s)
+      subModules: m.subModules.map(s => s.id === activeSubModuleId ? { ...s, videoAssetId: asset?.id || undefined } : s)
     })));
   };
 
@@ -187,11 +194,11 @@ export const useCourseBuilder = (complexity: string) => {
     })));
   };
 
-  const linkSlidesToSubModule = (asset: Asset) => {
+  const linkSlidesToSubModule = (asset: Asset | null) => {
     if (!activeSubModuleId) return;
     setModules(prev => prev.map(m => ({
       ...m,
-      subModules: m.subModules.map(s => s.id === activeSubModuleId ? { ...s, slidesAssetId: asset.id } : s)
+      subModules: m.subModules.map(s => s.id === activeSubModuleId ? { ...s, slidesAssetId: asset?.id || undefined } : s)
     })));
   };
 

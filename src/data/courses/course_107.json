@@ -1,0 +1,21 @@
+{
+  "id": "course_107",
+  "title": "Product Management 101",
+  "tutor": "Bob Miller",
+  "category": "Business",
+  "description": "Learn the PM lifecycle, from ideation and user research to product launch.",
+  "complexity": "advanced",
+  "mode": "workshop",
+  "phase": "approved",
+  "expectedModules": 5,
+  "assets": [
+    { "id": "107_v1", "title": "PM Lifecycle Overview", "size": "60MB", "type": "video", "url": "https://www.w3schools.com/html/mov_bbb.mp4", "source": "tutor", "uploadedBy": "Bob Miller", "createdAt": "2026-04-01T10:00:00Z" }
+  ],
+  "modules": [
+    {
+      "id": "m1",
+      "title": "MODULE 1: THE PM MINDSET",
+      "subModules": []
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "course_106",
+  "title": "Machine Learning Fundamentals",
+  "tutor": "Alice Wang",
+  "category": "AI",
+  "description": "Deep dive into regression, classification, and neural network basics.",
+  "complexity": "advanced",
+  "mode": "on-demand",
+  "phase": "waiting_approval",
+  "expectedModules": 8,
+  "assets": [
+    { "id": "106_v1", "title": "Linear Regression Explained", "size": "150MB", "type": "video", "url": "https://www.w3schools.com/html/mov_bbb.mp4", "source": "tutor", "uploadedBy": "Alice Wang", "createdAt": "2026-03-31T09:00:00Z" }
+  ],
+  "modules": [
+    {
+      "id": "m1",
+      "title": "MODULE 0: INTRO TO AI",
+      "subModules": []
+    }
+  ]
+}

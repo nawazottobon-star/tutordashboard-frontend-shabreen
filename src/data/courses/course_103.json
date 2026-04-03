@@ -1,0 +1,25 @@
+{
+  "id": "course_103",
+  "title": "Cloud Architecture Workshop",
+  "tutor": "Alice Wang",
+  "category": "DevOps",
+  "description": "Hands on live session building highly available infrastructure on AWS.",
+  "complexity": "advanced",
+  "mode": "workshop",
+  "phase": "waiting_approval",
+  "expectedModules": 5,
+  "assets": [
+    { "id": "103_v1", "title": "AWS Architecture Intro", "size": "120MB", "type": "video", "url": "https://www.w3schools.com/html/mov_bbb.mp4", "source": "tutor", "uploadedBy": "Alice Wang", "createdAt": "2026-03-25T10:00:00Z" },
+    { "id": "103_d1", "title": "Deployment Diagram PDF", "size": "4.2MB", "type": "document", "url": "https://www.learningcontainer.com/wp-content/uploads/2019/09/sample-pdf-file.pdf", "source": "tutor", "uploadedBy": "Alice Wang", "createdAt": "2026-03-26T12:00:00Z" }
+  ],
+  "modules": [
+    {
+      "id": "m1",
+      "title": "SECTION 1: DISCOVERING AWS",
+      "subModules": [
+        { "id": "s1", "title": "VPC & Subnets", "type": "learning", "content": [] },
+        { "id": "s2", "title": "EC2 Essentials", "type": "learning", "content": [] }
+      ]
+    }
+  ]
+}

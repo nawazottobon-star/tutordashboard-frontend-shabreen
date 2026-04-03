@@ -1,0 +1,25 @@
+{
+  "id": "course_105",
+  "title": "Figma for Complete Beginners",
+  "tutor": "John Smith",
+  "category": "Design Systems",
+  "description": "Walkthrough of auto-layout, components, and basic prototyping in Figma.",
+  "complexity": "simple",
+  "mode": "on-demand",
+  "phase": "to_view",
+  "expectedModules": 4,
+  "assets": [
+    { "id": "105_v1", "title": "Figma Interface Walkthrough", "size": "5MB", "type": "video", "url": "https://www.w3schools.com/html/mov_bbb.mp4", "source": "tutor", "uploadedBy": "John Smith", "createdAt": "2026-03-29T10:00:00Z" },
+    { "id": "105_img_1", "title": "Auto Layout Diagram", "size": "1.2MB", "type": "image", "url": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=2015&auto=format&fit=crop", "source": "cm", "uploadedBy": "Admin Alex", "createdAt": "2024-03-21T09:30:00Z" }
+  ],
+  "modules": [
+    {
+      "id": "m1",
+      "title": "INTRO TO FIGMA",
+      "subModules": [
+        { "id": "s1", "title": "Layers & Pages", "type": "learning", "content": [] },
+        { "id": "s2", "title": "Shapes & Frames", "type": "learning", "content": [] }
+      ]
+    }
+  ]
+}

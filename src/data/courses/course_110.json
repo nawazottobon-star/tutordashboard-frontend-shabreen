@@ -1,0 +1,15 @@
+{
+  "id": "course_110",
+  "title": "Digital Marketing Strategy",
+  "tutor": "Bob Miller",
+  "category": "Marketing",
+  "description": "Learn the essentials of SEO, SEM, content marketing, and social media engagement.",
+  "complexity": "simple",
+  "mode": "on-demand",
+  "phase": "to_view",
+  "expectedModules": 4,
+  "assets": [
+    { "id": "110_v1", "title": "Marketing Overview", "size": "45MB", "type": "video", "url": "https://www.w3schools.com/html/mov_bbb.mp4", "source": "tutor", "uploadedBy": "Bob Miller", "createdAt": "2026-04-03T11:00:00Z" }
+  ],
+  "modules": []
+}

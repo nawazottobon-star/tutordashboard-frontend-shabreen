@@ -1,0 +1,41 @@
+{
+  "id": "course_102",
+  "title": "Intro to UI/UX Principles",
+  "tutor": "John Smith",
+  "category": "Design Systems",
+  "description": "Learn color theory, grid layouts, and accessibility basics for digital products.",
+  "complexity": "simple",
+  "mode": "on-demand",
+  "phase": "to_view",
+  "expectedModules": 3,
+  "assets": [
+    { "id": "102_v1", "title": "Design Principles v1", "size": "30MB", "type": "video", "url": "https://www.w3schools.com/html/mov_bbb.mp4", "source": "tutor", "uploadedBy": "John Smith", "createdAt": "2026-03-22T08:30:00Z" },
+    { "id": "102_d1", "title": "Accessibility Checklist PDF", "size": "0.8MB", "type": "document", "url": "https://www.learningcontainer.com/wp-content/uploads/2019/09/sample-pdf-file.pdf", "source": "tutor", "uploadedBy": "John Smith", "createdAt": "2026-03-23T11:15:00Z" },
+    { "id": "102_img_1", "title": "Color Theory Map.png", "size": "1.5MB", "type": "image", "url": "https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=2070&auto=format&fit=crop", "source": "cm", "uploadedBy": "Admin Alex", "createdAt": "2026-03-24T14:45:00Z" }
+  ],
+  "modules": [
+    {
+      "id": "m1",
+      "title": "MODULE 1: THE USER-CENTERED DESIGN",
+      "subModules": [
+        {
+          "id": "s1",
+          "title": "Introduction to UX",
+          "type": "learning",
+          "content": []
+        },
+        {
+          "id": "s2",
+          "title": "User Personas",
+          "type": "learning",
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "title": "MODULE 2: VISUAL DESIGN",
+      "subModules": []
+    }
+  ]
+}

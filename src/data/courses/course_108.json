@@ -1,0 +1,23 @@
+{
+  "id": "course_108",
+  "title": "Mobile App Dev with Flutter",
+  "tutor": "Alice Wang",
+  "category": "Software Engineering",
+  "description": "Build high-performance, natively compiled applications for mobile, web, and desktop from a single codebase.",
+  "complexity": "advanced",
+  "mode": "workshop",
+  "phase": "waiting_approval",
+  "expectedModules": 6,
+  "assets": [
+    { "id": "108_v1", "title": "Flutter Architecture Overview", "size": "110MB", "type": "video", "url": "https://www.w3schools.com/html/mov_bbb.mp4", "source": "tutor", "uploadedBy": "Alice Wang", "createdAt": "2026-04-02T10:00:00Z" }
+  ],
+  "modules": [
+    {
+      "id": "m1",
+      "title": "MODULE 1: WIDGETS BASICS",
+      "subModules": [
+        { "id": "s1", "title": "Stateless vs Stateful", "type": "learning", "content": [] }
+      ]
+    }
+  ]
+}

@@ -258,20 +258,14 @@ function SlidePlayer({ asset, viewMode = "edit" }: { asset: Asset; viewMode?: "e
   const [currentPage, setCurrentPage] = useState(1);
   const totalPages = mockSlides.length;
 
-  const isPDF = asset.url && (
-    asset.url.toLowerCase().endsWith(".pdf") ||
-    (asset.url.startsWith("blob:") && asset.title.toLowerCase().endsWith(".pdf")) ||
-    (asset.type === 'slides' && asset.title.toLowerCase().endsWith('.pdf'))
-  );
+  const url = asset.url || "";
+  const name = (asset.title || "").toLowerCase();
 
-  const isPPT = asset.url && (
-    asset.url.toLowerCase().endsWith(".ppt") ||
-    asset.url.toLowerCase().endsWith(".pptx") ||
-    (asset.url.startsWith("blob:") && (asset.title.toLowerCase().endsWith(".ppt") || asset.title.toLowerCase().endsWith(".pptx")))
-  );
+  const isPDF = url.toLowerCase().endsWith(".pdf") || name.endsWith(".pdf");
+  const isPPT = url.toLowerCase().endsWith(".ppt") || url.toLowerCase().endsWith(".pptx") || name.endsWith(".ppt") || name.endsWith(".pptx");
 
-  const isExternal = asset.url && asset.url.startsWith("http") && !asset.url.includes("localhost");
-  const isLocal = asset.url && asset.url.startsWith("blob:");
+  const isExternal = url.startsWith("http") && !url.includes("localhost");
+  const isLocal = url.startsWith("blob:");
 
   const nextSlide = () => setCurrentPage(prev => Math.min(prev + 1, totalPages));
   const prevSlide = () => setCurrentPage(prev => Math.max(prev - 1, 1));
@@ -301,7 +295,7 @@ function SlidePlayer({ asset, viewMode = "edit" }: { asset: Asset; viewMode?: "e
 
       {/* 2. Content Area */}
       <div className="flex-1 relative flex items-center justify-center bg-[#0d0d0d] overflow-hidden">
-        {!asset.url ? (
+        {!url ? (
           <div className="flex flex-col items-center justify-center gap-4 text-white/40">
             <div className="w-16 h-16 rounded-3xl bg-white/5 flex items-center justify-center animate-pulse">
               <Presentation className="w-8 h-8" />
@@ -311,22 +305,20 @@ function SlidePlayer({ asset, viewMode = "edit" }: { asset: Asset; viewMode?: "e
               <p className="text-[10px] font-medium opacity-50 tracking-tight">Syncing your local assets to the workspace...</p>
             </div>
           </div>
-        ) : (isPDF && isLocal) ? (
+        ) : isPDF ? (
           <iframe
-            key={`${asset.id}-${currentPage}`}
-            src={asset.url}
-            className="w-full h-full border-none bg-white"
-            title="Local PDF Viewer"
+            src={url}
+            className="w-full h-full border-none bg-[#525659]"
+            title="PDF Viewer"
           />
-        ) : isExternal ? (
+        ) : isPPT && isExternal ? (
           <iframe
-            key={`${asset.id}-${currentPage}`}
-            src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(asset.url)}`}
+            src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`}
             className="w-full h-full border-none bg-white"
             title="Microsoft Office Online Viewer"
           />
         ) : (
-          /* Swiper-Powered Premium PPTX Simulation */
+          /* Swiper-Powered Premium PPTX Simulation Fallback */
           <div className="w-full h-full relative bg-[#0D0D0D]">
             <SwiperSlider
               slides={mockSlides.map(s => ({
@@ -347,48 +339,50 @@ function SlidePlayer({ asset, viewMode = "edit" }: { asset: Asset; viewMode?: "e
       </div>
 
       {/* 3. Navigation Footer */}
-      <div className="h-10 bg-[#333333] flex items-center justify-between px-4 shrink-0 shadow-[0_-4px_10px_rgba(0,0,0,0.3)]">
-        {/* Left Section: Brand Icon */}
-        <div className="flex items-center">
-          <div className="w-5 h-5 text-[#B24531] flex items-center justify-center">
-            <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
-              <path d="M7 18h10V6H7v12zm0 1c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2v11c0 1.1-.9 2-2 2H7zm0-15h10v1H7V4zm0 14h10v1H7v-1z" />
-            </svg>
+      {(!isPDF && !isExternal) && (
+        <div className="h-10 bg-[#333333] flex items-center justify-between px-4 shrink-0 shadow-[0_-4px_10px_rgba(0,0,0,0.3)]">
+          {/* Left Section: Brand Icon */}
+          <div className="flex items-center">
+            <div className="w-5 h-5 text-[#B24531] flex items-center justify-center">
+              <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
+                <path d="M7 18h10V6H7v12zm0 1c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2v11c0 1.1-.9 2-2 2H7zm0-15h10v1H7V4zm0 14h10v1H7v-1z" />
+              </svg>
+            </div>
+          </div>
+
+          {/* Center Section: Controls */}
+          <div className="flex items-center gap-8">
+            <button
+              onClick={prevSlide}
+              disabled={currentPage === 1}
+              className="text-white/40 hover:text-white disabled:opacity-10 transition-all active:scale-90"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+            </button>
+
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/90 drop-shadow-sm min-w-[100px] text-center">
+              SLIDE {currentPage} OF {totalPages}
+            </span>
+
+            <button
+              onClick={nextSlide}
+              disabled={currentPage === totalPages}
+              className="text-white/40 hover:text-white disabled:opacity-10 transition-all active:scale-90"
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Right Section: Tools */}
+          <div className="flex items-center gap-3">
+            <LayoutIcon className="w-3.5 h-3.5 text-white/40 hover:text-[#B24531] cursor-pointer transition-colors" />
+            <div className="w-px h-3 bg-white/10" />
+            <div className="rotate-90">
+              <ChevronRight className="w-3.5 h-3.5 text-white/40 hover:text-[#B24531] cursor-pointer transition-colors" />
+            </div>
           </div>
         </div>
-
-        {/* Center Section: Controls */}
-        <div className="flex items-center gap-8">
-          <button
-            onClick={prevSlide}
-            disabled={currentPage === 1}
-            className="text-white/40 hover:text-white disabled:opacity-10 transition-all active:scale-90"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-          </button>
-
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/90 drop-shadow-sm min-w-[100px] text-center">
-            SLIDE {currentPage} OF {totalPages}
-          </span>
-
-          <button
-            onClick={nextSlide}
-            disabled={currentPage === totalPages}
-            className="text-white/40 hover:text-white disabled:opacity-10 transition-all active:scale-90"
-          >
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        {/* Right Section: Tools */}
-        <div className="flex items-center gap-3">
-          <LayoutIcon className="w-3.5 h-3.5 text-white/40 hover:text-[#B24531] cursor-pointer transition-colors" />
-          <div className="w-px h-3 bg-white/10" />
-          <div className="rotate-90">
-            <ChevronRight className="w-3.5 h-3.5 text-white/40 hover:text-[#B24531] cursor-pointer transition-colors" />
-          </div>
-        </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -436,6 +430,7 @@ export function CanvasWorkspace({
 }: any) {
   const { toast } = useToast();
   const [blockModes, setBlockModes] = useState<Record<string, "edit" | "preview">>({});
+  const [isPlayerActive, setIsPlayerActive] = useState(false);
   const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
   const [tempBlockTitle, setTempBlockTitle] = useState("");
 
@@ -638,25 +633,55 @@ export function CanvasWorkspace({
                   isVideoOver && "ring-4 ring-inset ring-[#B24531]"
                 )}
               >
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent z-10" />
-                <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-30 group-hover:scale-105 transition-transform duration-1000" />
-                <div className="w-20 h-20 bg-[#B24531] rounded-3xl flex items-center justify-center shadow-2xl relative z-20 cursor-pointer hover:bg-orange-500 transition-all active:scale-95">
-                  <div className="w-0 h-0 border-t-[12px] border-t-transparent border-l-[18px] border-l-white border-b-[12px] border-b-transparent ml-1" />
-                </div>
-                <div className="absolute bottom-8 left-8 z-20 space-y-2">
-                  <Badge className="bg-[#B24531]/10 text-white border-[#B24531] backdrop-blur-md font-black uppercase tracking-widest text-[10px]">VIDEO LINKED</Badge>
-                  <h3 className="text-white text-3xl font-black tracking-tight drop-shadow-lg">
-                    {allAssets.find((a: Asset) => a.id === activeSubModule.videoAssetId)?.title || "Developing Lesson..."}
-                  </h3>
-                </div>
+                {isPlayerActive ? (
+                  <div className="w-full h-full relative z-20 bg-black animate-in fade-in duration-500">
+                    <video
+                      src={allAssets.find((a: Asset) => a.id === activeSubModule.videoAssetId)?.url}
+                      controls
+                      autoPlay
+                      className="w-full h-full object-contain"
+                    />
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setIsPlayerActive(false)}
+                      className="absolute top-4 left-4 z-50 bg-black/40 hover:bg-black/60 text-white border-none rounded-full px-4 h-9 backdrop-blur-md"
+                    >
+                      <ArrowLeft className="w-4 h-4 mr-2" />
+                      Close Player
+                    </Button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent z-10" />
+                    <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-30 group-hover:scale-105 transition-transform duration-1000" />
+                    <div
+                      onClick={() => setIsPlayerActive(true)}
+                      className="w-20 h-20 bg-[#B24531] rounded-3xl flex items-center justify-center shadow-2xl relative z-20 cursor-pointer hover:bg-orange-500 transition-all active:scale-95 group-hover/player:scale-110"
+                    >
+                      <div className="w-0 h-0 border-t-[12px] border-t-transparent border-l-[18px] border-l-white border-b-[12px] border-b-transparent ml-1" />
+                    </div>
+                    <div className="absolute bottom-8 left-8 z-20 space-y-2">
+                      <Badge className="bg-[#B24531]/10 text-white border-[#B24531] backdrop-blur-md font-black uppercase tracking-widest text-[10px]">VIDEO LINKED</Badge>
+                      <h3 className="text-white text-3xl font-black tracking-tight drop-shadow-lg">
+                        {allAssets.find((a: Asset) => a.id === activeSubModule.videoAssetId)?.title || "Developing Lesson..."}
+                      </h3>
+                    </div>
+                  </>
+                )}
                 {viewMode === "edit" && (
                   <Button
-                    variant="ghost"
+                    variant="destructive"
                     size="icon"
-                    onClick={() => linkVideoToSubModule({ id: "", title: "", type: "video", size: "", url: "" } as any)}
-                    className="absolute top-6 right-6 z-20 text-white/40 hover:text-white hover:bg-white/10 rounded-xl"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      setIsPlayerActive(false);
+                      linkVideoToSubModule(null);
+                    }}
+                    className="!absolute top-4 right-4 !z-[100] no-default-hover-elevate rounded-full shadow-2xl bg-red-600 hover:bg-red-700 text-white border-2 border-white/40 hover:scale-110 active:scale-95 transition-all w-11 h-11"
                   >
-                    <XIcon className="w-5 h-5" />
+                    <Trash2 className="w-5 h-5 fill-white/10" />
                   </Button>
                 )}
               </div>
@@ -701,12 +726,16 @@ export function CanvasWorkspace({
                 />
                 {viewMode === "edit" && (
                   <Button
-                    variant="ghost"
+                    variant="destructive"
                     size="icon"
-                    onClick={() => linkSlidesToSubModule({ id: "", title: "", type: "slides", size: "", url: "" } as any)}
-                    className="absolute top-6 right-6 z-30 text-white/40 hover:text-white hover:bg-white/10 rounded-xl"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      linkSlidesToSubModule(null);
+                    }}
+                    className="!absolute top-4 right-4 !z-[100] no-default-hover-elevate rounded-full shadow-2xl bg-red-600 hover:bg-red-700 text-white border-2 border-white/40 hover:scale-110 active:scale-95 transition-all w-11 h-11"
                   >
-                    <XIcon className="w-5 h-5" />
+                    <Trash2 className="w-5 h-5 fill-white/10" />
                   </Button>
                 )}
               </div>

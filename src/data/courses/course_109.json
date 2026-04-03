@@ -1,0 +1,15 @@
+{
+  "id": "course_109",
+  "title": "Cybersecurity Essentials",
+  "tutor": "Alice Wang",
+  "category": "Security",
+  "description": "Foundations of network security, threat detection, and mitigation strategies.",
+  "complexity": "advanced",
+  "mode": "on-demand",
+  "phase": "approved",
+  "expectedModules": 12,
+  "assets": [
+    { "id": "109_v1", "title": "Network Security Intro", "size": "150MB", "type": "video", "url": "https://www.w3schools.com/html/mov_bbb.mp4", "source": "tutor", "uploadedBy": "Alice Wang", "createdAt": "2026-04-03T09:00:00Z" }
+  ],
+  "modules": []
+}

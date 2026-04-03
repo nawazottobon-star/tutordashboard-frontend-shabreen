@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation } from 'wouter';
 import {
@@ -99,26 +99,38 @@ const MOCK_COURSES: Course[] = [
   }
 ];
 
+import { courseService, CourseData } from '@/lib/courseService';
+
 export const CourseApprovalGrid = () => {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
-  // 2. State Management Hook Structure
+  // 1. Unified State Management
+  const [courses, setCourses] = useState<CourseData[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [phaseFilter, setPhaseFilter] = useState<string>('all');
   const [complexityFilter, setComplexityFilter] = useState<string>('all');
   const [deliveryFilter, setDeliveryFilter] = useState<string>('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [isActionLoading, setIsActionLoading] = useState<string | null>(null);
 
+  // Load from Simulated Backend
+  useEffect(() => {
+    courseService.fetchCourses().then(data => {
+      setCourses(data);
+      setIsLoading(false);
+    });
+  }, []);
+
   // Data Filtering via useMemo
   const filteredCourses = useMemo(() => {
-    return MOCK_COURSES.filter((course) => {
+    return courses.filter((course) => {
       const matchPhase = phaseFilter === 'all' || course.phase === phaseFilter;
       const matchComp = complexityFilter === 'all' || course.complexity === complexityFilter;
       const matchDelivery = deliveryFilter === 'all' || course.mode === deliveryFilter;
       return matchPhase && matchComp && matchDelivery;
     });
-  }, [phaseFilter, complexityFilter, deliveryFilter]);
+  }, [courses, phaseFilter, complexityFilter, deliveryFilter]);
 
   const handleEditCourse = (courseId: string, complexity: string) => {
     setLocation(`/admin/builder/${courseId}?complexity=${complexity}`);

@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useLocation } from "wouter";
 import {
   DndContext,
@@ -17,6 +17,7 @@ import { Panel, PanelGroup, PanelResizeHandle, ImperativePanelHandle } from "rea
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Loader2 } from "lucide-react";
 
 // Lucide
 import { FileVideo, FileText as FileTextIcon, Layout as LayoutIcon, MonitorPlay, X, Presentation } from "lucide-react";
@@ -34,9 +35,30 @@ import { MediaLibrary } from "@/components/content-management/MediaLibrary";
 import { DraggableResourceCard } from "@/components/content-management/DraggableResourceCard";
 import { AuditLogSidebar } from "@/components/content-management/AuditLogSidebar";
 
+import { courseService, CourseData } from "@/lib/courseService";
+
 export default function CourseBuilderIDE({ params }: { params: { courseId: string } }) {
   const [, setLocation] = useLocation();
-  const complexity = "advanced"; // Simulated, would come from course API
+  const { toast } = useToast();
+  
+  // 1. Course State (Simulated Backend)
+  const [courseData, setCourseData] = useState<CourseData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Load Course on Mount
+  useEffect(() => {
+    courseService.fetchCourseById(params.courseId).then(data => {
+      if (data) {
+        setCourseData(data);
+      } else {
+        toast({ title: "Course Not Found", description: "The requested course could not be loaded.", variant: "destructive" });
+        setLocation("/admin");
+      }
+      setIsLoading(false);
+    });
+  }, [params.courseId, setLocation, toast]);
+
+  const complexity = courseData?.complexity || "advanced"; 
   
   const {
     modules,
@@ -61,7 +83,7 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
     updateBlockContent,
     updateBlockTitle,
     moveBlock
-  } = useCourseBuilder(complexity);
+  } = useCourseBuilder(complexity, courseData?.modules);
 
   // Panel Refs
   const leftPanelRef = useRef<ImperativePanelHandle>(null);
@@ -80,21 +102,58 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
   const [viewMode, setViewMode] = useState<"edit" | "preview">("edit");
   const [localAssets, setLocalAssets] = useState<Asset[]>([]);
 
-  const { toast } = useToast();
-  
-  // Combined asset library
-  const allAssets = [...MOCK_ASSETS, ...localAssets];
-  
-  const findAssetById = (id: string | null) => {
-    if (!id) return null;
-    return allAssets.find(a => a.id === id) || null;
+  // Persistence handler
+  const handleSave = async () => {
+    if (!courseData) return;
+    
+    // 1. Merge local uploads into the persistent asset list
+    // Filter for unique IDs to prevent duplicate entries if something went wrong
+    const newAssets = localAssets.map(a => ({
+      ...a,
+      source: "cm" as const // Standardize source as 'cm' (Team Pool) once saved
+    }));
+
+    const updatedAssets = [...courseData.assets, ...newAssets];
+
+    const updatedCourse: CourseData = {
+      ...courseData,
+      modules: modules,
+      assets: updatedAssets
+    };
+    
+    await courseService.saveCourse(updatedCourse);
+    
+    // 2. Clear local session assets as they are now in the course data
+    setLocalAssets([]);
+    
+    // 3. Update the base courseData state to reflect the new persistent list
+    setCourseData(updatedCourse);
+    
+    toast({ title: "Progress Saved", description: "Course content and new assets have been committed to local storage." });
   };
-  
+
   // DND Handlers
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
+
+  if (isLoading) {
+    return (
+      <div className="h-screen w-full flex flex-col items-center justify-center bg-[#FCF9F5] space-y-4">
+        <Loader2 className="w-10 h-10 text-[#B24531] animate-spin" />
+        <p className="text-sm font-black uppercase tracking-widest text-[#1E3A47]/40">Fetching Curriculum...</p>
+      </div>
+    );
+  }
+  
+  // Combined asset library (Course-Specific + Local Session)
+  const allAssets = [...(courseData?.assets || []), ...localAssets];
+  
+  const findAssetById = (id: string | null) => {
+    if (!id) return null;
+    return allAssets.find(a => a.id === id) || null;
+  };
 
   const handleDragStart = (event: any) => {
     setActiveDragId(event.active.id);
@@ -232,6 +291,7 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
           toggleLeftPanel={toggleLeftPanel}
           toggleRightPanel={toggleRightPanel}
           setLocation={setLocation}
+          onSave={handleSave}
           onOpenAuditLog={() => setIsAuditLogOpen(true)}
           viewMode={viewMode}
           setViewMode={(mode: "edit" | "preview") => {

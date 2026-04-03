@@ -1,0 +1,30 @@
+{
+  "id": "course_104",
+  "title": "Python for Data Analysis",
+  "tutor": "Bob Miller",
+  "category": "Data Science",
+  "description": "Pandas, NumPy, and beginner statistical models. The complete starter pack for analysts.",
+  "complexity": "advanced",
+  "mode": "on-demand",
+  "phase": "approved",
+  "expectedModules": 6,
+  "assets": [
+    { "id": "104_v1", "title": "Pandas Intro", "size": "85MB", "type": "video", "url": "https://www.w3schools.com/html/mov_bbb.mp4", "source": "tutor", "uploadedBy": "Bob Miller", "createdAt": "2026-03-27T09:00:00Z" },
+    { "id": "104_d1", "title": "Titanic Dataset CSV", "size": "0.1MB", "type": "document", "url": "https://www.learningcontainer.com/wp-content/uploads/2019/09/sample-pdf-file.pdf", "source": "cm", "uploadedBy": "Admin Alex", "createdAt": "2026-03-28T10:00:00Z" }
+  ],
+  "modules": [
+    {
+      "id": "m1",
+      "title": "MODULE 1: PYTHON BASICS",
+      "subModules": [
+        { "id": "s1", "title": "Variables & Lists", "type": "learning", "content": [] },
+        { "id": "s2", "title": "Loops & Logic", "type": "learning", "content": [] }
+      ]
+    },
+    {
+      "id": "m2",
+      "title": "MODULE 2: PANDAS DATAFLOW",
+      "subModules": []
+    }
+  ]
+}

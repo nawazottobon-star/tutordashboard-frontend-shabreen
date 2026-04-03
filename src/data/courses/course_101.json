@@ -1,0 +1,150 @@
+{
+  "id": "course_101",
+  "title": "Advanced React Patterns",
+  "tutor": "Jane Doe",
+  "category": "Software Engineering",
+  "description": "Deep dive into concurrent rendering, highly reusable hooks, and standard architecture patterns for large scale applications.",
+  "complexity": "advanced",
+  "mode": "cohort",
+  "phase": "edit_requested",
+  "feedback": "Missing quiz modules in section 2. Need better transitions.",
+  "expectedModules": 8,
+  "assets": [
+    {
+      "id": "101_v1",
+      "title": "React Hooks Intro",
+      "size": "45MB",
+      "type": "video",
+      "url": "https://www.w3schools.com/html/mov_bbb.mp4",
+      "source": "tutor",
+      "uploadedBy": "Jane Doe",
+      "createdAt": "2026-03-20T10:30:00Z"
+    },
+    {
+      "id": "101_d1",
+      "title": "Full Syllabus PDF",
+      "size": "1.2MB",
+      "type": "document",
+      "url": "https://www.learningcontainer.com/wp-content/uploads/2019/09/sample-pdf-file.pdf",
+      "source": "tutor",
+      "uploadedBy": "Jane Doe",
+      "createdAt": "2026-03-21T09:15:00Z"
+    },
+    {
+      "id": "101_s1",
+      "title": "Advanced patterns",
+      "size": "8.5MB",
+      "type": "slides",
+      "url": "https://scholar.harvard.edu/files/tanya_monestier/files/sample_powerpoint_presentation.pptx",
+      "source": "tutor",
+      "uploadedBy": "Jane Doe",
+      "createdAt": "2026-03-22T14:45:00Z"
+    },
+    {
+      "id": "101_team_1",
+      "title": "Branded React Deck",
+      "size": "12MB",
+      "type": "slides",
+      "url": "https://www.vt.edu/content/dam/vt_edu/about/brand/VPT-PowerPoint-Slides.pptx",
+      "source": "cm",
+      "uploadedBy": "Admin Alex",
+      "createdAt": "2026-03-28T11:00:00Z"
+    },
+    {
+      "id": "upload-1775202938740-4uxukf93w",
+      "title": "test_image.png",
+      "type": "image",
+      "size": "0.0MB",
+      "url": "blob:http://localhost:6710/28b7723b-ab26-46ea-ace6-5de24c99b5d8",
+      "source": "cm",
+      "uploadedBy": "Content Manager (You)",
+      "createdAt": "2026-04-03T07:55:38.741Z"
+    },
+    {
+      "id": "native-1775203067434",
+      "title": "Gemini_Generated_Image_3n2yjd3n2yjd3n2y.png",
+      "type": "image",
+      "size": "2.5MB",
+      "url": "blob:http://localhost:6710/816e85ae-adbf-46e5-9fa0-4c6d3b0d78d7",
+      "source": "cm",
+      "createdAt": "2026-04-03T07:57:47.434Z"
+    }
+  ],
+  "modules": [
+    {
+      "id": "m1",
+      "title": "MODULE 1: MASTERING HOOKS",
+      "subModules": [
+        {
+          "id": "s1",
+          "title": "UseMemo & UseCallback",
+          "type": "learning",
+          "content": [
+            {
+              "id": "b1",
+              "type": "material",
+              "title": "Performance Intro",
+              "content": "[{\"id\":\"ms1\",\"type\":\"text\",\"value\":\"# Performance Optimization\\nReact hooks like useMemo and useCallback are essential...\"},{\"id\":\"j53hosj\",\"type\":\"text\",\"value\":\"# 🚀 Course Introduction: Start Your Revolutionary Learning Journey\\n\\n## 🌟 What Makes This Course Completely Different\\n\\nWelcome to a completely new way of learning web development!\\n\\nTraditional coding courses dump theory on you first, then expect you to figure out how to apply it. That's backwards, frustrating, and frankly, outdated.\\n\\n### ✅ Here's what we do instead:\\n\\n- Learn through **real developer stories** from our experienced team members — not sanitized textbook examples  \\n- Follow **actual project journeys** — the challenges faced, mistakes made, and solutions discovered  \\n- Use **AI as your coding companion from day one**, helping you write code, solve problems, and understand concepts  \\n- No more memorizing syntax or struggling alone with abstract concepts  \\n\\n👉 **The result?**  \\nYou learn faster, retain more, and actually enjoy the process because you're building real things with real guidance.\\n\\n---\\n\\n## 🛠️ What You'll Actually Build\\n\\nBy the end of this course, you'll have created something amazing:\\n\\n### 🎯 Your own complete web application\\n\\nThis isn't just a toy project. Throughout Modules 2–6, you'll:\\n\\n### 🔧 Your Complete Development Journey:\\n\\n- Start with your own unique app idea *(we'll help you brainstorm with AI)*  \\n- Plan and design every aspect of your application  \\n- Code both:\\n  - **Frontend** (what users see)\\n  - **Backend** (what makes it work)  \\n- Test, debug, and optimize your creation  \\n- Deploy it live on the internet for the world to use  \\n\\n💼 **Real skills for real careers:**  \\nEverything you build directly applies to today’s job market.  \\nYou’ll graduate with:\\n- An impressive portfolio project  \\n- AI-enhanced development skills companies are actively seeking in **2025**\\n\\n---\\n\\n## 📘 How Your Learning Actually Works\\n\\n### 📖 Learning by following real developer journeys\\n\\nEach lesson is built around an authentic story from our team:\\n\\n- How *Priya* built her first user authentication system  \\n- How *Aditya* solved a tricky database problem at 2 AM  \\n- How *Sindhu* deployed her app — what went wrong (and right)  \\n\\n👉 You’ll:\\n- Follow their exact steps  \\n- Make similar discoveries  \\n- Build your own version alongside their stories  \\n\\n💡 It’s like having a senior developer sitting next to you, sharing real experiences.\\n\\n---\\n\\n## 🤝 No Coding Background? No Problem\\n\\n- AI tools will **generate code for you** while you focus on understanding concepts  \\n- Every technical term is explained in **plain English**  \\n- You learn by **doing, not memorizing**  \\n- When you get stuck, **AI helps you get unstuck instantly**\\n\\n---\\n## 🚀 Your Journey Starts Now\\n\\nReady to transform from a complete beginner into a **confident, AI-powered web developer**?\\n\\n👉 **Let’s begin!**\",\"assetId\":null}]"
+            },
+            {
+              "id": "465n6mg",
+              "type": "video",
+              "title": "New Video Block",
+              "assetId": "101_v1",
+              "content": ""
+            },
+            {
+              "id": "lcraxu7",
+              "type": "image",
+              "title": "test_image.png",
+              "assetId": "native-1775203067434",
+              "content": ""
+            },
+            {
+              "id": "tc3xzvq",
+              "type": "quiz",
+              "title": "New Quiz Block",
+              "assetId": null,
+              "content": [
+                {
+                  "id": "eljk5rw",
+                  "type": "quiz",
+                  "title": "Assessment",
+                  "content": "{\"questions\":[{\"id\":\"q-1775203092269\",\"text\":\"odd one\",\"options\":[{\"id\":\"o-1775203092269\",\"text\":\"sun\",\"isCorrect\":true},{\"id\":\"o-1775203102157\",\"text\":\"earth\",\"isCorrect\":false},{\"id\":\"o-1775203109845\",\"text\":\"earth\",\"isCorrect\":false},{\"id\":\"o-1775203112770\",\"text\":\"earth\",\"isCorrect\":false}]}]}"
+                }
+              ]
+            }
+          ],
+          "videoAssetId": "101_v1",
+          "slidesAssetId": "101_s1"
+        },
+        {
+          "id": "4gsbq8m",
+          "title": "Module Final Assessment",
+          "type": "learning",
+          "isModuleQuiz": true,
+          "content": [
+            {
+              "id": "eljk5rw",
+              "type": "quiz",
+              "title": "Assessment",
+              "content": "{\"questions\":[{\"id\":\"q-1775203092269\",\"text\":\"odd one\",\"options\":[{\"id\":\"o-1775203092269\",\"text\":\"sun\",\"isCorrect\":true},{\"id\":\"o-1775203102157\",\"text\":\"earth\",\"isCorrect\":false},{\"id\":\"o-1775203109845\",\"text\":\"earth\",\"isCorrect\":false},{\"id\":\"o-1775203112770\",\"text\":\"earth\",\"isCorrect\":false}]}]}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "title": "MODULE 2: STATE MANAGEMENT",
+      "subModules": [
+        {
+          "id": "s3",
+          "title": "Context vs Redux",
+          "type": "learning",
+          "content": []
+        }
+      ]
+    }
+  ]
+}

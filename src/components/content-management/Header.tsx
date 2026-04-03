@@ -15,6 +15,7 @@ export function Header({
   toggleRightPanel,
   setLocation,
   onOpenAuditLog,
+  onSave,
   viewMode,
   setViewMode
 }: any) {
@@ -146,7 +147,7 @@ export function Header({
             <Button 
               variant="outline"
               size="sm"
-              onClick={() => alert("💾 Progress Saved Locally!")}
+              onClick={onSave}
               className="hidden sm:flex h-9 rounded-xl border-[#1E3A47]/10 bg-white hover:bg-slate-50 text-[#1E3A47]/60 font-bold px-4 transition-all"
             >
               <Save className="w-4 h-4 mr-2 text-[#B24531]" />
