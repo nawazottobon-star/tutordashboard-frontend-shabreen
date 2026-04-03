@@ -576,11 +576,8 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
 
   const leaderboardData = useMemo(() => {
     if (leaderboardMode === 'individual') {
-      let list = allLearners;
-      if (selectedBatch !== 'all') {
-        list = list.filter(l => l.batchNo?.toString() === selectedBatch);
-      }
-      return list.map(l => ({
+      // For individual mode, always show all learners in the cohort regardless of current batch filter
+      return allLearners.map(l => ({
           ...l,
           points: l.completedModules * 10 
       })).sort((a, b) => b.percent - a.percent);
@@ -1663,7 +1660,7 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                           <Sparkles className="w-4 h-4 text-amber-400" />
                         </h3>
                         <p className="text-xs text-slate-400 font-bold opacity-60 mt-0.5">
-                          {leaderboardMode === 'individual' ? 'Top performing students' : 'Batch performance comparison'}
+                          {leaderboardMode === 'individual' ? 'Showing all learners across batches' : 'Showing batch-wise performance'}
                         </p>
                       </div>
                       
