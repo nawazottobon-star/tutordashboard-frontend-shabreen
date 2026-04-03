@@ -62,6 +62,7 @@ export default function ChatWindow({
   const [showAddMemberModal, setShowAddMemberModal] = useState(false);
   const [showRenameModal, setShowRenameModal] = useState(false);
   const [showVoteDetails, setShowVoteDetails] = useState<string | null>(null);
+  const [copyFeedbackId, setCopyFeedbackId] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [previewFileName, setPreviewFileName] = useState("");
   const [showPreview, setShowPreview] = useState(false);
@@ -476,12 +477,15 @@ export default function ChatWindow({
                 </button>
                 <button className="msg-context-item" onClick={() => {
                   navigator.clipboard.writeText(msg.content || "");
-                  setCopiedId(msg.id);
-                  setTimeout(() => setCopiedId(null), 2000);
+                  setCopyFeedbackId(msg.id);
+                  setTimeout(() => setCopyFeedbackId(null), 2000);
                   setTimeout(() => setContextMenu(null), 300);
                 }}>
-                  {copiedId === msg.id ? <Check size={14} style={{ color: "#22c55e" }} /> : <Copy size={14} />}
-                  {copiedId === msg.id ? <span style={{ color: "#22c55e" }}>Copied!</span> : "Copy"}
+                  {copyFeedbackId === msg.id ? (
+                    <><Check size={14} color="#22c55e" /> Copied!</>
+                  ) : (
+                    <><Copy size={14} /> Copy Message</>
+                  )}
                 </button>
                 <button className="msg-context-item" onClick={() => { console.log("Forward", msg.id); setContextMenu(null); }}>
                   <Forward size={14} /> Forward

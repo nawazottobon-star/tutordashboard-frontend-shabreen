@@ -1247,3 +1247,49 @@
     font-size: 10px;
   }
 }
+
+/* ── Mentions Tagging System ── */
+.msg-mention-list {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 30px;
+  background: white !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  width: 220px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12) !important;
+  overflow: hidden !important;
+  z-index: 2000 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 4px !important;
+}
+
+.msg-mention-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 8px 12px !important;
+  cursor: pointer !important;
+  border-radius: 8px !important;
+  transition: all 0.15s ease !important;
+}
+
+.msg-mention-item span {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #334155 !important;
+}
+
+.msg-mention-item:hover, 
+.msg-mention-item.active {
+  background: #f1f5f9 !important;
+}
+
+.msg-mention-item.active {
+  background: #EBF3FF !important;
+}
+
+.msg-mention-item.active span {
+  color: #006BFF !important;
+}
