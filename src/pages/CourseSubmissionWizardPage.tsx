@@ -44,7 +44,8 @@ import {
   ShieldCheck,
   ExternalLink,
   GitMerge,
-  X
+  X,
+  ClipboardList
 } from "lucide-react";
 
 const CATEGORIES = [
@@ -189,7 +190,10 @@ export default function CourseSubmissionWizardPage() {
   const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
-      const response = await apiRequest("POST", "/api/course-submissions", formData, { headers: getAuthHeaders() });
+      const response = await apiRequest("POST", "/api/course-submissions", {
+        ...formData,
+        status: 'pending_review'
+      }, { headers: getAuthHeaders() });
       if (response.ok) {
         toast({
           title: "Blueprint Submitted!",
@@ -204,6 +208,33 @@ export default function CourseSubmissionWizardPage() {
         variant: "destructive",
         title: "Submission Failed",
         description: error.message || "An error occurred while submitting.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleSaveDraft = async () => {
+    setIsSubmitting(true);
+    try {
+      const response = await apiRequest("POST", "/api/course-submissions", {
+        ...formData,
+        status: 'draft'
+      }, { headers: getAuthHeaders() });
+      if (response.ok) {
+        toast({
+          title: "Draft Saved!",
+          description: "Your course blueprint has been saved as a draft. You can find it in 'My Proposals'.",
+        });
+        setLocation("/tutors");
+      } else {
+        throw new Error(await response.text());
+      }
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Save Failed",
+        description: error.message || "An error occurred while saving draft.",
       });
     } finally {
       setIsSubmitting(false);
@@ -373,56 +404,94 @@ export default function CourseSubmissionWizardPage() {
       </SiteLayout>
     );
   }
-  // Dashboard View (List of proposals)
+  // Dashboard Hub View within Wizard (if existing submissions)
   if (submissions.length > 0 && !isCreatingNew) {
     return (
       <SiteLayout headerProps={{ onLogout: () => logoutAndRedirect("/") }}>
-        <div className="min-h-[calc(100vh-80px)] w-full flex items-center justify-center p-6 relative overflow-hidden bg-slate-50/50">
-          {/* Subtle Background Glows */}
-          <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-400/5 rounded-full blur-3xl animate-pulse" />
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-indigo-400/5 rounded-full blur-3xl animate-pulse delay-700" />
-
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="w-full max-w-[440px] bg-white rounded-[24px] border border-slate-200 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.08)] p-10 text-center space-y-8 relative z-10 backdrop-blur-sm"
-          >
-            {/* Status Icon */}
-            <div className="mx-auto w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center border border-blue-100/50 shadow-inner">
-               <ShieldCheck className="w-8 h-8 text-blue-600" />
+        <div className="min-h-screen bg-slate-50/50 py-12 px-6">
+          <div className="max-w-2xl mx-auto space-y-8">
+            <div className="text-center space-y-2">
+              <h2 className="text-3xl font-black text-[#1A1A2E] tracking-tight">Proposals Hub</h2>
+              <p className="text-slate-500 font-medium">Manage your existing blueprints or architect something new.</p>
             </div>
 
-            {/* Content Text */}
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-slate-900 tracking-tight">Blueprint Submission Received</h3>
-              <p className="text-sm font-medium text-slate-500 leading-relaxed px-2">
-                Our content team is now validating your curriculum blueprint. We'll notify you once it's live.
-              </p>
+            <div className="bg-white rounded-[32px] border border-slate-200 shadow-xl shadow-blue-500/5 overflow-hidden">
+              <div className="p-8 border-b border-slate-100 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-inner">
+                    <ClipboardList className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-lg font-black text-[#1A1A2E]">Your Proposals</h3>
+                </div>
+                <Button 
+                  onClick={() => setIsCreatingNew(true)}
+                  className="bg-[#006BFF] hover:bg-blue-700 text-white font-black text-[10px] uppercase tracking-widest px-6 py-2 rounded-xl shadow-lg shadow-blue-500/20"
+                >
+                  Architect New Blueprint
+                </Button>
+              </div>
+
+              <div className="divide-y divide-slate-50 max-h-[400px] overflow-y-auto custom-scrollbar">
+                {submissions.map((sub: any) => (
+                  <div 
+                    key={sub.submissionId} 
+                    className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all cursor-pointer group"
+                    onClick={() => {
+                      // Populate form with draft data
+                      setFormData({
+                        courseName: sub.courseName,
+                        category: sub.category,
+                        learnerLevel: sub.learnerLevel || "Beginner",
+                        requiresApiKey: sub.requiresApiKey,
+                        apiKeyEncrypted: sub.apiKeyEncrypted || "",
+                        courseObjectives: sub.courseObjectives || "",
+                        submissionMode: sub.submissionMode || "simple",
+                        moduleCount: sub.moduleCount || 4,
+                        uploadedDocuments: sub.uploadedDocuments || [],
+                        videoLinks: sub.videoLinks || [],
+                        structuredCurriculum: sub.structuredCurriculum || [],
+                        priceLow: sub.priceLow ? parseFloat(sub.priceLow) : undefined,
+                        priceHigh: sub.priceHigh ? parseFloat(sub.priceHigh) : undefined,
+                      });
+                      setIsCreatingNew(true);
+                      window.scrollTo(0, 0);
+                    }}
+                  >
+                    <div className="flex items-center gap-4 min-w-0">
+                      <div className={`w-3 h-3 rounded-full shrink-0 shadow-sm ${
+                        sub.status === 'accepted' ? 'bg-green-500 shadow-green-200' : 
+                        sub.status === 'pending_review' ? 'bg-amber-500 shadow-amber-200' : 
+                        'bg-[#006BFF] animate-pulse shadow-blue-200'
+                      }`} />
+                      <div className="min-w-0">
+                        <p className="font-black text-[#1A1A2E] truncate pr-4">{sub.courseName}</p>
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
+                          {sub.status.replace('_', ' ')} &bull; {new Date(sub.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center gap-3">
+                      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#006BFF] opacity-0 group-hover:opacity-100 transition-all translate-x-2 group-hover:translate-x-0">
+                        {sub.status === 'draft' ? 'Resume' : 'View'}
+                      </span>
+                      <div className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-300 group-hover:bg-blue-600 group-hover:text-white transition-all">
+                        <ChevronRight className="w-4 h-4" />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            {/* Action Buttons */}
-            <div className="space-y-3 pt-2">
-              <Button 
-                onClick={() => setLocation("/tutors")}
-                className="w-full h-12 bg-slate-900 text-white rounded-xl font-semibold text-sm hover:bg-black transition-all shadow-md shadow-slate-200"
-              >
-                Go to Command Center
-              </Button>
-              <Button 
-                variant="ghost" 
-                onClick={() => setIsCreatingNew(true)}
-                className="w-full h-12 text-slate-500 hover:text-slate-900 font-semibold text-sm rounded-xl hover:bg-slate-50 transition-all"
-              >
-                Create Another Blueprint
-              </Button>
-            </div>
-
-            {/* Queue Status */}
-            <div className="flex items-center justify-center gap-2 py-4 border-t border-slate-100">
-               <div className="w-1.5 h-1.5 bg-blue-600 rounded-full animate-pulse" />
-               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Queue: Standard Priority</span>
-            </div>
-          </motion.div>
+            <Button 
+              variant="ghost" 
+              onClick={() => setLocation("/tutors")}
+              className="w-full text-slate-400 font-bold text-xs uppercase tracking-widest hover:text-slate-900"
+            >
+              Back to Command Center
+            </Button>
+          </div>
         </div>
       </SiteLayout>
     );
@@ -1030,6 +1099,16 @@ export default function CourseSubmissionWizardPage() {
                     >
                       Previous
                     </Button>
+                    
+                    <Button
+                      variant="outline"
+                      onClick={handleSaveDraft}
+                      disabled={isSubmitting}
+                      className="h-10 px-6 rounded-lg font-semibold text-sm border-slate-200 text-slate-600 hover:bg-slate-50"
+                    >
+                      {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : "Save Draft"}
+                    </Button>
+
                     <Button
                       onClick={currentStep === STEPS.length ? handleSubmit : nextStep}
                       disabled={isSubmitting}
