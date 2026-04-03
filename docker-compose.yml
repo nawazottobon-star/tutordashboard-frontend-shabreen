@@ -13,7 +13,7 @@ services:
         # These get baked into the static JS bundle
         VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:6710}
         VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
-    image: course-platform-frontend:latest
+    image: tutor-frontend:latest
     container_name: tutor-frontend
     restart: unless-stopped
     ports:
