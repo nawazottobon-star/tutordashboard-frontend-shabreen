@@ -536,18 +536,32 @@ const BecomeTutor: React.FC = () => {
     setIsLoggingIn(true);
 
     try {
-      const response = await fetch("/api/tutors/login", {
+      const response = await fetch(buildApiUrl("/api/tutors/login"), {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: loginEmail.trim().toLowerCase(), password: loginPassword }),
       });
+      const contentType = response.headers.get("content-type") ?? "";
+      const responseText = await response.text();
+      const payload = contentType.includes("application/json")
+        ? JSON.parse(responseText)
+        : null;
 
       if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.message ?? "Wrong email or wrong password");
+        throw new Error(payload?.message ?? "Wrong email or wrong password");
       }
 
-      const payload = await response.json();
+      if (!payload) {
+        console.error("Tutor login returned a non-JSON response", {
+          url: buildApiUrl("/api/tutors/login"),
+          status: response.status,
+          contentType,
+          preview: responseText.slice(0, 200),
+        });
+        throw new Error("Login endpoint returned HTML instead of JSON. Check the frontend Docker VITE_API_BASE_URL value.");
+      }
+
       const session: StoredSession = {
         accessToken: payload.session?.accessToken,
         accessTokenExpiresAt: payload.session?.accessTokenExpiresAt,
