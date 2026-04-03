@@ -62,6 +62,12 @@ function TutorCohortMembersContent() {
   const [search, setSearch] = useState("");
   const [selectedBatch, setSelectedBatch] = useState<number | null>(null);
 
+  useEffect(() => {
+    if (selectedFormat && selectedFormat !== "cohort") {
+      setLocation("/tutors/command-center");
+    }
+  }, [selectedFormat, setLocation]);
+
   const {
     data: membersResponse,
     isLoading: membersLoading,
@@ -185,17 +191,17 @@ function TutorCohortMembersContent() {
       <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Tutor Command Center</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#006BFF]">Tutor Command Center</p>
               <h1 className="text-3xl font-black text-[#1A1A2E] tracking-tight">Cohort Members</h1>
               <p className="text-sm text-slate-500 mt-1">
-                View cohort members and batch projects for <span className="font-semibold text-slate-700">{courseTitle}</span>.
+                View cohort members and batch projects for <span className="font-bold text-[#1A1A2E]">{courseTitle}</span>.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <Button
                 variant="outline"
                 onClick={() => setLocation("/tutors/command-center")}
-                className="h-10 rounded-xl border-slate-200 text-xs font-black uppercase tracking-widest"
+                className="h-10 rounded-[14px] border-slate-200 text-xs font-black uppercase tracking-widest hover:border-[#006BFF] hover:text-[#006BFF] transition-colors"
               >
                 Back to Command Center
               </Button>
@@ -203,7 +209,7 @@ function TutorCohortMembersContent() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search by email"
-                className="h-10 w-[200px] rounded-xl border-slate-200 bg-white text-sm"
+                className="h-10 w-[200px] rounded-[14px] border-slate-200 bg-white text-sm focus-visible:ring-[#006BFF]/20 focus-visible:border-[#006BFF]"
             />
           </div>
         </div>
@@ -223,10 +229,14 @@ function TutorCohortMembersContent() {
         ) : (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <p className="text-xs text-slate-400">
-                {membersFetching ? "Updating members..." : `${filteredMembers.length} learners`}
+              <p className="text-xs font-bold text-slate-400">
+                {membersFetching ? (
+                  <span className="text-[#006BFF] animate-pulse">Updating members...</span>
+                ) : (
+                  `${filteredMembers.length} active learners`
+                )}
               </p>
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <span className="text-[10px] font-black uppercase tracking-widest text-[#006BFF] opacity-60">
                 Drag members between batches (local only)
               </span>
             </div>
@@ -238,26 +248,26 @@ function TutorCohortMembersContent() {
                 const formattedProject = projectForBatch ? formatPayload(projectForBatch.payload, batchNo) : null;
 
                 return (
-                  <Card key={`batch-${batchNo}`} className="border-slate-200 bg-white">
-                    <CardHeader className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-                      <div>
-                        <CardTitle className="text-lg font-black text-[#1A1A2E]">Batch {batchNo}</CardTitle>
-                        <p className="text-xs text-slate-400 mt-1">{batchMembers.length} learners</p>
+                  <Card key={`batch-${batchNo}`} className="border-slate-100 bg-white shadow-xl shadow-blue-500/5 rounded-[24px] overflow-hidden border-t-4 border-t-[#006BFF]">
+                    <CardHeader className="flex flex-row items-start justify-between gap-4 p-6">
+                      <div className="shrink-0">
+                        <CardTitle className="text-xl font-black text-[#1A1A2E] leading-tight whitespace-nowrap">Batch {batchNo}</CardTitle>
+                        <p className="text-[11px] font-bold text-slate-400 mt-0.5">{batchMembers.length} active learners</p>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex-1 min-w-0 flex justify-end">
                         {formattedProject ? (
-                          <div className="flex items-center gap-2 rounded-full border border-slate-100 bg-slate-50 px-3 py-1 text-xs text-slate-600">
-                            <span className="font-semibold text-slate-700 line-clamp-1">
+                          <div className="flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/30 px-3 py-1.5 text-xs text-[#006BFF] max-w-full">
+                            <span className="font-black uppercase tracking-widest text-[9px] truncate">
                               {formattedProject.title}
                             </span>
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <button
                                   type="button"
-                                  className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 text-slate-400 hover:text-slate-600 hover:border-slate-300"
+                                  className="shrink-0 inline-flex h-5 w-5 items-center justify-center rounded-full border border-blue-200/50 text-[#006BFF] hover:bg-white transition-colors"
                                   aria-label="Project details"
                                 >
-                                  <Info className="h-3.5 w-3.5" />
+                                  <Info className="h-3 w-3" />
                                 </button>
                               </TooltipTrigger>
                               <TooltipContent side="top" align="start" className="max-w-xs">
