@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { Activity, BookOpen, ClipboardList, Home, Mail, MessageSquare, Sparkles } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import TutorCopilotSheet from "@/components/tutor/TutorCopilotSheet";
+import TutorGlobalSelector from "@/components/tutor/TutorGlobalSelector";
 import { TutorDashboardProvider, useTutorDashboard } from "@/contexts/TutorDashboardContext";
 import {
   Sidebar,
@@ -15,6 +16,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarRail,
+  SidebarSeparator,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 
@@ -28,7 +30,6 @@ function TutorShellLayoutContent({ children }: TutorShellLayoutProps) {
   const [copilotOpen, setCopilotOpen] = useState(false);
 
   const navItems = [
-    { label: "Command Center", icon: Home, href: "/tutors/command-center" },
     { label: "Classroom", icon: BookOpen, href: "/tutors/classroom" },
     { label: "Live Monitor", icon: Activity, href: "/tutors/live-monitor" },
     { label: "Messaging", icon: Mail, href: "/tutors/messaging" },
@@ -48,10 +49,10 @@ function TutorShellLayoutContent({ children }: TutorShellLayoutProps) {
   });
 
   return (
-    <SiteLayout headerProps={{ onLogout: handleLogout }}>
+    <SiteLayout headerProps={{ onLogout: handleLogout, tutorSelector: <TutorGlobalSelector />, showBranding: false }}>
       <SidebarProvider>
         {!isWorkshopView && (
-          <Sidebar variant="inset" collapsible="icon">
+          <Sidebar variant="inset" collapsible="icon" className="pt-16">
             <SidebarHeader className="gap-2 px-2 pb-0 pt-2">
               <div className="flex items-center justify-between px-2">
                 <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Tutor Ops</p>
@@ -59,6 +60,20 @@ function TutorShellLayoutContent({ children }: TutorShellLayoutProps) {
               </div>
             </SidebarHeader>
             <SidebarContent>
+              <div className="sticky top-0 z-10 bg-sidebar px-1 pt-1">
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={location === "/tutors/command-center"}
+                      onClick={() => setLocation("/tutors/command-center")}
+                    >
+                      <Home />
+                      <span>Command Center</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+                <SidebarSeparator className="my-2" />
+              </div>
               <SidebarMenu>
                 {filteredNavItems.map((item) => {
                   const Icon = item.icon;

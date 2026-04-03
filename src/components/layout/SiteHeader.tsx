@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { SITE_NAV_LINKS } from "@/constants/navigation";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
@@ -36,11 +37,13 @@ export interface SiteHeaderProps {
   searchQuery?: string;
   onSearchChange?: (value: string) => void;
   showSearch?: boolean;
+  showBranding?: boolean;
   isAuthenticated?: boolean;
   user?: SiteHeaderUser;
   onLogout?: () => void;
   onLoginClick?: () => void;
   className?: string;
+  tutorSelector?: ReactNode;
 }
 
 export function SiteHeader({
@@ -50,11 +53,13 @@ export function SiteHeader({
   searchQuery = "",
   onSearchChange,
   showSearch = true,
+  showBranding = true,
   isAuthenticated = false,
   user,
   onLogout,
   onLoginClick,
   className,
+  tutorSelector,
 }: SiteHeaderProps) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
@@ -85,13 +90,18 @@ export function SiteHeader({
 
   return (
     <header className={cn("border-b border-slate-100 py-4 px-4 sm:px-6 lg:px-8 bg-white/80 backdrop-blur-xl sticky top-0 z-50", className)}>
-      <div className="flex items-center gap-4">
-        <div className="font-black text-2xl tracking-tighter text-[#1A1A2E] uppercase">
-          Otto
-          <i className={cn(BRAND_ACCENT_TEXT, "not-italic text-[#006BFF]")}>learn</i>{" "}
-          <em className={cn(BRAND_PRIMARY_TEXT, "not-italic text-[#006BFF] opacity-50")}>//</em>
-          <span className="ml-2 text-[10px] font-black text-slate-400 tracking-[0.3em]">SIGNAL</span>
-        </div>
+      <div className="flex flex-wrap lg:flex-nowrap items-center gap-4">
+        {showBranding ? (
+          <div className="font-black text-2xl tracking-tighter text-[#1A1A2E] uppercase">
+            Otto
+            <i className={cn(BRAND_ACCENT_TEXT, "not-italic text-[#006BFF]")}>learn</i>{" "}
+            <em className={cn(BRAND_PRIMARY_TEXT, "not-italic text-[#006BFF] opacity-50")}>//</em>
+            <span className="ml-2 text-[10px] font-black text-slate-400 tracking-[0.3em]">SIGNAL</span>
+          </div>
+        ) : null}
+        {tutorSelector ? (
+          <div className="flex items-center gap-2 min-w-0">{tutorSelector}</div>
+        ) : null}
 
         <nav className="hidden items-center gap-8 text-slate-600 lg:flex ml-auto">
           {SITE_NAV_LINKS.map((link) => (

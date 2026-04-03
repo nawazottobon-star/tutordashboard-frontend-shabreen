@@ -1369,75 +1369,42 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
   }
 
 
-  // --- Smart Breadcrumb Header ---
   const renderBreadcrumbHeader = () => {
+    const formatLabel =
+      selectedFormat === "cohort"
+        ? "Cohorts"
+        : selectedFormat === "workshop"
+        ? "Workshops"
+        : selectedFormat === "ondemand"
+        ? "On-Demand"
+        : "Program";
+    const selectedCohortName = cohorts.find((cohort) => cohort.cohortId === selectedCohortId)?.name ?? "No cohort";
+
     return (
       <div className="sticky top-4 z-40 px-6 pointer-events-none">
-        <motion.div 
+        <motion.div
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="max-w-7xl mx-auto flex items-center justify-between gap-4 p-2 pl-6 bg-white/60 backdrop-blur-3xl border border-white/40 shadow-[0_8px_32px_rgba(0,107,255,0.08)] rounded-[20px] pointer-events-auto"
+          className="max-w-7xl mx-auto flex items-center gap-3 p-2 pl-6 bg-white/60 backdrop-blur-3xl border border-white/40 shadow-[0_8px_32px_rgba(0,107,255,0.08)] rounded-[20px] pointer-events-auto"
         >
-          <div className="flex items-center gap-1.5 text-[10px] font-black text-slate-400 overflow-x-auto no-scrollbar py-1 shrink-0 uppercase tracking-widest">
-            <button 
-              onClick={() => handleCourseSelect(null)} 
+          <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 overflow-x-auto no-scrollbar py-1 shrink-0 uppercase tracking-widest">
+            <button
+              onClick={() => handleCourseSelect(null)}
               className="hover:bg-blue-50 hover:text-[#006BFF] px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 shrink-0"
             >
               <Home className="w-3.5 h-3.5" /> Hub
             </button>
             <span className="text-slate-200 shrink-0 mx-1">/</span>
-            
-            <div className="flex items-center bg-white/40 border border-white/50 rounded-xl px-1 py-0.5 shadow-sm">
-              <Select value={selectedCourseId ?? undefined} onValueChange={handleCourseSelect}>
-                <SelectTrigger className="w-auto min-w-[140px] border-none bg-transparent hover:bg-white/60 focus:ring-0 shadow-none text-[#1A1A2E] font-black h-8 shrink-0 rounded-lg transition-all text-[11px] tracking-tight">
-                  <SelectValue placeholder={coursesLoading ? "Loading..." : "Select Topic"} />
-                </SelectTrigger>
-                <SelectContent className="rounded-2xl border-slate-100 shadow-2xl">
-                  {courses.map((course) => (
-                    <SelectItem key={course.courseId} value={course.courseId} className="font-bold py-3">
-                      {course.title}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
+            <span className="text-[#1A1A2E]">{selectedCourseTitle}</span>
             <span className="text-slate-200 shrink-0 mx-1">/</span>
-            
-            <div className="flex items-center bg-white/40 border border-white/50 rounded-xl px-1 py-0.5 shadow-sm">
-              <Select value={selectedFormat ?? undefined} onValueChange={(v) => handleFormatSelect(v as DeliveryFormat)}>
-                <SelectTrigger className="w-auto min-w-[110px] border-none bg-transparent hover:bg-white/60 focus:ring-0 shadow-none text-[#006BFF] font-black h-8 shrink-0 tracking-[0.2em] uppercase text-[9px] rounded-lg transition-all">
-                  <SelectValue placeholder="Format" />
-                </SelectTrigger>
-                <SelectContent className="rounded-2xl border-slate-100 shadow-2xl">
-                    <SelectItem value="cohort" className="font-black py-3 text-[#1A1A2E]">Cohorts</SelectItem>
-                    <SelectItem value="workshop" className="font-black py-3 text-[#006BFF]">Workshops</SelectItem>
-                    <SelectItem value="ondemand" className="font-black py-3 text-emerald-600">On-Demand</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {selectedFormat === 'cohort' && cohorts.length > 0 && (
+            <span className="text-[#006BFF]">{formatLabel}</span>
+            {selectedFormat === "cohort" ? (
               <>
                 <span className="text-slate-200 shrink-0 mx-1">/</span>
-                <div className="flex items-center bg-[#006BFF]/5 border border-[#006BFF]/10 rounded-xl px-1 py-0.5 shadow-sm">
-                  <Select value={selectedCohortId ?? undefined} onValueChange={handleCohortSelect}>
-                    <SelectTrigger className="w-auto min-w-[120px] border-none bg-transparent hover:bg-white/60 focus:ring-0 shadow-none text-[#006BFF] font-black h-8 shrink-0 rounded-lg transition-all text-[11px] tracking-tight">
-                      <SelectValue placeholder={cohortsLoading ? "Loading..." : "Select Cohort"} />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-2xl border-slate-100 shadow-2xl">
-                      {cohorts.map((cohort) => (
-                        <SelectItem key={cohort.cohortId} value={cohort.cohortId} className="font-bold py-3">
-                          {cohort.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                <span className="text-[#006BFF]">{selectedCohortName}</span>
               </>
-            )}
+            ) : null}
           </div>
-          
         </motion.div>
       </div>
     );
@@ -1479,18 +1446,12 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
 
                   {/* Controls Row */}
                   <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                    <Select value={selectedCourseId ?? undefined} onValueChange={(value) => handleCourseSelect(value)}>
-                      <SelectTrigger className="w-full sm:w-auto min-w-[280px] border-2 border-slate-100 bg-slate-50 text-left text-[#1A1A2E] rounded-xl px-4 py-6 text-sm font-black hover:border-[#006BFF]/30 transition-all focus:ring-0 focus:border-[#006BFF]">
-                        <SelectValue placeholder={coursesLoading ? 'Loading...' : 'Select course'} />
-                      </SelectTrigger>
-                      <SelectContent className="rounded-2xl border-slate-100 shadow-2xl">
-                        {courses.map((course) => (
-                          <SelectItem key={course.courseId} value={course.courseId} className="font-bold py-3">
-                            {course.title} {course.role ? `(${course.role})` : ''}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <div className="w-full sm:w-auto min-w-[280px] border-2 border-slate-100 bg-slate-50 text-[#1A1A2E] rounded-xl px-4 py-4 text-sm font-semibold">
+                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Course</p>
+                      <p className="mt-1 text-sm font-semibold text-[#1A1A2E]">
+                        {selectedCourseTitle}
+                      </p>
+                    </div>
 
                     <Button
                       onClick={() => setLocation('/tutors/submit-course')}
@@ -1498,6 +1459,14 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                     >
                       <Plus className="w-4 h-4" />
                       Submit New Course
+                    </Button>
+
+                    <Button
+                      variant="outline"
+                      onClick={() => setLocation('/tutors/command-center/onboarding')}
+                      className="text-xs font-black uppercase tracking-widest px-6 h-14 rounded-xl border-slate-200"
+                    >
+                      Student Onboarding
                     </Button>
 
                     <Button

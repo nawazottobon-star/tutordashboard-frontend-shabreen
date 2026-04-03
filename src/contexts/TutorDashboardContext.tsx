@@ -35,31 +35,59 @@ type TutorDashboardContextValue = {
 
 const TutorDashboardContext = createContext<TutorDashboardContextValue | null>(null);
 
+const normalizeFormatValue = (value: string | null): DeliveryFormat => {
+  if (value === "cohort" || value === "workshop" || value === "ondemand") {
+    return value;
+  }
+  return null;
+};
+
+const readStoredValue = (key: string) => {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  return window.localStorage.getItem(key) ?? window.sessionStorage.getItem(key);
+};
+
+const readFromUrl = () => {
+  if (typeof window === "undefined") {
+    return { courseId: null, format: null, cohortId: null };
+  }
+  const params = new URLSearchParams(window.location.search);
+  return {
+    courseId: params.get("courseId"),
+    format: normalizeFormatValue(params.get("program")),
+    cohortId: params.get("cohortId"),
+  };
+};
+
 export function TutorDashboardProvider({ children }: { children: ReactNode }) {
   const session = readStoredSession();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const didAutoSelectRef = useRef(false);
 
+  const urlSelection = readFromUrl();
+
   const [selectedFormat, setSelectedFormat] = useState<DeliveryFormat>(() => {
     if (typeof window === "undefined") {
       return null;
     }
-    return (sessionStorage.getItem("last_selected_format") as DeliveryFormat) || null;
+    return urlSelection.format ?? normalizeFormatValue(readStoredValue("last_selected_format"));
   });
 
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(() => {
     if (typeof window === "undefined") {
       return null;
     }
-    return sessionStorage.getItem("last_selected_course") || null;
+    return urlSelection.courseId ?? readStoredValue("last_selected_course");
   });
 
   const [selectedCohortId, setSelectedCohortId] = useState<string | null>(() => {
     if (typeof window === "undefined") {
       return null;
     }
-    return sessionStorage.getItem("last_selected_cohort_id");
+    return urlSelection.cohortId ?? readStoredValue("last_selected_cohort_id");
   });
 
   useEffect(() => {
@@ -75,6 +103,29 @@ export function TutorDashboardProvider({ children }: { children: ReactNode }) {
     h.set("Authorization", `Bearer ${session.accessToken}`);
     return h;
   }, [session?.accessToken]);
+
+  const updateUrlParams = useCallback((updates: Record<string, string | null>) => {
+    if (typeof window === "undefined") {
+      return;
+    }
+    const url = new URL(window.location.href);
+    Object.entries(updates).forEach(([key, value]) => {
+      if (value) {
+        url.searchParams.set(key, value);
+      } else {
+        url.searchParams.delete(key);
+      }
+    });
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+  }, []);
+
+  useEffect(() => {
+    updateUrlParams({
+      courseId: selectedCourseId,
+      program: selectedFormat ?? null,
+      cohortId: selectedCohortId,
+    });
+  }, [selectedCourseId, selectedCohortId, selectedFormat, updateUrlParams]);
 
   const isTutorOrAdmin = session?.role === "tutor" || session?.role === "admin";
 
@@ -105,11 +156,15 @@ export function TutorDashboardProvider({ children }: { children: ReactNode }) {
       return;
     }
     if (format) {
-      sessionStorage.setItem("last_selected_format", format);
+      window.localStorage.setItem("last_selected_format", format);
     } else {
-      sessionStorage.removeItem("last_selected_format");
+      window.localStorage.removeItem("last_selected_format");
     }
-  }, []);
+    updateUrlParams({ program: format ?? null });
+    if (format !== "cohort") {
+      updateUrlParams({ cohortId: null });
+    }
+  }, [updateUrlParams]);
 
   const handleCourseSelect = useCallback((courseId: string | null) => {
     setSelectedCourseId(courseId);
@@ -117,12 +172,14 @@ export function TutorDashboardProvider({ children }: { children: ReactNode }) {
       return;
     }
     if (courseId) {
-      sessionStorage.setItem("last_selected_course", courseId);
+      window.localStorage.setItem("last_selected_course", courseId);
     } else {
-      sessionStorage.removeItem("last_selected_course");
+      window.localStorage.removeItem("last_selected_course");
       handleFormatSelect(null);
+      updateUrlParams({ cohortId: null });
     }
-  }, [handleFormatSelect]);
+    updateUrlParams({ courseId });
+  }, [handleFormatSelect, updateUrlParams]);
 
   const handleCohortSelect = useCallback((cohortId: string | null) => {
     setSelectedCohortId(cohortId);
@@ -130,11 +187,12 @@ export function TutorDashboardProvider({ children }: { children: ReactNode }) {
       return;
     }
     if (cohortId) {
-      sessionStorage.setItem("last_selected_cohort_id", cohortId);
+      window.localStorage.setItem("last_selected_cohort_id", cohortId);
     } else {
-      sessionStorage.removeItem("last_selected_cohort_id");
+      window.localStorage.removeItem("last_selected_cohort_id");
     }
-  }, []);
+    updateUrlParams({ cohortId });
+  }, [updateUrlParams]);
 
   useEffect(() => {
     if (didAutoSelectRef.current) {
@@ -144,36 +202,60 @@ export function TutorDashboardProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    if (!selectedCourseId) {
+    if (!selectedCourseId || !courses.some((course) => course.courseId === selectedCourseId)) {
       const defaultCourseId = courses[0]?.courseId;
       if (defaultCourseId) {
-        setSelectedCourseId(defaultCourseId);
-        if (typeof window !== "undefined") {
-          sessionStorage.setItem("last_selected_course", defaultCourseId);
-        }
+        handleCourseSelect(defaultCourseId);
       }
     }
 
     if (!selectedFormat) {
-      setSelectedFormat("cohort");
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem("last_selected_format", "cohort");
-      }
+      handleFormatSelect("cohort");
     }
 
     didAutoSelectRef.current = true;
-  }, [courses, coursesFetched, selectedCourseId, selectedFormat]);
+  }, [courses, coursesFetched, handleCourseSelect, handleFormatSelect, selectedCourseId, selectedFormat]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
+    }
+    const syncFromExternal = () => {
+      const params = new URLSearchParams(window.location.search);
+      const courseId = params.get("courseId") ?? readStoredValue("last_selected_course");
+      const format = normalizeFormatValue(params.get("program") ?? readStoredValue("last_selected_format"));
+      const cohortId = params.get("cohortId") ?? readStoredValue("last_selected_cohort_id");
+
+      if (courseId !== selectedCourseId) {
+        setSelectedCourseId(courseId);
+      }
+      if (format !== selectedFormat) {
+        setSelectedFormat(format);
+      }
+      if (cohortId !== selectedCohortId) {
+        setSelectedCohortId(cohortId);
+      }
+    };
+
+    window.addEventListener("popstate", syncFromExternal);
+    window.addEventListener("storage", syncFromExternal);
+    return () => {
+      window.removeEventListener("popstate", syncFromExternal);
+      window.removeEventListener("storage", syncFromExternal);
+    };
+  }, [selectedCohortId, selectedCourseId, selectedFormat]);
 
   const handleLogout = useCallback(() => {
     if (typeof window !== "undefined") {
-      sessionStorage.removeItem("last_selected_course");
-      sessionStorage.removeItem("last_selected_format");
-      sessionStorage.removeItem("last_selected_cohort_id");
+      window.localStorage.removeItem("last_selected_course");
+      window.localStorage.removeItem("last_selected_format");
+      window.localStorage.removeItem("last_selected_cohort_id");
+      updateUrlParams({ courseId: null, program: null, cohortId: null });
     }
     clearStoredSession();
     toast({ title: "Signed out" });
     setLocation("/become-a-tutor");
-  }, [setLocation, toast]);
+  }, [setLocation, toast, updateUrlParams]);
 
   const value: TutorDashboardContextValue = {
     session,
