@@ -32,6 +32,7 @@ import 'lenis/dist/lenis.css';
 
 import PricingSection from '@/components/tutor/PricingSection';
 import TutorTypesSection from '@/components/tutor/TutorTypesSection';
+import content from '@/content/content.json';
 
 // --- 1. TYPES & INTERFACES ---
 interface TutorApplication {
@@ -235,8 +236,8 @@ const LiquidProgressBar = ({ currentStep, totalSteps }: { currentStep: number; t
     <div className="w-full mb-12 space-y-6">
       <div className="flex justify-between items-end px-2">
         <div className="space-y-1">
-          <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#006BFF]">Mission Progress</span>
-          <h3 className="text-2xl font-black text-[#1A1A2E] tracking-tighter">Sequence 0{currentStep} / 0{totalSteps}</h3>
+          <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#006BFF]">{content.applyForm.header.badge}</span>
+          <h3 className="text-2xl font-black text-[#1A1A2E] tracking-tighter">{content.applyForm.header.sequencePrefix} 0{currentStep} / 0{totalSteps}</h3>
         </div>
         <div className="text-right">
           <span className="text-3xl font-black text-[#1A1A2E] tracking-tighter">{Math.round(progress)}%</span>
@@ -260,10 +261,10 @@ const LiquidProgressBar = ({ currentStep, totalSteps }: { currentStep: number; t
       </div>
 
       <div className="flex justify-between px-2">
-        {['Identity', 'Expertise', 'Manifest', 'Financial'].map((label, i) => (
-          <div key={label} className="text-center group cursor-pointer">
+        {content.applyForm.steps.map((step, i) => (
+          <div key={step.id} className="text-center group cursor-pointer">
             <div className={`text-[10px] font-black tracking-[0.1em] transition-colors duration-300 ${i + 1 <= currentStep ? 'text-[#006BFF]' : 'text-slate-300'}`}>
-              {label}
+              {step.nav}
             </div>
             <motion.div
               animate={{
@@ -298,32 +299,15 @@ const revealVariants = {
 };
 
 // --- 4. MAIN COMPONENT ---
-const timelineData = [
-  {
-    badge: "STEP 01",
-    title: "Submit Your Vision",
-    description: "Validate real learner demand using platform insights and data signals. Start with a simple course proposal.",
-    image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=2070&auto=format&fit=crop"
-  },
-  {
-    badge: "STEP 02",
-    title: "Design Your Syllabus",
-    description: "Co-create your curriculum with AI-powered guidance and expert feedback to ensure high engagement and retention.",
-    image: "https://images.unsplash.com/photo-1544377193-33dcf4d68fb5?q=80&w=2070&auto=format&fit=crop"
-  },
-  {
-    badge: "STEP 03",
-    title: "Onboarding & QA",
-    description: "Go through our streamlined quality verification to ensure your content meets the platform's premium standards.",
-    image: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?q=80&w=2070&auto=format&fit=crop"
-  },
-  {
-    badge: "STEP 04",
-    title: "Launch & Monetize",
-    description: "Go live and start earning. Track your performance with real-time analytics and automated student feedback loops.",
-    image: "https://images.unsplash.com/photo-1553729459-efe14ef6055d?q=80&w=2070&auto=format&fit=crop"
-  }
-];
+const timelineData = content.sections.journey.steps.map((step, index) => ({
+  ...step,
+  image: [
+    "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=2070&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1544377193-33dcf4d68fb5?q=80&w=2070&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1515187029135-18ee286d815b?q=80&w=2070&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1553729459-efe14ef6055d?q=80&w=2070&auto=format&fit=crop"
+  ][index]
+}));
 
 const initialFormState: TutorApplication = {
   fullName: "",
@@ -731,13 +715,13 @@ const BecomeTutor: React.FC = () => {
 
         <div className="max-w-[1400px] mx-auto px-6 md:px-12 relative z-10 mb-0">
           <SectionHeader
-            badge="ECOSYSTEM READY"
+            badge={content.sections.ecosystem.badge}
             title={
               <>
-                Why <span className="highlight-premium">teach</span> with us?
+                {content.sections.ecosystem.titlePrefix} <span className="highlight-premium">{content.sections.ecosystem.titleHighlight}</span> {content.sections.ecosystem.titleSuffix}
               </>
             }
-            subline="Experience a living platform that works as hard as you do."
+            subline={content.sections.ecosystem.subline}
           />
         </div>
 
@@ -800,13 +784,13 @@ const BecomeTutor: React.FC = () => {
         </div>
         <Timeline
           data={timelineData}
-          badge="STRATEGIC JOURNEY"
+          badge={content.sections.journey.badge}
           title={
             <>
-              How it <span className="highlight-premium">works</span>
+              {content.sections.journey.titlePrefix} <span className="highlight-premium">{content.sections.journey.titleHighlight}</span> {content.sections.journey.titleSuffix}
             </>
           }
-          subline="Your journey to becoming a top-tier tutor starts here. Follow these simple steps to launch your workspace."
+          subline={content.sections.journey.subline}
         />
       </motion.section>
 
@@ -856,279 +840,282 @@ const BecomeTutor: React.FC = () => {
                 <div className="w-20 h-20 bg-[#006BFF] text-white rounded-[24px] flex items-center justify-center mx-auto mb-10 shadow-2xl shadow-blue-500/30">
                   <CheckCircle2 size={32} className="stroke-[3]" />
                 </div>
-                <h3 className="text-3xl font-black text-[#1A1A2E] tracking-tight mb-4">Application Submitted</h3>
+                <h3 className="text-3xl font-black text-[#1A1A2E] tracking-tight mb-4">{content.applyForm.success.title}</h3>
                 <p className="text-[#1A1A2E]/60 max-w-md mx-auto mb-8 font-medium">
-                  Thank you for applying to Ottolearn. Our academic review team will verify your proposal personally and get back to you within 48 hours.
+                  {content.applyForm.success.desc}
                 </p>
                 <MagneticButton
                   type="button"
                   onClick={() => setIsSubmitted(false)}
                   className="px-8 py-3 bg-[#1A1A2E] text-white rounded-xl font-black tracking-wide text-xs hover:bg-[#006BFF] transition-all shadow-xl"
                 >
-                  Submit Another Proposal
+                  {content.applyForm.success.cta}
                 </MagneticButton>
               </motion.div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <LiquidProgressBar currentStep={currentStep} totalSteps={4} />
 
-                <AnimatePresence mode="wait">
-                  {currentStep === 1 && (
-                    <motion.div
-                      key="step1"
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                      className="space-y-4"
-                    >
-                      <div className="flex items-center gap-2 border-b border-[#1A1A2E]/10 pb-2">
-                        <ShieldCheck className="w-4 h-4 text-[#006BFF]" />
-                        <h4 className="text-[12px] font-black tracking-widest text-[#006BFF]">Step 1: Who You Are</h4>
-                      </div>
-                      <div className="grid md:grid-cols-2 gap-2">
-                        <div className="space-y-1">
-                          <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">Full Name</label>
-                          <input type="text" name="fullName" value={formData.fullName} onChange={handleChange} required className="form-premium-input" placeholder="Your legal name" />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">Email Address</label>
-                          <input type="email" name="email" value={formData.email} onChange={handleChange} required className="form-premium-input" placeholder="you@example.com" />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">Phone Number</label>
-                          <input type="tel" name="phone" value={formData.phone} onChange={handleChange} required className="form-premium-input" placeholder="+1 (555) 000-0000" />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">City</label>
-                          <input type="text" name="city" value={formData.city} onChange={handleChange} required className="form-premium-input" placeholder="Bangalore, India" />
-                        </div>
-                        <div className="space-y-1 md:col-span-2">
-                          <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">Timezone</label>
-                          <select name="timezone" value={formData.timezone} onChange={handleChange} required className="form-premium-input appearance-none">
-                            {TIMEZONES.map(tz => <option key={tz} value={tz}>{tz}</option>)}
-                          </select>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
+                {/* Localized references to content steps to satisfy TS type inference */}
+                {(() => {
+                  const step1 = content.applyForm.steps[0] as any;
+                  const step2 = content.applyForm.steps[1] as any;
+                  const step3 = content.applyForm.steps[2] as any;
+                  const step4 = content.applyForm.steps[3] as any;
 
-                  {currentStep === 2 && (
-                    <motion.div
-                      key="step2"
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                      className="space-y-4"
-                    >
-                      <div className="flex items-center gap-2 border-b border-[#1A1A2E]/10 pb-2">
-                        <Brain className="w-4 h-4 text-[#006BFF]" />
-                        <h4 className="text-[12px] font-black tracking-widest text-[#006BFF]">Step 2: Your Expertise</h4>
-                      </div>
-                      <div className="space-y-6">
-                        <div className="space-y-4">
-                          <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">Expertise Streams (Select 1 or more)</label>
-                          <div className="flex flex-wrap gap-2">
-                            {EXPERTISE_STREAMS.map(stream => (
-                              <button
-                                key={stream}
-                                type="button"
-                                onClick={() => handleMultiSelect('expertise_streams', stream)}
-                                className={`px-3 py-1.5 rounded-lg border font-bold text-[10px] transition-all ${formData.expertise_streams.includes(stream) ? 'bg-[#006BFF] border-[#006BFF] text-white' : 'border-[#1A1A2E]/10 text-[#1A1A2E] hover:border-[#006BFF]/20'
-                                  }`}
-                              >
-                                {stream}
-                              </button>
-                            ))}
+                  return (
+                    <AnimatePresence mode="wait">
+                      {currentStep === 1 && (
+                        <motion.div
+                          key="step1"
+                          initial={{ opacity: 0, x: 20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -20 }}
+                          className="space-y-4"
+                        >
+                          <div className="flex items-center gap-2 border-b border-[#1A1A2E]/10 pb-2">
+                            <ShieldCheck className="w-4 h-4 text-[#006BFF]" />
+                            <h4 className="text-[12px] font-black tracking-widest text-[#006BFF]">{step1.badge}</h4>
                           </div>
-                        </div>
-
-                        {formData.expertise_streams.includes('Other') && (
-                          <div className="space-y-1 animate-in fade-in slide-in-from-top-2">
-                            <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">Please specify expertise</label>
-                            <input type="text" name="expertise_other_text" value={formData.expertise_other_text} onChange={handleChange} className="form-premium-input" placeholder="e.g. Bio-Tech, Law, Pottery" />
-                          </div>
-                        )}
-
-                        <div className="grid md:grid-cols-2 gap-2">
-                          <div className="space-y-1">
-                            <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">Years of Experience</label>
-                            <input type="number" name="years_of_experience" value={formData.years_of_experience} onChange={handleChange} required className="form-premium-input" placeholder="e.g. 5" />
-                          </div>
-                          <div className="space-y-1">
-                            <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">LinkedIn / Portfolio URL</label>
-                            <input type="url" name="linkedin_url" value={formData.linkedin_url} onChange={handleChange} className="form-premium-input" placeholder="https://linkedin.com/in/yourprofile" />
-                          </div>
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">Short Bio</label>
-                          <textarea name="bio" rows={4} value={formData.bio} onChange={handleChange} required className="form-premium-input resize-none" placeholder="Briefly describe your background (max 200 characters)" maxLength={200} />
-                          <div className="text-right text-[10px] font-bold text-[#1A1A2E]/30">{formData.bio.length} / 200</div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-
-                  {currentStep === 3 && (
-                    <motion.div
-                      key="step3"
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                      className="space-y-4"
-                    >
-                      <div className="flex items-center gap-2 border-b border-[#1A1A2E]/10 pb-2">
-                        <Layout className="w-4 h-4 text-[#006BFF]" />
-                        <h4 className="text-[12px] font-black tracking-widest text-[#006BFF]">Step 3: Your Course Idea</h4>
-                      </div>
-                      <div className="space-y-4">
-                        <div className="space-y-2">
-                          <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">Proposed Course Title</label>
-                          <input type="text" name="course_title" value={formData.course_title} onChange={handleChange} required className="form-premium-input" placeholder="e.g. Advanced RAG Architectures" />
-                          <div className="flex flex-wrap gap-2">
-                            {getCourseSuggestions().map(suggestion => (
-                              <button
-                                key={suggestion}
-                                type="button"
-                                onClick={() => setFormData(prev => ({ ...prev, course_title: suggestion }))}
-                                className="text-[10px] font-bold px-3 py-1 bg-[#006BFF]/5 text-[#006BFF] rounded-full hover:bg-[#006BFF]/10 transition-colors"
-                              >
-                                + {suggestion}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="grid md:grid-cols-2 gap-2">
-                          <div className="space-y-1">
-                            <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">General Availability</label>
-                            <select name="availability" value={formData.availability} onChange={handleChange} required className="form-premium-input appearance-none">
-                              {AVAILABILITY_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
-                            </select>
-                          </div>
-                          <div className="space-y-2">
-                            <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">Preferred Format</label>
-                            <div className="flex flex-wrap gap-2">
-                              {TEACHING_FORMATS.map(fmt => (
-                                <button
-                                  key={fmt}
-                                  type="button"
-                                  onClick={() => handleMultiSelect('teaching_formats', fmt)}
-                                  className={`text-[10px] px-3 py-1.5 rounded-lg border font-bold transition-all ${formData.teaching_formats.includes(fmt) ? 'bg-[#1A1A2E] border-[#1A1A2E] text-white' : 'border-[#1A1A2E]/10 text-[#1A1A2E]'
-                                    }`}
-                                >
-                                  {fmt}
-                                </button>
-                              ))}
+                          <div className="grid md:grid-cols-2 gap-2">
+                            <div className="space-y-1">
+                              <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">{step1.fields.fullName.label}</label>
+                              <input type="text" name="fullName" value={formData.fullName} onChange={handleChange} required className="form-premium-input" placeholder={step1.fields.fullName.placeholder} />
+                            </div>
+                            <div className="space-y-1">
+                              <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">{step1.fields.email.label}</label>
+                              <input type="email" name="email" value={formData.email} onChange={handleChange} required className="form-premium-input" placeholder={step1.fields.email.placeholder} />
+                            </div>
+                            <div className="space-y-1">
+                              <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">{step1.fields.phone.label}</label>
+                              <input type="tel" name="phone" value={formData.phone} onChange={handleChange} required className="form-premium-input" placeholder={step1.fields.phone.placeholder} />
+                            </div>
+                            <div className="space-y-1">
+                              <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">{step1.fields.city.label}</label>
+                              <input type="text" name="city" value={formData.city} onChange={handleChange} required className="form-premium-input" placeholder={step1.fields.city.placeholder} />
+                            </div>
+                            <div className="space-y-1 md:col-span-2">
+                              <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">{step1.fields.timezone.label}</label>
+                              <select name="timezone" value={formData.timezone} onChange={handleChange} required className="form-premium-input appearance-none">
+                                {TIMEZONES.map(tz => <option key={tz} value={tz}>{tz}</option>)}
+                              </select>
                             </div>
                           </div>
-                        </div>
+                        </motion.div>
+                      )}
 
-                        <div className="space-y-4">
-                          <div className="flex justify-between items-center px-1">
-                            <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40">Course Description</label>
-                            <MagneticButton type="button" onClick={handleAiGenerate} disabled={isGenerating} className="flex items-center gap-2 text-xs font-black text-[#006BFF] hover:text-[#E64833] disabled:opacity-50 transition-colors tracking-widest bg-[#006BFF]/5 px-3 py-1 rounded-full">
-                              {isGenerating ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
-                              {isGenerating ? 'Thinking...' : 'AI Assist'}
-                            </MagneticButton>
+                      {currentStep === 2 && (
+                        <motion.div
+                          key="step2"
+                          initial={{ opacity: 0, x: 20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -20 }}
+                          className="space-y-4"
+                        >
+                          <div className="flex items-center gap-2 border-b border-[#1A1A2E]/10 pb-2">
+                            <Brain className="w-4 h-4 text-[#006BFF]" />
+                            <h4 className="text-[12px] font-black tracking-widest text-[#006BFF]">{step2.badge}</h4>
                           </div>
-                          <div className="relative">
-                            <textarea name="course_description" rows={3} value={formData.course_description} onChange={handleChange} required className="form-premium-input resize-none" placeholder="Detailed syllabus/overview..." />
-                            <AnimatePresence>
-                              {isGenerating && (
-                                <motion.div
-                                  initial={{ opacity: 0 }}
-                                  animate={{ opacity: 1 }}
-                                  exit={{ opacity: 0 }}
-                                  className="absolute inset-0 bg-[#006BFF]/10 backdrop-blur-[2px] rounded-xl overflow-hidden pointer-events-none"
-                                >
-                                  <motion.div
-                                    animate={{
-                                      y: ["0%", "100%", "0%"],
-                                    }}
-                                    transition={{
-                                      duration: 2,
-                                      repeat: Infinity,
-                                      ease: "linear"
-                                    }}
-                                    className="absolute inset-x-0 h-[2px] bg-[#006BFF] shadow-[0_0_15px_#006BFF]"
-                                  />
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
+                          <div className="space-y-6">
+                            <div className="space-y-4">
+                              <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">{step2.fields.expertise.label}</label>
+                              <div className="flex flex-wrap gap-2">
+                                {EXPERTISE_STREAMS.map(stream => (
+                                  <button
+                                    key={stream}
+                                    type="button"
+                                    onClick={() => handleMultiSelect('expertise_streams', stream)}
+                                    className={`px-3 py-1.5 rounded-lg border font-bold text-[10px] transition-all ${formData.expertise_streams.includes(stream) ? 'bg-[#006BFF] border-[#006BFF] text-white' : 'border-[#1A1A2E]/10 text-[#1A1A2E] hover:border-[#006BFF]/20'
+                                      }`}
+                                  >
+                                    {stream}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            {formData.expertise_streams.includes('Other') && (
+                              <div className="space-y-1 animate-in fade-in slide-in-from-top-2">
+                                <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">{step2.fields.other.label}</label>
+                                <input type="text" name="expertise_other_text" value={formData.expertise_other_text} onChange={handleChange} className="form-premium-input" placeholder={step2.fields.other.placeholder} />
+                              </div>
+                            )}
+
+                            <div className="grid md:grid-cols-2 gap-2">
+                              <div className="space-y-1">
+                                <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">{step2.fields.experience.label}</label>
+                                <input type="number" name="years_of_experience" value={formData.years_of_experience} onChange={handleChange} required className="form-premium-input" placeholder={step2.fields.experience.placeholder} />
+                              </div>
+                              <div className="space-y-1">
+                                <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">{step2.fields.portfolio.label}</label>
+                                <input type="url" name="linkedin_url" value={formData.linkedin_url} onChange={handleChange} className="form-premium-input" placeholder={step2.fields.portfolio.placeholder} />
+                              </div>
+                            </div>
+
+                            <div className="space-y-1">
+                              <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">{step2.fields.bio.label}</label>
+                              <textarea name="bio" rows={4} value={formData.bio} onChange={handleChange} required className="form-premium-input resize-none" placeholder={step2.fields.bio.placeholder} maxLength={200} />
+                              <div className="text-right text-[10px] font-bold text-[#1A1A2E]/30">{formData.bio.length} / 200</div>
+                            </div>
                           </div>
-                        </div>
+                        </motion.div>
+                      )}
 
-                        <div className="space-y-0.5">
-                          <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">Target Audience</label>
-                          <textarea name="target_audience" rows={2} value={formData.target_audience} onChange={handleChange} required className="form-premium-input resize-none" placeholder="Describe your ideal student..." />
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-
-                  {currentStep === 4 && (
-                    <motion.div
-                      key="step4"
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                      className="space-y-4"
-                    >
-                      <div className="flex items-center gap-2 border-b border-[#1A1A2E]/10 pb-2">
-                        <TrendingUp className="w-4 h-4 text-[#006BFF]" />
-                        <h4 className="text-[12px] font-black tracking-widest text-[#006BFF]">Step 4: How You'll Earn</h4>
-                      </div>
-
-                      <div className="space-y-4">
-                        <div className="space-y-1">
-                          <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">Payment Model</label>
-                          <div className="grid grid-cols-2 gap-2">
-                            {[
-                              { id: 'commission', label: 'Commission Model', sub: 'Keep 70%' },
-                              { id: 'subscription', label: 'Subscription Model', sub: 'Keep 80% + fee' }
-                            ].map(model => (
-                              <button
-                                key={model.id}
-                                type="button"
-                                onClick={() => setFormData(prev => ({ ...prev, payment_model: model.id as any }))}
-                                className={`p-2 rounded-xl border text-left transition-all ${formData.payment_model === model.id ? 'bg-[#FFC48C]/10 border-[#006BFF]' : 'border-[#1A1A2E]/10'
-                                  }`}
-                              >
-                                <div className="font-black text-[#1A1A2E] text-xs mb-0.5">{model.label}</div>
-                                <div className="text-[10px] font-medium text-[#1A1A2E]/60">{model.sub}</div>
-                              </button>
-                            ))}
+                      {currentStep === 3 && (
+                        <motion.div
+                          key="step3"
+                          initial={{ opacity: 0, x: 20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -20 }}
+                          className="space-y-4"
+                        >
+                          <div className="flex items-center gap-2 border-b border-[#1A1A2E]/10 pb-2">
+                            <Layout className="w-4 h-4 text-[#006BFF]" />
+                            <h4 className="text-[12px] font-black tracking-widest text-[#006BFF]">{step3.badge}</h4>
                           </div>
-                        </div>
+                          <div className="space-y-4">
+                            <div className="space-y-2">
+                              <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">{step3.fields.title.label}</label>
+                              <input type="text" name="course_title" value={formData.course_title} onChange={handleChange} required className="form-premium-input" placeholder={step3.fields.title.placeholder} />
+                              <div className="flex flex-wrap gap-2">
+                                {getCourseSuggestions().map(suggestion => (
+                                  <button
+                                    key={suggestion}
+                                    type="button"
+                                    onClick={() => setFormData(prev => ({ ...prev, course_title: suggestion }))}
+                                    className="text-[10px] font-bold px-3 py-1 bg-[#006BFF]/5 text-[#006BFF] rounded-full hover:bg-[#006BFF]/10 transition-colors"
+                                  >
+                                    + {suggestion}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                            <div className="grid md:grid-cols-2 gap-2">
+                              <div className="space-y-1">
+                                <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">{step3.fields.availability.label}</label>
+                                <select name="availability" value={formData.availability} onChange={handleChange} required className="form-premium-input appearance-none">
+                                  {AVAILABILITY_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                                </select>
+                              </div>
+                              <div className="space-y-2">
+                                <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">{step3.fields.format.label}</label>
+                                <div className="flex flex-wrap gap-2">
+                                  {TEACHING_FORMATS.map(fmt => (
+                                    <button
+                                      key={fmt}
+                                      type="button"
+                                      onClick={() => handleMultiSelect('teaching_formats', fmt)}
+                                      className={`text-[10px] px-3 py-1.5 rounded-lg border font-bold transition-all ${formData.teaching_formats.includes(fmt) ? 'bg-[#1A1A2E] border-[#1A1A2E] text-white' : 'border-[#1A1A2E]/10 text-[#1A1A2E]'
+                                        }`}
+                                    >
+                                      {fmt}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
 
-                        <div className="space-y-1">
-                          <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">Preferred Payout Method</label>
-                          <select name="payout_method" value={formData.payout_method} onChange={handleChange} required className="form-premium-input appearance-none">
-                            {PAYOUT_METHODS.map(m => <option key={m} value={m}>{m}</option>)}
-                          </select>
-                        </div>
+                            <div className="space-y-4">
+                              <div className="flex justify-between items-center px-1">
+                                <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40">{step3.fields.description.label}</label>
+                                <MagneticButton type="button" onClick={handleAiGenerate} disabled={isGenerating} className="flex items-center gap-2 text-xs font-black text-[#006BFF] hover:text-[#E64833] disabled:opacity-50 transition-colors tracking-widest bg-[#006BFF]/5 px-3 py-1 rounded-full">
+                                  {isGenerating ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
+                                  {isGenerating ? step3.fields.description.aiThinking : step3.fields.description.aiAssist}
+                                </MagneticButton>
+                              </div>
+                              <div className="relative">
+                                <textarea name="course_description" rows={3} value={formData.course_description} onChange={handleChange} required className="form-premium-input resize-none" placeholder={step3.fields.description.placeholder} />
+                                <AnimatePresence>
+                                  {isGenerating && (
+                                    <motion.div
+                                      initial={{ opacity: 0 }}
+                                      animate={{ opacity: 1 }}
+                                      exit={{ opacity: 0 }}
+                                      className="absolute inset-0 bg-[#006BFF]/10 backdrop-blur-[2px] rounded-xl overflow-hidden pointer-events-none"
+                                    >
+                                      <motion.div
+                                        animate={{
+                                          y: ["0%", "100%", "0%"],
+                                        }}
+                                        transition={{
+                                          duration: 2,
+                                          repeat: Infinity,
+                                          ease: "linear"
+                                        }}
+                                        className="absolute inset-x-0 h-[2px] bg-[#006BFF] shadow-[0_0_15px_#006BFF]"
+                                      />
+                                    </motion.div>
+                                  )}
+                                </AnimatePresence>
+                              </div>
+                            </div>
 
-                        <div className="flex items-start gap-2 bg-[#1A1A2E]/5 p-3 rounded-xl border border-[#1A1A2E]/10">
-                          <div className="relative flex items-center h-4">
-                            <input
-                              type="checkbox"
-                              name="agreed_to_terms"
-                              checked={formData.agreed_to_terms}
-                              onChange={handleChange}
-                              required
-                              className="w-4 h-4 text-[#006BFF] border-[#1A1A2E]/20 rounded focus:ring-[#006BFF]"
-                            />
+                            <div className="space-y-0.5">
+                              <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">{step3.fields.audience.label}</label>
+                              <textarea name="target_audience" rows={2} value={formData.target_audience} onChange={handleChange} required className="form-premium-input resize-none" placeholder={step3.fields.audience.placeholder} />
+                            </div>
                           </div>
-                          <div className="text-[10px]">
-                            <label htmlFor="agreed_to_terms" className="font-bold text-[#1A1A2E]">Terms & Conditions</label>
-                            <p className="text-[#1A1A2E]/60">I agree to Ottolearn's instructor agreement.</p>
+                        </motion.div>
+                      )}
+
+                      {currentStep === 4 && (
+                        <motion.div
+                          key="step4"
+                          initial={{ opacity: 0, x: 20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -20 }}
+                          className="space-y-4"
+                        >
+                          <div className="flex items-center gap-2 border-b border-[#1A1A2E]/10 pb-2">
+                            <TrendingUp className="w-4 h-4 text-[#006BFF]" />
+                            <h4 className="text-[12px] font-black tracking-widest text-[#006BFF]">{step4.badge}</h4>
                           </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                          <div className="space-y-4">
+                            <div className="space-y-1">
+                              <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">{step4.fields.paymentModel.label}</label>
+                              <div className="grid grid-cols-2 gap-2">
+                                {step4.fields.paymentModel.options.map((model: any) => (
+                                  <button
+                                    key={model.id}
+                                    type="button"
+                                    onClick={() => setFormData(prev => ({ ...prev, payment_model: model.id as any }))}
+                                    className={`p-2 rounded-xl border text-left transition-all ${formData.payment_model === model.id ? 'bg-[#FFC48C]/10 border-[#006BFF]' : 'border-[#1A1A2E]/10'
+                                      }`}
+                                  >
+                                    <div className="font-black text-[#1A1A2E] text-xs mb-0.5">{model.name}</div>
+                                    <div className="text-[10px] font-medium text-[#1A1A2E]/60">{model.sub}</div>
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                            <div className="space-y-1">
+                              <label className="text-[11px] font-black tracking-wider text-[#1A1A2E]/40 px-1">{step4.fields.payout.label}</label>
+                              <select name="payout_method" value={formData.payout_method} onChange={handleChange} required className="form-premium-input appearance-none">
+                                {PAYOUT_METHODS.map(m => <option key={m} value={m}>{m}</option>)}
+                              </select>
+                            </div>
+                            <div className="flex items-start gap-2 bg-[#1A1A2E]/5 p-3 rounded-xl border border-[#1A1A2E]/10">
+                              <div className="relative flex items-center h-4">
+                                <input
+                                  type="checkbox"
+                                  name="agreed_to_terms"
+                                  checked={formData.agreed_to_terms}
+                                  onChange={handleChange}
+                                  required
+                                  className="w-4 h-4 text-[#006BFF] border-[#1A1A2E]/20 rounded focus:ring-[#006BFF]"
+                                />
+                              </div>
+                              <div className="text-[10px]">
+                                <label htmlFor="agreed_to_terms" className="font-bold text-[#1A1A2E]">{step4.fields.terms.label}</label>
+                                <p className="text-[#1A1A2E]/60">{step4.fields.terms.text}</p>
+                              </div>
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  );
+                })()}
 
                 {/* Submit / Navigation Action */}
                 <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-4 border-t border-[#1A1A2E]/10">
@@ -1140,13 +1127,13 @@ const BecomeTutor: React.FC = () => {
                         className="px-6 py-2 bg-[#1A1A2E]/5 text-[#1A1A2E] font-black text-xs rounded-lg hover:bg-[#1A1A2E]/10 transition-all flex items-center gap-2"
                       >
                         <ArrowRight size={14} className="rotate-180" />
-                        Back
+                        {content.applyForm.controls.back}
                       </button>
                     )}
                     <div className="flex items-start gap-4 text-[#1A1A2E]/40 max-w-sm">
                       {currentStep === 4 && <CheckCircle2 size={24} className="text-[#006BFF] shrink-0" />}
                       <p className="text-[10px] md:text-xs font-medium leading-relaxed">
-                        {currentStep < 4 ? `Step ${currentStep} of 4. Your draft is automatically saved.` : 'By submitting, you agree to our Terms. We review every application personally within 48 hours.'}
+                        {currentStep < 4 ? `Step ${currentStep} of 4. ${content.applyForm.controls.draftSaved}` : content.applyForm.controls.submissionTerms}
                       </p>
                     </div>
                   </div>
@@ -1157,7 +1144,7 @@ const BecomeTutor: React.FC = () => {
                       disabled={isSubmitting}
                       className="w-full md:w-48 rounded-xl bg-[#006BFF] py-3 text-xs font-black tracking-widest text-white shadow-lg shadow-[#006BFF]/20 transition-all disabled:opacity-50"
                     >
-                      {isSubmitting ? "Sending..." : (currentStep < 4 ? "Next Step" : "Apply Now")}
+                      {isSubmitting ? content.applyForm.controls.sending : (currentStep < 4 ? content.applyForm.controls.next : content.applyForm.controls.apply)}
                     </MagneticButton>
                     {submitMessage && (
                       <p className={`text-sm font-bold ${submitMessage.includes('successfully') ? 'text-emerald-600' : 'text-[#006BFF]'}`}>
@@ -1199,77 +1186,39 @@ const BecomeTutor: React.FC = () => {
                 <X size={24} />
               </button>
 
-              <div className="space-y-6 relative z-10">
-                <div className="flex items-center gap-3">
+              <div className="mb-10 relative z-10">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#006BFF]/5 border border-[#006BFF]/10 mb-6">
                   <div className="w-1.5 h-1.5 rounded-full bg-[#006BFF] animate-pulse" />
-                  <p className="text-[10px] font-black tracking-[0.2em] text-[#006BFF]">
-                    Operational Command
-                  </p>
+                  <span className="text-[9px] font-black tracking-[0.2em] text-[#006BFF] uppercase">{content.loginModal.badge}</span>
                 </div>
-                <h3 className="text-4xl font-black text-[#1A1A2E] tracking-tight leading-none">Authentication</h3>
-                <p className="text-sm text-slate-400 font-bold tracking-widest max-w-sm">
-                  Access your strategic tutor dispatch and mission control progress.
+                <h3 className="text-4xl font-black text-[#1A1A2E] tracking-tighter mb-4">{content.loginModal.title}</h3>
+                <p className="text-gray-500 font-medium text-sm leading-relaxed max-w-sm">
+                  {content.loginModal.subline}
                 </p>
               </div>
-
-              <form className="mt-16 space-y-8 relative z-10" onSubmit={handleTutorLogin}>
-                <div className="space-y-3">
-                  <label className="text-[10px] font-black tracking-widest text-[#1A1A2E]/40 px-2">
-                    Email
-                  </label>
-                  <motion.input
-                    initial={{ x: -20, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    transition={{ delay: 0.2 }}
-                    type="email"
-                    value={loginEmail}
-                    onChange={(e) => setLoginEmail(e.target.value)}
-                    className="w-full rounded-2xl border-none bg-slate-50 px-8 py-5 text-[#1A1A2E] font-black placeholder-slate-300 focus:bg-white focus:ring-4 focus:ring-[#006BFF]/10 transition-all text-sm tracking-tight"
-                    placeholder="ARCHITECT@OTTOLEARN.COM"
-                    autoFocus
-                  />
+              <form onSubmit={handleTutorLogin} className="space-y-6 relative z-10">
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-black uppercase tracking-[0.15em] text-[#1A1A2E]/40 px-1">{content.loginModal.fields.email.label}</label>
+                    <input type="email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} className="w-full bg-[#F8FAFF] border border-[#1A1A2E]/5 rounded-2xl px-6 py-4 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#006BFF]/20 transition-all" placeholder={content.loginModal.fields.email.placeholder} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-black uppercase tracking-[0.15em] text-[#1A1A2E]/40 px-1">{content.loginModal.fields.password.label}</label>
+                    <input type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} className="w-full bg-[#F8FAFF] border border-[#1A1A2E]/5 rounded-2xl px-6 py-4 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#006BFF]/20 transition-all" placeholder={content.loginModal.fields.password.placeholder} />
+                  </div>
                 </div>
-
-                <div className="space-y-3">
-                  <label className="text-[10px] font-black tracking-widest text-[#1A1A2E]/40 px-2">
-                    Password
-                  </label>
-                  <motion.input
-                    initial={{ x: -20, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    transition={{ delay: 0.3 }}
-                    type="password"
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    className="w-full rounded-2xl border-none bg-slate-50 px-8 py-5 text-[#1A1A2E] font-black placeholder-slate-300 focus:bg-white focus:ring-4 focus:ring-[#006BFF]/10 transition-all text-sm"
-                    placeholder="••••••••"
-                  />
-                </div>
-
                 {loginError && (
-                  <motion.p
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="text-xs font-black tracking-widest text-rose-500 bg-rose-50 rounded-2xl px-6 py-4 flex items-center gap-3 border border-rose-100"
-                  >
-                    <div className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                    {loginError}
-                  </motion.p>
+                  <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="p-4 bg-[#006BFF]/5 border border-[#006BFF]/10 rounded-2xl flex items-center gap-3">
+                    <X size={16} className="text-[#006BFF]" />
+                    <p className="text-xs font-bold text-[#006BFF]">{loginError}</p>
+                  </motion.div>
                 )}
-
-                <MagneticButton
-                  type="submit"
-                  disabled={isLoggingIn}
-                  className="w-full rounded-2xl bg-[#1A1A2E] py-6 text-xs font-black tracking-[0.2em] text-white shadow-2xl shadow-navy-900/20 transition-all disabled:opacity-50 hover:bg-[#006BFF]"
-                >
-                  {isLoggingIn ? "Syncing..." : "Login"}
+                <MagneticButton type="submit" disabled={isLoggingIn} className="w-full bg-[#006BFF] hover:bg-[#0052CC] text-white py-5 rounded-[24px] font-black tracking-widest text-xs shadow-2xl shadow-[#006BFF]/30 transition-all disabled:opacity-50">
+                  {isLoggingIn ? content.loginModal.actions.syncing : content.loginModal.actions.login}
                 </MagneticButton>
-
-                <div className="flex items-center justify-center gap-4 opacity-20 group">
-                  <ShieldCheck className="w-4 h-4" />
-                  <p className="text-[9px] font-black text-[#1A1A2E] tracking-[0.3em]">
-                    Secure Data Terminal
-                  </p>
+                <div className="pt-4 flex items-center justify-center gap-2 text-[9px] font-black uppercase tracking-[0.3em] text-slate-300">
+                  <ShieldCheck size={12} className="text-[#006BFF]/30" />
+                  {content.loginModal.footer.status}
                 </div>
               </form>
             </motion.div>

@@ -131,7 +131,7 @@ export default function TutorCopilotSheet({ open, onOpenChange }: TutorCopilotSh
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-full sm:max-w-[400px] md:max-w-[450px] p-0 border-l border-slate-200 bg-white flex flex-col">
         <SheetHeader className="p-6 border-b border-slate-200">
-          <div className="flex items-center gap-2 text-emerald-600 mb-1">
+          <div className="flex items-center gap-2 text-[#006BFF] mb-1">
             <Sparkles className="w-4 h-4" />
             <p className="text-[10px] uppercase tracking-[0.3em] font-bold">AI Copilot</p>
           </div>
@@ -145,7 +145,7 @@ export default function TutorCopilotSheet({ open, onOpenChange }: TutorCopilotSh
               <button
                 key={i}
                 onClick={() => performAssistantQuery(prompt)}
-                className="text-left text-sm p-3 rounded-xl border-2 border-emerald-100 bg-white hover:border-emerald-500 hover:bg-emerald-50/50 transition-all text-slate-700 hover:text-emerald-700 font-medium shadow-sm"
+                className="text-left text-sm p-3 rounded-xl border-2 border-blue-100 bg-white hover:border-blue-500 hover:bg-blue-50/50 transition-all text-slate-700 hover:text-blue-700 font-medium shadow-sm"
               >
                 {prompt}
               </button>
@@ -173,7 +173,7 @@ export default function TutorCopilotSheet({ open, onOpenChange }: TutorCopilotSh
                 <div
                   className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${message.role === "assistant"
                     ? "bg-slate-100 text-slate-900 rounded-tl-none"
-                    : "bg-emerald-600 text-white rounded-tr-none shadow-md shadow-emerald-600/20"
+                    : "bg-[#006BFF] text-white rounded-tr-none shadow-md shadow-blue-600/20"
                     }`}
                 >
                   <p className="text-[9px] uppercase tracking-wider opacity-60 font-bold mb-1">
@@ -220,9 +220,9 @@ export default function TutorCopilotSheet({ open, onOpenChange }: TutorCopilotSh
             <Button
               type="submit"
               disabled={!selectedCourseId || assistantLoading || !assistantInput.trim()}
-              className="bg-[#2D3748] text-white hover:bg-[#1A202C] shadow-sm rounded-xl px-4 h-11 shrink-0 font-bold whitespace-nowrap"
+              className="bg-[#006BFF] text-white hover:bg-[#0052CC] shadow-lg shadow-blue-500/20 rounded-xl px-6 h-11 shrink-0 font-black tracking-wide whitespace-nowrap transition-all active:scale-95"
             >
-              {assistantLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Ask"}
+              {assistantLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "ASK"}
             </Button>
           </form>
         </div>

@@ -11,36 +11,9 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import content from '@/content/content.json';
 
-const footerLinks = [
-  {
-    title: 'Platform',
-    links: [
-      { name: 'Intelligence Gap', href: '#gap' },
-      { name: 'Ecosystem', href: '#ecosystem' },
-      { name: 'The Journey', href: '#process' },
-      { name: 'Impact', href: '#apply' },
-    ]
-  },
-  {
-    title: 'Resources',
-    links: [
-      { name: 'Tutor Guide', href: '#' },
-      { name: 'Best Practices', href: '#' },
-      { name: 'Earnings Calculator', href: '#' },
-      { name: 'API Reference', href: '#' },
-    ]
-  },
-  {
-    title: 'Company',
-    links: [
-      { name: 'About Us', href: '#' },
-      { name: 'Privacy Policy', href: '#' },
-      { name: 'Terms of Service', href: '#' },
-      { name: 'Contact Support', href: '#' },
-    ]
-  }
-];
+const footerLinks = content.footer.navigation;
 
 const TutorFooter: React.FC = () => {
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -65,11 +38,11 @@ const TutorFooter: React.FC = () => {
                 <span className="text-white text-xl font-black">O</span>
               </div>
               <span className="text-2xl font-black text-[#1A1A2E] tracking-tight uppercase">
-                Ottolearn<span className="text-[#006BFF]">.</span>
+                {content.footer.brand.name}<span className="text-[#006BFF]">.</span>
               </span>
             </div>
             <p className="text-[#1A1A2E]/60 text-[11px] font-bold uppercase tracking-wider leading-relaxed max-w-sm">
-              Empowering professional instructors with high-frequency telemetry tools and unified command layers.
+              {content.footer.brand.description}
             </p>
             <div className="flex items-center gap-4">
               {[
@@ -92,13 +65,13 @@ const TutorFooter: React.FC = () => {
 
           {/* Links Columns */}
           <div className="lg:col-span-5 grid grid-cols-2 md:grid-cols-3 gap-8">
-            {footerLinks.map((column) => (
+            {footerLinks.map((column: any) => (
               <div key={column.title} className="flex flex-col gap-6">
                 <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-[#1A1A2E]/30">
                   {column.title}
                 </h4>
                 <ul className="flex flex-col gap-4">
-                  {column.links.map((link) => (
+                  {column.links.map((link: any) => (
                     <li key={link.name}>
                       <a
                         href={link.href}
@@ -118,15 +91,15 @@ const TutorFooter: React.FC = () => {
           <div className="lg:col-span-3">
             <div className="p-8 rounded-[2rem] bg-[#006BFF]/5 border border-[#006BFF]/10 flex flex-col gap-6">
               <div className="flex flex-col gap-2">
-                <h4 className="text-xs font-black uppercase tracking-[0.25em] text-[#1A1A2E]">Signal Ingress</h4>
+                <h4 className="text-xs font-black uppercase tracking-[0.25em] text-[#1A1A2E]">{content.footer.newsletter.title}</h4>
                 <p className="text-[9px] font-bold uppercase tracking-widest text-[#1A1A2E]/50 leading-relaxed">
-                  Join our transmission feed for the latest operational updates.
+                  {content.footer.newsletter.description}
                 </p>
               </div>
               <div className="relative group">
                 <input
                   type="email"
-                  placeholder="ARCHITECT@SIGNAL.OPS"
+                  placeholder={content.footer.newsletter.placeholder}
                   className="w-full bg-white border border-[#006BFF]/10 rounded-xl px-4 py-3 text-[10px] font-black uppercase tracking-widest text-[#1A1A2E] placeholder-[#1A1A2E]/20 focus:outline-none focus:ring-2 focus:ring-[#006BFF]/20 transition-all"
                 />
                 <button className="absolute right-2 top-1.5 bottom-1.5 w-8 h-8 rounded-lg bg-[#006BFF] text-white flex items-center justify-center shadow-lg shadow-[#006BFF]/20 transition-transform active:scale-95">
@@ -142,16 +115,16 @@ const TutorFooter: React.FC = () => {
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-[#1A1A2E]/30">
               <ShieldCheck size={14} className="text-[#006BFF]/50" />
-              <span>Enterprise Grade Security</span>
+              <span>{content.footer.bottomBar.security}</span>
             </div>
             <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-[#1A1A2E]/30">
               <Globe size={14} className="text-[#006BFF]/50" />
-              <span>Mission Control v1.2</span>
+              <span>{content.footer.bottomBar.version}</span>
             </div>
           </div>
 
           <p className="text-[9px] font-black uppercase tracking-[0.3em] text-[#1A1A2E]/20">
-            Signal Operations Network © 2026 • Built for Performance
+            {content.footer.bottomBar.copyright}
           </p>
         </div>
       </div>

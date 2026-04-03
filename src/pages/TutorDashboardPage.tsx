@@ -1098,33 +1098,32 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
   // --- View 1: TOPIC SELECTION HUB ---
   if (!selectedCourseId) {
     return (
-      <div className="min-h-screen bg-[#F8FAFF] py-6 px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center overflow-hidden relative">
-          {/* Organic Background Element */}
-          <div className="absolute top-0 left-0 w-full h-[400px] bg-[radial-gradient(circle_at_top_right,_#006BFF10_0%,_transparent_70%)] opacity-70 pointer-events-none" />
-          <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-[radial-gradient(circle_at_bottom_left,_#006BFF05_0%,_transparent_70%)] opacity-50 pointer-events-none" />
+      <div className="min-h-screen bg-[#F8FAFF] py-4 px-4 sm:px-6 lg:px-8 flex flex-col items-center pt-10 overflow-hidden relative">
+          {/* Subtle Background Element */}
+          <div className="absolute top-0 left-0 w-full h-[300px] bg-[radial-gradient(circle_at_top_right,_#006BFF08_0%,_transparent_70%)] pointer-events-none" />
           
           <motion.div 
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", damping: 20, stiffness: 100 }}
-            className="text-center max-w-4xl mb-12 relative z-10"
+            className="text-center max-w-4xl mb-8 relative z-10"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#006BFF]/10 border border-[#006BFF]/20 text-[#006BFF] text-[10px] font-black uppercase tracking-[0.2em] mb-6 shadow-sm">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#006BFF]/10 border border-[#006BFF]/20 text-[#006BFF] text-[9px] font-black uppercase tracking-[0.2em] mb-4 shadow-sm">
+              <Sparkles className="w-3 h-3" />
               <span>Teaching Command Center</span>
             </div>
-            <h1 className="text-4xl sm:text-5xl font-black text-[#1A1A2E] tracking-tighter mb-4 leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-black text-[#1A1A2E] tracking-tight mb-2 leading-tight">
               Hello, <span className="text-[#006BFF]">{session.fullName?.split(' ')[0] ?? 'Tutor'}</span>.
             </h1>
-            <p className="text-lg text-slate-500 font-bold max-w-xl mx-auto leading-relaxed opacity-60">
+            <p className="text-sm text-slate-500 font-bold max-w-lg mx-auto leading-relaxed opacity-60">
               Your curriculum is ready. Select a topic to manage your learners.
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl w-full relative z-10" style={{ perspective: "1200px" }}>
+          <div className="flex flex-wrap justify-center gap-10 max-w-7xl w-full relative z-10" style={{ perspective: "1200px" }}>
             {coursesLoading ? (
                Array(3).fill(0).map((_, i) => (
-                  <div key={i} className="animate-pulse bg-white border border-slate-100 h-[220px] rounded-[32px] shadow-sm" />
+                <div key={i} className="animate-pulse bg-white border border-slate-100 h-[340px] w-full md:w-[48%] lg:w-[500px] rounded-[32px] shadow-sm" />
                ))
             ) : courses.map((course, index) => (
               <motion.div 
@@ -1138,85 +1137,43 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                   delay: index * 0.1 
                 }}
                 whileHover={{ 
-                  y: -12, 
-                  rotateX: 3,
-                  rotateY: -3,
-                  boxShadow: "0 40px 80px -15px rgba(36, 72, 85, 0.25), 0 0 30px rgba(36, 72, 85, 0.15)",
+                  y: -4, 
+                  boxShadow: "0 20px 40px -10px rgba(0, 107, 255, 0.1)",
                 }}
-                whileTap={{ scale: 0.92, y: 0, rotateX: 0, rotateY: 0 }}
+                whileTap={{ scale: 0.98, y: 0 }}
                 onClick={() => handleCourseSelect(course.courseId)}
-                className="bg-white/90 backdrop-blur-3xl rounded-[40px] p-8 border border-white/50 shadow-soft group cursor-pointer flex flex-col h-auto min-h-[280px] hover:border-[#006BFF]/30 transition-all duration-700 relative overflow-hidden"
+                className="bg-white rounded-[24px] p-6 border border-slate-200/60 shadow-sm group cursor-pointer flex flex-col h-auto min-h-[340px] w-full md:w-[48%] lg:w-[500px] hover:border-[#006BFF]/30 transition-all duration-300 relative overflow-hidden"
               >
-                {/* Advanced Background Aurora */}
-                <motion.div 
-                  animate={{ 
-                    scale: [1, 1.2, 1],
-                    rotate: [0, 90, 0],
-                    x: [0, 20, 0],
-                    y: [0, -20, 0]
-                  }}
-                  transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-                  className="absolute -top-20 -right-20 w-64 h-64 bg-[#006BFF]/10 rounded-full blur-[80px] pointer-events-none group-hover:bg-[#006BFF]/20 transition-colors"
-                />
-                <motion.div 
-                  animate={{ 
-                    scale: [1.2, 1, 1.2],
-                    rotate: [0, -90, 0],
-                    x: [0, -20, 0],
-                    y: [0, 20, 0]
-                  }}
-                  transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-                  className="absolute -bottom-20 -left-20 w-64 h-64 bg-[#006BFF]/5 rounded-full blur-[80px] pointer-events-none group-hover:bg-[#006BFF]/10 transition-colors"
-                />
 
-                {/* Glass Shimmer */}
-                <motion.div 
-                  initial={{ x: "-150%", opacity: 0 }}
-                  whileHover={{ x: "250%", opacity: 1 }}
-                  transition={{ duration: 1.2, ease: "circOut" }}
-                  className="absolute inset-0 z-0 pointer-events-none bg-gradient-to-r from-transparent via-white/60 to-transparent skew-x-[-35deg]"
-                />
-
-                <div className="flex items-center justify-between mb-8 relative z-10">
+                <div className="flex items-center justify-between mb-4 relative z-10">
                   <motion.div 
-                    whileHover={{ scale: 1.15, rotate: 12 }}
-                    className="w-16 h-16 bg-[#006BFF]/5 rounded-2xl flex items-center justify-center text-[#006BFF] shadow-inner group-hover:bg-[#006BFF] group-hover:text-white group-hover:shadow-[0_10px_30px_rgba(0,107,255,0.4)] transition-all duration-700"
+                    whileHover={{ scale: 1.05 }}
+                    className="w-10 h-10 bg-[#006BFF]/5 rounded-xl flex items-center justify-center text-[#006BFF] group-hover:bg-[#006BFF] group-hover:text-white transition-all duration-300"
                   >
-                    <Library className="w-8 h-8" />
+                    <Library className="w-5 h-5" />
                   </motion.div>
-                  <div className="opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-500">
-                    <div className="bg-[#1A1A2E] text-white text-[9px] font-black py-1.5 px-4 rounded-full uppercase tracking-widest shadow-xl">
-                      Manage Topic
-                    </div>
-                  </div>
                 </div>
                 
-                <h3 className="text-3xl font-black text-[#1A1A2E] mb-4 group-hover:text-[#006BFF] transition-colors leading-[1.1] tracking-tighter relative z-10">
+                <h3 className="text-xl font-black text-[#1A1A2E] mb-2 group-hover:text-[#006BFF] transition-colors leading-tight tracking-tight relative z-10">
                   {course.title}
                 </h3>
-                <p className="text-slate-500 text-sm leading-snug font-bold flex-1 mb-8 relative z-10 opacity-60 group-hover:opacity-100 transition-opacity">
-                  {course.description || "Master the digital classroom. Orchestrate your curriculum, drive engagement, and track learning deep-signals for this topic."}
+                <p className="text-slate-500 text-[11px] leading-snug font-bold flex-1 mb-6 relative z-10 opacity-70 group-hover:opacity-100 transition-opacity">
+                  {course.description || "Orchestrate your curriculum and track learner signals."}
                 </p>
                 
-                <div className="flex items-center gap-2 text-[#006BFF] font-black text-[10px] uppercase tracking-[2px] pt-6 border-t border-[#006BFF]/10 group-hover:border-[#006BFF]/30 transition-all relative z-10">
-                  <span>Enter Command Center</span>
-                  <motion.div 
-                    animate={{ x: [0, 4, 0] }}
-                    transition={{ duration: 1.5, repeat: Infinity }}
-                    className="flex"
-                  >
-                    &rarr;
-                  </motion.div>
+                <div className="flex items-center gap-2 text-[#006BFF] font-black text-[9px] uppercase tracking-widest pt-4 border-t border-[#006BFF]/10 relative z-10">
+                  <span>Enter</span>
+                  <ChevronRight className="w-3 h-3" />
                 </div>
               </motion.div>
             ))}
 
             {/* My Proposals & New Course Section */}
             <motion.div 
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: courses.length * 0.1 }}
-              className="bg-white border border-slate-200 rounded-[32px] p-8 flex flex-col relative overflow-hidden group shadow-sm"
+              transition={{ delay: courses.length * 0.05 }}
+              className="bg-white border border-slate-200 rounded-[24px] p-6 flex flex-col relative overflow-hidden group shadow-sm w-full md:w-[48%] lg:w-[500px] min-h-[340px]"
             >
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3">
@@ -1510,74 +1467,7 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
   }
 
 
-  const renderBreadcrumbHeader = () => {
-    const formatLabel =
-      selectedFormat === "cohort"
-        ? "Cohorts"
-        : selectedFormat === "workshop"
-        ? "Workshops"
-        : selectedFormat === "ondemand"
-        ? "On-Demand"
-        : "Program";
-    const selectedCohortName = cohorts.find((cohort) => cohort.cohortId === selectedCohortId)?.name ?? "No cohort";
 
-    return (
-      <div className="sticky top-4 z-40 px-6 pointer-events-none">
-        <motion.div
-          initial={{ y: -20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          className="max-w-7xl mx-auto flex items-center gap-3 p-2 pl-6 bg-white/60 backdrop-blur-3xl border border-white/40 shadow-[0_8px_32px_rgba(0,107,255,0.08)] rounded-[20px] pointer-events-auto"
-        >
-          <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 overflow-x-auto no-scrollbar py-1 shrink-0 uppercase tracking-widest">
-            <button
-              onClick={() => handleCourseSelect(null)}
-              className="hover:bg-blue-50 hover:text-[#006BFF] px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 shrink-0"
-            >
-              <Home className="w-3.5 h-3.5" /> Hub
-            </button>
-            <Select value={selectedCourseId || ''} onValueChange={handleCourseSelect}>
-              <SelectTrigger className="bg-transparent border-none p-0 h-auto font-black text-[#1A1A2E] uppercase tracking-widest text-[10px] focus:ring-0 w-auto">
-                <SelectValue placeholder="Select Course" />
-              </SelectTrigger>
-              <SelectContent>
-                {courses.map(c => (
-                  <SelectItem key={c.courseId} value={c.courseId}>{c.title}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <span className="text-slate-200 shrink-0 mx-1">/</span>
-            <Select value={selectedFormat} onValueChange={(v) => handleFormatSelect(v as DeliveryFormat)}>
-              <SelectTrigger className="bg-transparent border-none p-0 h-auto font-black text-slate-500 uppercase tracking-widest text-[10px] focus:ring-0 w-auto">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="cohort">Cohorts</SelectItem>
-                <SelectItem value="ondemand">On-Demand</SelectItem>
-                <SelectItem value="workshop">Workshops</SelectItem>
-              </SelectContent>
-            </Select>
-
-            {selectedFormat === "cohort" && (
-              <>
-                <span className="text-slate-200 shrink-0 mx-1">/</span>
-                <Select value={selectedCohortId || ''} onValueChange={handleCohortSelect}>
-                  <SelectTrigger className="bg-transparent border-none p-0 h-auto font-black text-[#006BFF] uppercase tracking-widest text-[10px] focus:ring-0 w-auto min-w-[120px]">
-                    <SelectValue placeholder="Select Cohort" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {cohorts.map(c => (
-                      <SelectItem key={c.cohortId} value={c.cohortId}>{c.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </>
-            )}
-          </div>
-        </motion.div>
-      </div>
-    );
-  };
 
   const showCommandCenter = view === 'command-center';
   const showClassroom = view === 'classroom';
@@ -1585,7 +1475,6 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
 
   return (
     <>
-      {renderBreadcrumbHeader()}
       <div className="min-h-screen">
         <div className="w-full pb-16 pt-6 text-[#1A202C]">
           {selectedFormat !== 'workshop' && (
@@ -1593,23 +1482,22 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
               {showCommandCenter && (
           <section id="overview" className="mb-0">
             {/* Two-Column Hero Section */}
-            <div className="bg-white rounded-[32px] p-10 shadow-xl shadow-blue-500/5 mb-8 border border-slate-100/50">
-              <div className="flex flex-col lg:flex-row gap-16 items-center lg:items-start">
+            <div className="bg-white rounded-[24px] p-8 shadow-sm mb-4 border border-slate-100/50">
+              <div className="flex flex-col lg:flex-row gap-10 items-center lg:items-start">
                 {/* LEFT COLUMN - Welcome Content (40%) */}
-                <div className="flex-none lg:w-[500px] space-y-6">
+                <div className="flex-none lg:w-[400px] space-y-4">
                   {/* Label */}
-                  <p className="text-[10px] font-black uppercase tracking-[2px] text-[#006BFF]">
+                  <p className="text-[9px] font-black uppercase tracking-[2px] text-[#006BFF] opacity-80">
                     TUTOR COMMAND CENTER
                   </p>
 
                   {/* Heading */}
                   <div>
-                    <h1 className="text-4xl font-black text-[#1A1A2E] leading-tight mb-4 tracking-tighter">
-                      Welcome back, <br/>
-                      <span className="text-[#006BFF]">{session.fullName ?? 'Tutor'}</span>
+                    <h1 className="text-2xl font-black text-[#1A1A2E] leading-tight mb-2 tracking-tight">
+                      Welcome back, <span className="text-[#006BFF]">{session.fullName?.split(' ')[0] ?? 'Tutor'}</span>
                     </h1>
-                    <p className="text-base text-slate-500 font-bold leading-relaxed max-w-[450px] opacity-70">
-                      Monitor every learner signal, respond to alerts, and guide your class from a single surface.
+                    <p className="text-xs text-slate-500 font-bold leading-relaxed max-w-[380px] opacity-70">
+                      Monitor signals and guide your class from a single surface.
                     </p>
                   </div>
 
@@ -1709,12 +1597,7 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                       return (
                         <motion.div
                           key={stat.label}
-                          whileHover={{
-                            y: -2,
-                            boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.04)"
-                          }}
-                          transition={{ type: "spring", stiffness: 400, damping: 17 }}
-                          className={`${stat.cardClass} rounded-xl p-5 shadow-sm cursor-default relative overflow-hidden min-h-[140px] flex flex-col`}
+                          className={`${stat.cardClass} rounded-xl p-4 shadow-sm cursor-default relative overflow-hidden min-h-[120px] flex flex-col transition-all border border-transparent hover:border-blue-100`}
                         >
                           {/* Icon in top-right */}
                           <div className="absolute top-5 right-5">
@@ -1729,7 +1612,7 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                           </p>
 
                           {/* Number */}
-                          <div className={`text-[48px] font-black leading-none tracking-tighter ${stat.color} stat-number mb-2 flex-1 flex items-center`}>
+                          <div className={`text-[32px] font-black leading-none tracking-tight ${stat.color} stat-number mb-1 flex-1 flex items-center`}>
                             {isLoading ? (
                                 <Skeleton className="h-10 w-20 bg-slate-200/50" />
                             ) : (
@@ -1763,12 +1646,12 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                   <CardHeader className="p-6 pb-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-2xl bg-[#006BFF]/5 flex items-center justify-center text-[#006BFF] shadow-inner">
-                          <TrendingUp className="w-6 h-6" />
+                        <div className="w-8 h-8 bg-blue-50 text-[#006BFF] rounded-lg flex items-center justify-center shadow-inner group-hover:bg-[#006BFF] group-hover:text-white transition-all duration-300">
+                          <TrendingUp className="w-4 h-4" />
                         </div>
                         <div>
-                          <CardTitle className="text-xl font-black text-[#1A1A2E] tracking-tight">Leaderboard</CardTitle>
-                          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">
+                          <CardTitle className="text-lg font-black text-[#1A1A2E] tracking-tight leading-none mb-1">Leaderboard</CardTitle>
+                          <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">
                             {leaderboardMode === 'individual' ? 'Global performance rankings' : 'Batch-wise competition'}
                           </p>
                         </div>
@@ -1799,8 +1682,7 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                   </CardHeader>
                   
                   <CardContent className="p-0">
-                    <div className="h-[400px] overflow-y-auto custom-scrollbar">
-                      {(progressFetching || selectedBatch === 'loading') ? (
+                    {(progressFetching || selectedBatch === 'loading') ? (
                         <div className="h-full flex flex-col items-center justify-center p-10 text-center space-y-4">
                           <Loader2 className="w-8 h-8 text-[#006BFF] animate-spin opacity-20" />
                           <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px] animate-pulse">Syncing leaderboard data...</p>
@@ -1813,20 +1695,20 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                           <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">No leaderboard data available for selected cohort/batch</p>
                         </div>
                       ) : (
-                        <Table>
-                          <TableHeader className="sticky top-0 bg-white z-10">
-                            <TableRow className="bg-slate-50 border-b border-slate-100 h-10">
-                              <TableHead className="w-16 text-center text-[9px] font-black uppercase tracking-widest">Rank</TableHead>
-                              <TableHead className="text-[9px] font-black uppercase tracking-widest">
+                        <Table containerClassName="h-[400px] overflow-y-auto custom-scrollbar relative">
+                          <TableHeader className="sticky top-0 z-30 bg-slate-50 border-b border-slate-100 shadow-sm">
+                            <TableRow className="h-10 hover:bg-transparent">
+                              <TableHead className="w-16 text-center text-[9px] font-black uppercase tracking-widest bg-slate-50 sticky top-0 z-30">Rank</TableHead>
+                              <TableHead className="text-[9px] font-black uppercase tracking-widest bg-slate-50 sticky top-0 z-30">
                                 {leaderboardMode === 'individual' ? 'Student Name' : 'Batch Name'}
                               </TableHead>
-                              <TableHead className="text-[9px] font-black uppercase tracking-widest">
+                              <TableHead className="text-[9px] font-black uppercase tracking-widest bg-slate-50 sticky top-0 z-30">
                                 {leaderboardMode === 'individual' ? 'Batch' : 'Total Students'}
                               </TableHead>
-                              <TableHead className="text-center text-[9px] font-black uppercase tracking-widest">
+                              <TableHead className="text-center text-[9px] font-black uppercase tracking-widest bg-slate-50 sticky top-0 z-30">
                                 {leaderboardMode === 'individual' ? 'Progress %' : 'Avg Progress %'}
                               </TableHead>
-                              <TableHead className="text-right pr-6 text-[9px] font-black uppercase tracking-widest">
+                              <TableHead className="text-right pr-6 text-[9px] font-black uppercase tracking-widest bg-slate-50 sticky top-0 z-30">
                                 {leaderboardMode === 'individual' ? 'Points' : 'Engagement Score'}
                               </TableHead>
                             </TableRow>
@@ -1842,7 +1724,7 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                               };
                               
                               return (
-                                <TableRow key={idx} className="group hover:bg-blue-50/30 border-b border-slate-50 h-14 transition-colors">
+                                <TableRow key={idx} className="group hover:bg-blue-50/30 border-b border-slate-50 h-11 transition-all">
                                   <TableCell className="text-center">
                                     <div className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-[11px] font-black ${isTop3 ? rankColors[rank as keyof typeof rankColors] : 'text-slate-400'}`}>
                                       {rank}
@@ -1888,7 +1770,6 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                           </TableBody>
                         </Table>
                       )}
-                    </div>
                   </CardContent>
                 </Card>
               </div>
@@ -1897,13 +1778,13 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
           )}
 
           {showClassroom && (
-          <section id="classroom" className="mt-20 space-y-6">
+          <section id="classroom" className="mt-10 space-y-4">
             {/* Clean Section Header */}
-            <div className="mb-10">
-              <p className="text-[10px] font-black uppercase tracking-[2px] text-[#006BFF] mb-3">CLASSROOM</p>
-              <h2 className="text-4xl font-black text-[#1A1A2E] tracking-tighter mb-4">Roster & Throughput</h2>
-              <div className="h-[4px] w-12 bg-[#006BFF] rounded-full mb-4"></div>
-              <p className="text-lg text-slate-500 font-bold opacity-60">Stay on top of enrollments and module completion at a glance.</p>
+            <div className="mb-6">
+              <p className="text-[9px] font-black uppercase tracking-[2px] text-[#006BFF] mb-2">CLASSROOM</p>
+              <h2 className="text-2xl font-black text-[#1A1A2E] tracking-tight mb-2">Roster & Throughput</h2>
+              <div className="h-[3px] w-8 bg-[#006BFF] rounded-full mb-3"></div>
+              <p className="text-sm text-slate-500 font-bold opacity-60">Stay on top of enrollments and module completion.</p>
             </div>
 
             {/* Two-Column Grid Layout */}
@@ -2430,19 +2311,19 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
               </div>
             </div>
           </section>
-        )}
+          )}
 
-            {showMonitoring && (
-          <section id="monitoring" className="mt-12 space-y-8">
-            {/* 1. PREMIUM SECTION HEADER */}
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-6">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-white rounded-2xl shadow-sm border border-slate-100 flex items-center justify-center text-2xl animate-pulse">
+          {showMonitoring && (
+          <section id="monitoring" className="mt-8 space-y-4">
+            {/* 1. SECTION HEADER */}
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-white rounded-xl shadow-sm border border-slate-100 flex items-center justify-center text-xl">
                   🚨
                 </div>
                 <div>
-                  <h2 className="text-2xl font-black text-[#1A1A2E] tracking-tighter leading-tight">Monitoring Strip</h2>
-                  <p className="text-[12px] font-bold text-slate-400 uppercase tracking-widest mt-1">Real-time engagement telemetry</p>
+                  <h2 className="text-xl font-black text-[#1A1A2E] tracking-tight leading-tight">Monitoring Strip</h2>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Real-time engagement telemetry</p>
                 </div>
               </div>
 
@@ -2488,10 +2369,9 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                 return (
                   <motion.div
                     key={key}
-                    whileHover={{ y: -6, scale: 1.02 }}
                     onClick={() => setActiveAlertFilter(isActive ? 'all' : key as any)}
-                    className={`relative cursor-pointer h-[120px] rounded-[30px] p-6 transition-all duration-500 border flex items-center gap-6 group overflow-hidden
-                      ${isActive ? 'ring-2 ring-[#006BFF] bg-white/80 border-transparent shadow-[0_20px_50px_rgba(0,107,255,0.15)]' : 'bg-white/40 backdrop-blur-xl border-white/60 shadow-[0_8px_32px_rgba(31,38,135,0.05)] hover:border-[#006BFF]/30'}
+                    className={`relative cursor-pointer h-[100px] rounded-[24px] p-4 transition-all duration-300 border flex items-center gap-4 group overflow-hidden
+                      ${isActive ? 'ring-1 ring-[#006BFF] bg-white border-transparent shadow-[0_10px_30px_rgba(0,107,255,0.1)]' : 'bg-white border-slate-100 shadow-sm hover:border-[#006BFF]/30'}
                     `}
                   >
                     {/* Background Glow */}
@@ -2511,10 +2391,10 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                         </span>
                       </div>
                       <div className="flex items-baseline gap-2">
-                        <span className="text-4xl font-black tabular-nums tracking-tighter" style={{ color: isActive ? '#006BFF' : '#1A1A2E' }}>
+                        <span className="text-2xl font-black tabular-nums tracking-tight" style={{ color: isActive ? '#006BFF' : '#1A1A2E' }}>
                           {count}
                         </span>
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest truncate opacity-60">
+                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest truncate opacity-60">
                           {key === 'engaged' ? 'Flowing' : 'Alerts'}
                         </span>
                       </div>
@@ -2531,7 +2411,7 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
             </div>
 
             {/* 3. LOWER SECTION: ALERT FEED & LEARNER DETAIL */}
-            <div className="grid grid-cols-1 lg:grid-cols-10 gap-8 mt-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <div className="grid grid-cols-1 lg:grid-cols-10 gap-6 mt-8">
               {/* LEFT PANEL: ALERT FEED (60%) */}
               <div className="lg:col-span-6 space-y-6">
                 <div className="flex items-center justify-between">
@@ -2763,12 +2643,12 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
               </div>
             </div>
           </section>
-        )}
+          )}
       </div>
     )}
 
         {showCommandCenter && selectedFormat === 'workshop' && (
-            <div className="animate-in fade-in duration-500">
+            <div className="flex flex-col gap-6">
           {/* Workshops Section */}
           <section id="workshops" className="mt-8 space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

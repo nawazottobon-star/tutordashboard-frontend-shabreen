@@ -27,6 +27,8 @@ const PROGRAM_LABELS: Record<string, string> = {
   ondemand: "On-demand",
 };
 
+import { Home } from "lucide-react";
+
 export default function TutorGlobalSelector() {
   const {
     headers,
@@ -144,7 +146,21 @@ export default function TutorGlobalSelector() {
   const cohortDisabled = selectedFormat !== "cohort" || cohortsLoading || cohorts.length === 0;
 
   return (
-    <div className="flex items-center gap-2 rounded-2xl border border-slate-100 bg-white/80 px-3 py-1.5 shadow-sm flex-nowrap overflow-x-auto">
+    <div className="flex items-center gap-1.5 rounded-2xl border border-slate-100 bg-white/80 px-3 py-1.5 shadow-sm flex-nowrap overflow-x-auto">
+      <button
+        onClick={() => handleCourseSelect(null)}
+        className={`flex h-8 items-center gap-1.5 rounded-xl border border-transparent px-3 text-[10px] font-black uppercase tracking-widest transition-all ${
+          !selectedCourseId
+            ? "bg-blue-50 text-[#006BFF]"
+            : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
+        }`}
+      >
+        <Home className="w-3.5 h-3.5" />
+        <span>Hub</span>
+      </button>
+
+      <span className="text-slate-200 shrink-0 mx-0.5">/</span>
+
       <Select value={selectedCourseId ?? undefined} onValueChange={handleCourseSelect}>
         <SelectTrigger className="h-8 min-w-[160px] rounded-xl border-slate-200 bg-white text-[10px] font-semibold">
           <SelectValue placeholder={coursesLoading ? "Loading courses..." : "Select course"} />

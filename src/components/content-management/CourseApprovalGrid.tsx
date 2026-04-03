@@ -17,6 +17,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { apiRequest } from '@/lib/queryClient';
+import { readAdminSession } from '@/utils/session';
 
 // 1. Required Course Schema
 export interface Course {
@@ -114,12 +116,54 @@ export const CourseApprovalGrid = () => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [isActionLoading, setIsActionLoading] = useState<string | null>(null);
 
-  // Load from Simulated Backend
+  // Load from both Simulated Backend (Mock) and Real API
   useEffect(() => {
-    courseService.fetchCourses().then(data => {
-      setCourses(data);
-      setIsLoading(false);
-    });
+    const fetchData = async () => {
+      try {
+        setIsLoading(true);
+        // 1. Fetch Mock Data
+        const mockData = await courseService.fetchCourses();
+        
+        // 2. Fetch Real Submissions if Admin is logged in
+        const session = readAdminSession();
+        let realData: CourseData[] = [];
+        
+        if (session?.token) {
+          try {
+            const res = await apiRequest('GET', '/api/admin/course-submissions', undefined, { 
+              headers: { 'Authorization': `Bearer ${session.token}` } 
+            });
+            const data = await res.json();
+            
+            if (data.submissions) {
+              realData = data.submissions.map((sub: any) => ({
+                id: sub.submissionId,
+                title: sub.courseName,
+                tutor: sub.tutor?.user?.fullName || "Tutor",
+                category: sub.category,
+                description: sub.description || "Blueprint submission details.",
+                expectedModules: sub.moduleCount || 1,
+                modules: [],
+                complexity: sub.submissionMode === 'advanced' ? 'advanced' : 'simple',
+                mode: 'on-demand',
+                phase: sub.status === 'pending_review' ? 'waiting_approval' : 
+                       sub.status === 'accepted' ? 'approved' :
+                       sub.status === 'rejected' ? 'edit_requested' : 'to_view'
+              }));
+            }
+          } catch (e) {
+            console.error("Real submissions fetch failed:", e);
+          }
+        }
+
+        // 3. Unify Datasets
+        setCourses([...mockData, ...realData]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
   }, []);
 
   // Data Filtering via useMemo

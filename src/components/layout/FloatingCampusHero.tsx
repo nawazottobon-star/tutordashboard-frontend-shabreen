@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, ArrowRight, Activity, Cpu, Shield, Zap, Target, Globe, BarChart3, Database } from 'lucide-react';
+import content from '@/content/content.json';
 
 interface FloatingCampusHeroProps {
   onApply: () => void;
@@ -246,7 +247,7 @@ const FloatingCampusHero: React.FC<FloatingCampusHeroProps> = ({ onApply, onLogi
             >
               <div className="absolute inset-0 bg-[#006BFF]/5 opacity-0 group-hover:opacity-100 transition-opacity" />
               <div className="w-1.5 h-1.5 rounded-full bg-[#006BFF] shadow-[0_0_10px_#006BFF] animate-pulse" />
-              <span className="text-[10px] font-black tracking-[0.2em] text-white/50 group-hover:text-white transition-colors">Operational Transmission Hub</span>
+              <span className="text-[10px] font-black tracking-[0.2em] text-white/50 group-hover:text-white transition-colors">{content.hero.badge}</span>
             </motion.div>
 
             <motion.h1
@@ -255,7 +256,7 @@ const FloatingCampusHero: React.FC<FloatingCampusHeroProps> = ({ onApply, onLogi
               transition={{ duration: 0.8, delay: 0.2 }}
               className="text-5xl md:text-7xl lg:text-[6.5rem] font-black text-white mb-8 leading-[1.05] tracking-tighter drop-shadow-[0_0_30px_rgba(255,255,255,0.1)]"
             >
-              Scale Your <br /><span className="text-[#006BFF] drop-shadow-[0_0_30px_rgba(0,107,255,0.3)]">Dispatch.</span>
+              {content.hero.headlinePrefix} <br /><span className="text-[#006BFF] drop-shadow-[0_0_30px_rgba(0,107,255,0.3)]">{content.hero.headlineHighlight}</span>
             </motion.h1>
 
             <motion.p
@@ -264,7 +265,7 @@ const FloatingCampusHero: React.FC<FloatingCampusHeroProps> = ({ onApply, onLogi
               transition={{ duration: 0.8, delay: 0.4 }}
               className="text-base md:text-xl text-white/60 mb-12 leading-relaxed font-medium max-w-3xl mx-auto"
             >
-              Signal Operations integrates mission-critical learner tracking and high-frequency engagement nodes into a singular command layer.
+              {content.hero.subHeadline}
             </motion.p>
 
             <motion.div
@@ -278,15 +279,14 @@ const FloatingCampusHero: React.FC<FloatingCampusHeroProps> = ({ onApply, onLogi
                 className="group relative bg-[#006BFF] text-white px-12 py-6 rounded-2xl font-black text-xs tracking-[0.1em] overflow-hidden shadow-[0_20px_50px_rgba(0,107,255,0.3)] transition-all flex items-center gap-3"
               >
                 <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                Apply as a Tutor
+                {content.hero.actions.apply}
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </MagneticButton>
-              
               <MagneticButton
                 onClick={() => window.open('https://calendly.com', '_blank')}
                 className="group px-12 py-6 rounded-2xl font-black text-xs tracking-[0.1em] text-white border border-white/10 backdrop-blur-md bg-white/5 hover:bg-white/10 transition-all flex items-center gap-3 shadow-xl"
               >
-                System Overview
+                {content.hero.actions.overview}
                 <Sparkles className="w-4 h-4 text-[#006BFF] group-hover:rotate-12 transition-transform" />
               </MagneticButton>
             </motion.div>

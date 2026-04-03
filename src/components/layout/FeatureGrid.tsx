@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   Users,
   BarChart3,
@@ -8,6 +7,7 @@ import {
   TrendingUp
 } from 'lucide-react';
 import styles from './FeatureGrid.module.css';
+import content from '@/content/content.json';
 
 interface Feature {
   id: number;
@@ -16,44 +16,18 @@ interface Feature {
   icon: React.ReactNode;
 }
 
-const features: Feature[] = [
-  {
-    id: 1,
-    title: "Unified Enrollment Control",
-    desc: "Manage students across courses and batches from one structured dashboard.",
-    icon: <Users className="w-6 h-6" />
-  },
-  {
-    id: 2,
-    title: "Clear Progress Visibility",
-    desc: "Track performance trends and engagement signals in real time.",
-    icon: <BarChart3 className="w-6 h-6" />
-  },
-  {
-    id: 3,
-    title: "Direct Action Tools",
-    desc: "Send emails and take intervention steps instantly from one place.",
-    icon: <MousePointer2 className="w-6 h-6" />
-  },
-  {
-    id: 4,
-    title: "Digital Twin",
-    desc: "A persistent AI version of your knowledge that assists students and answers queries 24/7.",
-    icon: <Sparkles className="w-6 h-6" />
-  },
-  {
-    id: 5,
-    title: "Smart Risk Detection",
-    desc: "Identify struggling students early through performance patterns.",
-    icon: <ShieldAlert className="w-6 h-6" />
-  },
-  {
-    id: 6,
-    title: "Flexible Revenue Model",
-    desc: "Earn 70% with platform APIs or 80% using your own payment APIs.",
-    icon: <TrendingUp className="w-6 h-6" />
-  }
-];
+const features: Feature[] = content.sections.ecosystem.features.map((f, i) => ({
+  id: i + 1,
+  ...f,
+  icon: [
+    <Users className="w-6 h-6" />,
+    <BarChart3 className="w-6 h-6" />,
+    <MousePointer2 className="w-6 h-6" />,
+    <Sparkles className="w-6 h-6" />,
+    <ShieldAlert className="w-6 h-6" />,
+    <TrendingUp className="w-6 h-6" />
+  ][i]
+}));
 
 const FeatureGrid: React.FC = () => {
   return (

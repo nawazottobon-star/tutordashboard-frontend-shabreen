@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ArrowRight, UserCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import content from '@/content/content.json';
 
 interface TutorNavbarProps {
   onApply: () => void;
@@ -20,12 +21,7 @@ const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navLinks = [
-    { name: 'Intelligence Gap', href: '#gap' },
-    { name: 'Ecosystem', href: '#ecosystem' },
-    { name: 'Journey', href: '#process' },
-    { name: 'Impact', href: '#apply' },
-  ];
+  const navLinks = content.navbar.links;
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
@@ -95,13 +91,13 @@ const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
               "font-black text-2xl tracking-tighter leading-none transition-colors",
               scrolled ? "text-[#1E1E2E]" : "text-white"
             )}>
-              Otto<span className="text-[#006BFF]">learn</span>
+              {content.navbar.brand.name.split('learn')[0]}<span className="text-[#006BFF]">learn</span>
             </span>
             <span className={cn(
               "text-[8px] font-black tracking-[0.1em] mt-0.5",
               scrolled ? "text-[#1E1E2E]/40" : "text-white/40"
             )}>
-              Tutor Portal
+              {content.navbar.brand.portal}
             </span>
           </div>
         </div>
@@ -136,14 +132,14 @@ const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
               )}
             >
               <UserCircle size={16} />
-              Login
+              {content.navbar.actions.login}
             </MagneticButton>
             <MagneticButton
               onClick={onApply}
               className="group flex items-center gap-2 px-8 py-2.5 bg-[#006BFF] text-white rounded-xl font-bold text-[11px] tracking-widest shadow-lg shadow-[#006BFF]/30 hover:shadow-[#006BFF]/50 transition-all relative overflow-hidden"
             >
               <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-              Join Now
+              {content.navbar.actions.join}
               <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
             </MagneticButton>
           </div>
@@ -191,7 +187,7 @@ const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
                   className="w-full flex items-center justify-center gap-2 py-4 bg-[#006BFF]/10 text-[#006BFF] rounded-2xl font-black text-sm tracking-widest"
                 >
                   <UserCircle size={20} />
-                  Tutor Login
+                  {content.navbar.actions.mobileLogin}
                 </button>
                 <button
                   onClick={() => {
@@ -200,7 +196,7 @@ const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
                   }}
                   className="w-full flex items-center justify-center gap-2 py-4 bg-[#006BFF] text-white rounded-2xl font-black text-sm tracking-widest shadow-lg"
                 >
-                  Apply Now
+                  {content.navbar.actions.mobileApply}
                   <ArrowRight size={20} />
                 </button>
               </div>

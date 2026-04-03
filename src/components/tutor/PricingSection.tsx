@@ -1,25 +1,15 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Check, MessageCircle } from 'lucide-react';
+import content from '@/content/content.json';
 
 const PricingSection: React.FC = () => {
   const accentColor = '#006BFF';
   const navyColor = '#1A1A2E';
   const bgColor = '#F8FAFF';
 
-  const commissionPoints = [
-    'No monthly fee',
-    'Pay only when you earn',
-    'Zero risk to start',
-    'Ideal for new tutors',
-  ];
-
-  const subscriptionPoints = [
-    'Fixed monthly or annual fee',
-    'Keep up to 100% revenue',
-    'Full platform access',
-    'Priority support',
-  ];
+  const commissionModel = content.sections.earning.models[0];
+  const subscriptionModel = content.sections.earning.models[1];
 
   return (
     <section className="py-16 px-6 md:px-12 relative overflow-hidden" style={{ backgroundColor: bgColor }}>
@@ -27,10 +17,10 @@ const PricingSection: React.FC = () => {
 
       <div className="max-w-7xl mx-auto text-center mb-12">
         <h2 className="text-3xl md:text-4xl font-black mb-3 text-[#1A1A2E]">
-          How You <span className="highlight-premium">Earn</span>
+          {content.sections.earning.titlePrefix} <span className="highlight-premium">{content.sections.earning.titleHighlight}</span> {content.sections.earning.titleSuffix}
         </h2>
         <p className="text-base text-gray-600 font-medium">
-          Simple, transparent pricing for every tutor
+          {content.sections.earning.subline}
         </p>
       </div>
 
@@ -43,17 +33,17 @@ const PricingSection: React.FC = () => {
         >
           <div className="mb-6">
             <span className="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest bg-gray-100 text-gray-500 mb-3 inline-block">
-              Flexible
+              {commissionModel.type}
             </span>
-            <h3 className="text-2xl font-black mb-1 text-[#1A1A2E]">Commission Based</h3>
-            <p className="text-[#006BFF] font-bold text-[13px] mb-3">Start for free, pay as you grow</p>
+            <h3 className="text-2xl font-black mb-1 text-[#1A1A2E]">{commissionModel.name}</h3>
+            <p className="text-[#006BFF] font-bold text-[13px] mb-3">{commissionModel.tagline}</p>
             <p className="text-gray-500 text-[13px] leading-relaxed">
-              No upfront cost. We take a small commission per enrollment. Perfect if you want zero risk and no monthly commitment.
+              {commissionModel.desc}
             </p>
           </div>
 
           <div className="space-y-3 mb-8 flex-grow">
-            {commissionPoints.map((point, index) => (
+            {commissionModel.highlights.map((point, index) => (
               <div key={index} className="flex items-start gap-3">
                 <div className="mt-1 w-4 h-4 rounded-full bg-emerald-50 flex items-center justify-center shrink-0">
                   <Check className="w-2.5 h-2.5 text-emerald-500" />
@@ -66,7 +56,7 @@ const PricingSection: React.FC = () => {
           <button
             className="w-full py-3 rounded-xl border-2 border-[#006BFF] text-[#006BFF] font-black uppercase tracking-widest text-[10px] transition-all hover:bg-[#006BFF] hover:text-white"
           >
-            Start Free →
+            {commissionModel.cta}
           </button>
         </motion.div>
 
@@ -79,17 +69,17 @@ const PricingSection: React.FC = () => {
         >
           <div className="mb-6">
             <span className="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest bg-[#006BFF] text-white mb-3 inline-block shadow-md shadow-[#006BFF]/20">
-              Most Popular
+              {subscriptionModel.type}
             </span>
-            <h3 className="text-2xl font-black mb-1 text-[#1A1A2E]">Subscription Based</h3>
-            <p className="text-[#006BFF] font-bold text-[13px] mb-3">Full control, maximum earnings</p>
+            <h3 className="text-2xl font-black mb-1 text-[#1A1A2E]">{subscriptionModel.name}</h3>
+            <p className="text-[#006BFF] font-bold text-[13px] mb-3">{subscriptionModel.tagline}</p>
             <p className="text-gray-500 text-[13px] leading-relaxed">
-              Pay a fixed monthly or annual fee and unlock the full platform. Keep more of what you earn with complete access to all tools.
+              {subscriptionModel.desc}
             </p>
           </div>
 
           <div className="space-y-3 mb-8 flex-grow">
-            {subscriptionPoints.map((point, index) => (
+            {subscriptionModel.highlights.map((point, index) => (
               <div key={index} className="flex items-start gap-3">
                 <div className="mt-1 w-4 h-4 rounded-full bg-emerald-50 flex items-center justify-center shrink-0">
                   <Check className="w-2.5 h-2.5 text-emerald-500" />
@@ -102,14 +92,14 @@ const PricingSection: React.FC = () => {
           <button
             className="w-full py-3 rounded-xl bg-[#006BFF] text-white font-black uppercase tracking-widest text-[10px] transition-all hover:bg-[#0052CC] shadow-lg shadow-[#006BFF]/20"
           >
-            Get Started →
+            {subscriptionModel.cta}
           </button>
         </motion.div>
       </div>
 
       <div className="mt-12 text-center space-y-3">
         <p className="text-[12px] text-gray-500 font-medium">
-          Not sure which plan fits you? Our team will help you decide.
+          {content.sections.earning.help.text}
         </p>
         <a
           href="https://wa.me/91XXXXXXXXXX"
@@ -118,7 +108,7 @@ const PricingSection: React.FC = () => {
           className="inline-flex items-center gap-2 text-[#006BFF] font-black uppercase tracking-widest text-[10px] hover:underline transition-all"
         >
           <MessageCircle className="w-3.5 h-3.5 fill-[#006BFF] text-white" />
-          Chat with us
+          {content.sections.earning.help.cta}
         </a>
       </div>
     </section>
