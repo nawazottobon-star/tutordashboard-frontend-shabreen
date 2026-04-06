@@ -48,6 +48,7 @@ export interface Message {
   poll_options?: string[];
   allow_multiple_answers?: boolean;
   status?: "sent" | "delivered" | "seen";
+  seen_by_ids?: string[];
   is_pinned?: boolean;
 }
 

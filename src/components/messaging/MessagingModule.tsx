@@ -59,16 +59,16 @@ const MOCK_CONVERSATIONS: Conversation[] = [
 const MOCK_MESSAGES: Message[] = [
   { id: "m1", conversation_id: "c1", sender_user_id: "u2", content: "Hey everyone! 👋 Has anyone started the Django REST framework module?", created_at: new Date(Date.now() - 7200000).toISOString() },
   { id: "m2", conversation_id: "c1", sender_user_id: "u3", content: "I just finished it yesterday! The serialization part was tricky.", created_at: new Date(Date.now() - 6000000).toISOString() },
-  { id: "m3", conversation_id: "c1", sender_user_id: "u1", content: "Great progress Charlie! \n\nHere are some resources that might help:\nhttps://www.django-rest-framework.org/tutorial/quickstart/", created_at: new Date(Date.now() - 5000000).toISOString() },
+  { id: "m3", conversation_id: "c1", sender_user_id: "u1", content: "Great progress Charlie! \n\nHere are some resources that might help:\nhttps://www.django-rest-framework.org/tutorial/quickstart/", created_at: new Date(Date.now() - 5000000).toISOString(), status: "seen", seen_by_ids: ["u2", "u3", "u4", "u5", "u6", "u7"] },
   { id: "m4", conversation_id: "c1", sender_user_id: "u4", content: "I can host a quick workshop session if people are stuck on the serializers.", created_at: new Date(Date.now() - 3600000).toISOString() },
   { id: "m5", conversation_id: "c1", sender_user_id: "u2", content: "That would be amazing Diana! 🙏", created_at: new Date(Date.now() - 1800000).toISOString() },
   { id: "m6", conversation_id: "c1", sender_user_id: "u2", content: "Has anyone completed the Django module?", created_at: new Date().toISOString() },
-  { id: "m7", conversation_id: "c2", sender_user_id: "u2", content: "Hi Alice! I just submitted my capstone project.", created_at: new Date(Date.now() - 5400000).toISOString() },
-  { id: "m8", conversation_id: "c2", sender_user_id: "u1", content: "I'll review it tonight and share feedback. Keep up the great work!", created_at: new Date(Date.now() - 4800000).toISOString() },
-  { id: "m9", conversation_id: "c2", sender_user_id: "u2", content: "Thanks for the feedback on my project!", created_at: new Date(Date.now() - 3600000).toISOString() },
-  { id: "m10", conversation_id: "c3", sender_user_id: "u3", content: "Hey Alice, I'm struggling with some concepts in Module 3.", created_at: new Date(Date.now() - 10800000).toISOString() },
-  { id: "m11", conversation_id: "c3", sender_user_id: "u1", content: "No worries! Which specific topics are giving you trouble?", created_at: new Date(Date.now() - 9000000).toISOString() },
-  { id: "m12", conversation_id: "c3", sender_user_id: "u3", content: "Can we schedule a 1-on-1?", created_at: new Date(Date.now() - 7200000).toISOString() },
+  { id: "m7", conversation_id: "c2", sender_user_id: "u2", content: "Hi Alice! I just submitted my capstone project.", created_at: new Date(Date.now() - 5400000).toISOString(), status: "seen", seen_by_ids: ["u1"] },
+  { id: "m8", conversation_id: "c2", sender_user_id: "u1", content: "I'll review it tonight and share feedback. Keep up the great work!", created_at: new Date(Date.now() - 4800000).toISOString(), status: "seen", seen_by_ids: ["u2"] },
+  { id: "m9", conversation_id: "c2", sender_user_id: "u2", content: "Thanks for the feedback on my project!", created_at: new Date(Date.now() - 3600000).toISOString(), status: "seen", seen_by_ids: ["u1"] },
+  { id: "m10", conversation_id: "c3", sender_user_id: "u3", content: "Hey Alice, I'm struggling with some concepts in Module 3.", created_at: new Date(Date.now() - 10800000).toISOString(), status: "seen", seen_by_ids: ["u1"] },
+  { id: "m11", conversation_id: "c3", sender_user_id: "u1", content: "No worries! Which specific topics are giving you trouble?", created_at: new Date(Date.now() - 9000000).toISOString(), status: "seen", seen_by_ids: ["u3"] },
+  { id: "m12", conversation_id: "c3", sender_user_id: "u3", content: "Can we schedule a 1-on-1?", created_at: new Date(Date.now() - 7200000).toISOString(), status: "delivered" },
 ];
 
 export default function MessagingModule() {
@@ -118,6 +118,7 @@ export default function MessagingModule() {
       replied_message_content: replyingTo?.content || null,
       replied_message_sender_name: replyingTo?.sender_name || null,
       status: "sent",
+      seen_by_ids: [],
     };
     setMessages((prev) => [...prev, newMsg]);
     setReplyingTo(null);

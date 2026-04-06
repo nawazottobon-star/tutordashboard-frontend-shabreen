@@ -5,6 +5,7 @@ import {
   Pin, PinOff, Copy, Forward, CheckSquare, Check
 } from "lucide-react";
 import MessageRenderer from "./MessageRenderer";
+import UserAvatar from "./UserAvatar";
 import { DocumentViewerModal, ReactionDetailsModal, VoteDetailsModal, MembersModal, AddMemberModal, RenameGroupModal } from "./ChatModals";
 import type { Conversation, Message, MsgUser, ReplyInfo, MessageReactions, AllPollVotes } from "./types";
 
@@ -279,11 +280,19 @@ export default function ChatWindow({
         ) : (
           messages.map((msg, idx) => {
             const prevMsg = messages[idx - 1];
+            const nextMsg = messages[idx + 1];
+
+            // ── Grouping Logic ──
+            const isFirstInGroup = !prevMsg || prevMsg.sender_user_id !== msg.sender_user_id ||
+              (new Date(msg.created_at).getTime() - new Date(prevMsg.created_at).getTime() > 5 * 60 * 1000);
+
+            const isLastInGroup = !nextMsg || nextMsg.sender_user_id !== msg.sender_user_id ||
+              (new Date(nextMsg.created_at).getTime() - new Date(msg.created_at).getTime() > 5 * 60 * 1000);
+
             const isNewDay = !prevMsg || new Date(msg.created_at).toDateString() !== new Date(prevMsg.created_at).toDateString();
+            const isSent = msg.sender_user_id === currentUserId;
             const isSearchMatch = messageSearchQuery && searchResultIds.includes(msg.id);
             const isCurrentResult = highlightedMessageId === msg.id;
-            const isSent = msg.sender_user_id === currentUserId;
-            const showTopMenu = idx < 2; // Open DOWN for the first two messages
 
             return (
               <React.Fragment key={msg.id}>
@@ -293,145 +302,158 @@ export default function ChatWindow({
                     <span className="msg-date-divider-text">{formatDividerDate(msg.created_at)}</span>
                   </div>
                 )}
+
                 <div
                   ref={(el) => { if (el) messageRefs.current[msg.id] = el; }}
-                  className={`msg-message ${isSent ? "sent" : "received"}`}
+                  className={`msg-message-row ${isSent ? "sent" : "received"} ${isFirstInGroup ? "first-in-group" : ""} ${isLastInGroup ? "last-in-group" : ""}`}
                   style={{
-                    position: "relative",
-                    ...(isCurrentResult ? { background: "rgba(251,191,36,0.2)", borderLeft: "3px solid #f59e0b", borderRadius: 8, padding: 4, transition: "all 0.3s" }
-                      : isSearchMatch ? { background: "rgba(251,191,36,0.08)", borderRadius: 8, padding: 4, transition: "all 0.3s" }
-                        : messageSearchQuery ? { opacity: 0.4, transition: "all 0.3s" } : {}),
+                    ...(isCurrentResult ? { background: "rgba(251,191,36,0.15)", borderRadius: 8, padding: "4px 0" } : {})
                   }}
                   onMouseEnter={() => setHoveredMessageId(msg.id)}
                   onMouseLeave={() => { setHoveredMessageId(null); setShowReactionPicker(null); setShowDeleteMenu(null); }}
                   onContextMenu={(e) => handleContextMenu(e, msg.id)}
                 >
-                  <div className="msg-message-bubble" style={{ position: "relative" }}>
-                    {/* Sender name in groups */}
-                    {(selectedConversation.type === "team" || selectedConversation.type === "everyone") && !isSent && (
-                      <div style={{ fontSize: 10, color: "#6b7280", marginBottom: 2, fontWeight: 600 }}>
-                        {getSenderName(msg.sender_user_id)}
-                      </div>
-                    )}
+                  {/* Side Avatar Slot (Received only) */}
+                  {!isSent && (
+                    <div className="msg-side-avatar-container">
+                      {isLastInGroup && (
+                        <UserAvatar user={orgUsers.find(u => u.id === msg.sender_user_id)} size={28} />
+                      )}
+                    </div>
+                  )}
 
-                    {/* Reply context */}
+                  <div className="msg-bubble-and-receipts">
+                    {/* Reply Preview */}
                     {msg.replied_message_content && (
-                      <div style={{ padding: "5px 8px", background: "rgba(0,0,0,0.04)", borderLeft: "2px solid #cbd5e1", marginBottom: 4, borderRadius: 3, fontSize: 11 }}>
-                        <div style={{ color: "#64748b", marginBottom: 1, display: "flex", alignItems: "center", gap: 3, fontWeight: 500 }}>
-                          <Reply size={9} /> {msg.replied_message_sender_name || "User"}
+                      <div className="msg-reply-context" style={{
+                        padding: "5px 10px",
+                        background: "rgba(0,0,0,0.05)",
+                        borderLeft: `2px solid ${isSent ? "#006BFF" : "#cbd5e1"}`,
+                        marginBottom: 4,
+                        borderRadius: "8px 8px 2px 2px",
+                        fontSize: 11,
+                        maxWidth: "100%"
+                      }}>
+                        <div style={{ color: "#64748b", fontWeight: 600, display: "flex", alignItems: "center", gap: 3 }}>
+                          <Reply size={10} /> {msg.replied_message_sender_name}
                         </div>
-                        <div style={{ color: "#475569", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>
+                        <div style={{ color: "#475569", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                           {msg.replied_message_content}
                         </div>
                       </div>
                     )}
 
-                    {/* Hover Action: Reaction icon on the SIDE */}
-                    {hoveredMessageId === msg.id && !msg.is_deleted && (
-                      <div className="msg-side-action" style={{
-                        position: "absolute",
-                        top: "50%",
-                        transform: "translateY(-50%)",
-                        [isSent ? "left" : "right"]: "-45px",
-                        zIndex: 100
-                      }}>
-                        <div style={{ position: "relative" }}>
-                          {showReactionPicker === msg.id && (
-                            <div className="msg-emoji-picker-centered" style={{
-                              position: "absolute",
-                              bottom: "calc(100% + 12px)",
-                              left: "50%",
-                              transform: "translateX(-50%)",
-                              zIndex: 101,
-                              minWidth: "180px",
-                              display: "flex",
-                              justifyContent: "center"
-                            }} onClick={(e) => e.stopPropagation()}>
-                              {REACTION_EMOJIS.slice(0, 6).map((emoji) => (
-                                <button key={emoji} className="msg-emoji-btn" onClick={(e) => { e.stopPropagation(); setShowReactionPicker(null); onReaction(msg.id, emoji); }}>
-                                  {emoji}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                          <div className="msg-action-bar-side">
-                            <button className="msg-action-btn-circle" onClick={(e) => { e.stopPropagation(); setShowReactionPicker(showReactionPicker === msg.id ? null : msg.id); }} title="React">
-                              <Smile size={20} />
-                            </button>
+                    <div className="msg-wrapper-bubble-actions">
+                      <div className={`msg-message-bubble ${isSent ? "sent" : "received"}`}>
+                        {/* Sender Name (Inside Bubble) */}
+                        {isFirstInGroup && !isSent && (selectedConversation.type !== "dm") && (
+                          <span className="msg-sender-name-inside">
+                            {getSenderName(msg.sender_user_id)}
+                          </span>
+                        )}
+
+                        {msg.is_deleted ? (
+                          <div style={{ fontStyle: "italic", opacity: 0.7, fontSize: 13 }}>
+                            <Trash2 size={12} style={{ display: "inline", marginRight: 4 }} />
+                            {msg.content}
                           </div>
+                        ) : (
+                          <MessageRenderer
+                            message={msg}
+                            currentUserId={currentUserId}
+                            allPollVotes={allPollVotes}
+                            onVote={onVote}
+                            onViewVotes={setShowVoteDetails}
+                          />
+                        )}
+
+                        {/* Attachments */}
+                        {msg.attachments && msg.attachments.length > 0 && (
+                          <div className="msg-message-attachments">
+                            {msg.attachments.map((att) => (
+                              <button key={att.id} className="msg-attachment-link" onClick={() => { setPreviewUrl(att.url); setPreviewFileName(att.file_name); setShowPreview(true); }}>
+                                📎 {att.file_name}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Reactions */}
+                        {!msg.is_deleted && messageReactions[msg.id] && Object.keys(messageReactions[msg.id]).length > 0 && (
+                          <div className="msg-floating-reactions" style={{
+                            position: "absolute",
+                            bottom: -14,
+                            [isSent ? "right" : "left"]: 10,
+                            zIndex: 10
+                          }}>
+                            {Object.entries(messageReactions[msg.id]).map(([emoji, data]) => {
+                              const isSelf = data.users.some(u => u.user_id === currentUserId);
+                              return (
+                                <div key={emoji} className={`msg-reaction-pill ${isSelf ? "self" : ""}`} onClick={(e) => { e.stopPropagation(); onReaction(msg.id, emoji); }}>
+                                  <span className="msg-reaction-emoji">{emoji}</span>
+                                  {data.count > 1 && <span className="msg-reaction-count">{data.count}</span>}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {/* Timestamp Inside (Bottom Right) */}
+                        <div className="msg-time-inside">
+                          {new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                          {isSent && (
+                            <span className="msg-status-tick">
+                              <Check size={10} style={{ marginLeft: 2, display: "inline-block" }} />
+                              {msg.status === "seen" && <Check size={10} style={{ marginLeft: -6, display: "inline-block" }} />}
+                            </span>
+                          )}
                         </div>
                       </div>
-                    )}
 
-                    {/* Content */}
-                    <div style={{
-                      fontStyle: msg.is_deleted ? "italic" : "normal",
-                      color: msg.is_deleted ? "#94a3b8" : "inherit",
-                      fontSize: 13,
-                      overflowWrap: "anywhere",
-                      wordBreak: "break-word"
-                    }}>
-                      {msg.is_deleted ? (
-                        <><Trash2 size={11} style={{ display: "inline", marginRight: 3, verticalAlign: "middle" }} />{msg.content}</>
-                      ) : (
-                        <MessageRenderer message={msg} currentUserId={currentUserId} allPollVotes={allPollVotes} onVote={onVote} onViewVotes={setShowVoteDetails} />
+                      {/* Hover Menu Trigger Slot (Near to msg) */}
+                      {!msg.is_deleted && (
+                        <div className="msg-side-actions-trigger" style={{ position: "relative" }}>
+                          <button
+                            className="msg-action-btn-circle"
+                            onClick={(e) => { e.stopPropagation(); setShowReactionPicker(showReactionPicker === msg.id ? null : msg.id); }}
+                            title="React"
+                          >
+                            <Smile size={16} />
+                          </button>
+
+                          {showReactionPicker === msg.id && (
+                            <div className="msg-emoji-picker-container" onClick={(e) => e.stopPropagation()}>
+                              <div className="msg-emoji-picker-centered" style={{ padding: 4 }}>
+                                {REACTION_EMOJIS.slice(0, 6).map(emoji => (
+                                  <button key={emoji} className="msg-emoji-btn" style={{ fontSize: 16 }} onClick={() => { onReaction(msg.id, emoji); setShowReactionPicker(null); }}>
+                                    {emoji}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
                       )}
                     </div>
 
-                    {/* Attachments */}
-                    {msg.attachments && msg.attachments.length > 0 && (
-                      <div className="msg-message-attachments">
-                        {msg.attachments.map((att) => (
-                          <button key={att.id} className="msg-attachment-link" onClick={() => { setPreviewUrl(att.url); setPreviewFileName(att.file_name); setShowPreview(true); }}>
-                            📎 {att.file_name}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Floating Reaction Pill */}
-                    {!msg.is_deleted && messageReactions[msg.id] && Object.keys(messageReactions[msg.id]).length > 0 && (
-                      <div className="msg-floating-reactions" style={{
-                        position: "absolute",
-                        bottom: -15,
-                        [isSent ? "right" : "left"]: 12,
-                        zIndex: 10
-                      }}>
-                        {Object.entries(messageReactions[msg.id]).map(([emoji, data]) => {
-                          const isSelf = data.users.some((u) => u.user_id === currentUserId);
+                    {/* Read Receipts Stack (Sent only, Last in group) */}
+                    {isSent && isLastInGroup && msg.status === "seen" && msg.seen_by_ids && msg.seen_by_ids.length > 0 && (
+                      <div className="msg-read-receipts-stack" style={{ margin: "2px 0 6px 0" }}>
+                        {msg.seen_by_ids.slice(0, 3).map((viewerId) => {
+                          const viewer = orgUsers.find(u => u.id === viewerId);
                           return (
-                            <div key={emoji} className={`msg-reaction-pill ${isSelf ? "self" : ""}`} onClick={(e) => { e.stopPropagation(); onReaction(msg.id, emoji); }} title={data.users.map((u) => u.name).join(", ")}>
-                              <span className="msg-reaction-emoji">{emoji}</span>
-                              {data.count > 1 && <span className="msg-reaction-count">{data.count}</span>}
+                            <div key={viewerId} className="msg-read-avatar-overlapping" title={`Seen by ${viewer?.full_name || viewerId}`}>
+                              <UserAvatar user={viewer} size={18} />
                             </div>
                           );
                         })}
+                        {msg.seen_by_ids.length > 3 && (
+                          <div className="msg-read-avatar-overlapping" title={`and ${msg.seen_by_ids.length - 3} others`}>
+                            <div className="msg-read-more">+{msg.seen_by_ids.length - 3}</div>
+                          </div>
+                        )}
                       </div>
                     )}
-
-                    {/* Timestamp & Status */}
-                    <div className="msg-message-time">
-                      {new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                      {isSent && (
-                        <span className={`msg-status-indicator ${msg.status || "sent"}`} style={{ marginLeft: 4, display: "inline-flex", verticalAlign: "middle" }}>
-                          {msg.status === "seen" ? (
-                            <svg width="15" height="11" viewBox="0 0 16 11" fill="none" style={{ color: "#006BFF" }}>
-                              <path d="M11.071 0.929L4.5 7.5L1.929 4.929" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                              <path d="M14.071 0.929L7.5 7.5L6.5 6.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                          ) : msg.status === "delivered" ? (
-                            <svg width="15" height="11" viewBox="0 0 16 11" fill="none" style={{ color: "#94a3b8" }}>
-                              <path d="M11.071 0.929L4.5 7.5L1.929 4.929" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                              <path d="M14.071 0.929L7.5 7.5L6.5 6.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                          ) : (
-                            <svg width="11" height="10" viewBox="0 0 16 11" fill="none" style={{ color: "#94a3b8" }}>
-                              <path d="M11.071 0.929L4.5 7.5L1.929 4.929" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                          )}
-                        </span>
-                      )}
-                    </div>
                   </div>
                 </div>
               </React.Fragment>
