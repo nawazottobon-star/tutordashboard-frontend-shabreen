@@ -34,6 +34,7 @@ import { CanvasWorkspace } from "@/components/content-management/CanvasWorkspace
 import { MediaLibrary } from "@/components/content-management/MediaLibrary";
 import { DraggableResourceCard } from "@/components/content-management/DraggableResourceCard";
 import { AuditLogSidebar } from "@/components/content-management/AuditLogSidebar";
+import StudentPlayer from "@/components/final-view/StudentPlayer";
 
 import { courseService, CourseData } from "@/lib/courseService";
 
@@ -306,79 +307,100 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
         />
 
         <div className="flex-1 min-h-0 relative">
-          <PanelGroup direction="horizontal">
-            {/* 1. Sidebar Panel */}
-            <Panel
-              ref={leftPanelRef}
-              defaultSize={25}
-              minSize={15}
-              collapsible
-              onCollapse={() => setIsLeftCollapsed(true)}
-              onExpand={() => setIsLeftCollapsed(false)}
-              className="bg-[#111111]"
-            >
-              <Sidebar 
-                modules={modules}
-                complexity={complexity}
-                expectedModuleCount={expectedModuleCount}
-                activeSubModuleId={activeSubModuleId}
-                setActiveSubModuleId={setActiveSubModuleId}
-                addModule={addModule}
-                deleteModule={deleteModule}
-                addSubModule={addSubModule}
-                deleteSubModule={deleteSubModule}
-                reorderSubModules={reorderSubModules}
-                updateTitle={updateTitle}
-                setModules={setModules}
-                viewMode={viewMode}
+          {viewMode === "preview" ? (
+            <div className="h-full bg-[#f8f1e6] animate-in fade-in duration-500">
+              <StudentPlayer 
+                courseData={{
+                  title: activeModule?.title || "Course Preview",
+                  modules: modules,
+                  assets: allAssets
+                }} 
+                initialSubModuleId={activeSubModuleId || undefined}
               />
-            </Panel>
+              <div className="absolute top-6 right-6 z-[100]">
+                <Button 
+                  onClick={() => setViewMode("edit")}
+                  className="bg-black/80 hover:bg-black text-white border-none rounded-full px-6 py-5 shadow-2xl backdrop-blur-md font-black uppercase tracking-widest text-[10px]"
+                >
+                  Return to Builder
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <PanelGroup direction="horizontal">
+              {/* 1. Sidebar Panel */}
+              <Panel
+                ref={leftPanelRef}
+                defaultSize={25}
+                minSize={15}
+                collapsible
+                onCollapse={() => setIsLeftCollapsed(true)}
+                onExpand={() => setIsLeftCollapsed(false)}
+                className="bg-[#111111]"
+              >
+                <Sidebar 
+                  modules={modules}
+                  complexity={complexity}
+                  expectedModuleCount={expectedModuleCount}
+                  activeSubModuleId={activeSubModuleId}
+                  setActiveSubModuleId={setActiveSubModuleId}
+                  addModule={addModule}
+                  deleteModule={deleteModule}
+                  addSubModule={addSubModule}
+                  deleteSubModule={deleteSubModule}
+                  reorderSubModules={reorderSubModules}
+                  updateTitle={updateTitle}
+                  setModules={setModules}
+                  viewMode={viewMode}
+                />
+              </Panel>
 
-            <PanelResizeHandle className={cn("w-1.5 bg-white border-x border-[#1E3A47]/5 hover:bg-[#B24531]/5 transition-colors", viewMode === 'preview' && "hidden")} />
+              <PanelResizeHandle className="w-px bg-transparent border-r border-white/5 hover:bg-[#B24531]/50 transition-colors" />
 
-            {/* 2. Canvas Panel */}
-            <Panel defaultSize={55} minSize={30}>
-               <CanvasWorkspace 
-                 activeModule={activeModule}
-                 activeSubModule={activeSubModule}
-                 activeSubModuleId={activeSubModuleId}
-                 isDraggingOverCanvas={isDraggingOverCanvas}
-                 linkVideoToSubModule={linkVideoToSubModule}
-                 linkSlidesToSubModule={linkSlidesToSubModule}
-                 removeBlock={removeBlock}
-                 linkAsset={linkAsset}
-                 updateBlockContent={updateBlockContent}
-                 updateQuizData={updateQuizData}
-                 addContentBlock={addContentBlock}
-                 updateBlockTitle={updateBlockTitle}
-                 moveBlock={moveBlock}
-                 viewMode={viewMode}
-                 allAssets={allAssets}
-                 setLocalAssets={setLocalAssets}
-               />
-            </Panel>
+              {/* 2. Canvas Panel */}
+              <Panel defaultSize={55} minSize={30}>
+                 <CanvasWorkspace 
+                   activeModule={activeModule}
+                   activeSubModule={activeSubModule}
+                   activeSubModuleId={activeSubModuleId}
+                   isDraggingOverCanvas={isDraggingOverCanvas}
+                   linkVideoToSubModule={linkVideoToSubModule}
+                   linkSlidesToSubModule={linkSlidesToSubModule}
+                   removeBlock={removeBlock}
+                   linkAsset={linkAsset}
+                   updateBlockContent={updateBlockContent}
+                   updateQuizData={updateQuizData}
+                   addContentBlock={addContentBlock}
+                   updateBlockTitle={updateBlockTitle}
+                   moveBlock={moveBlock}
+                   viewMode={viewMode}
+                   allAssets={allAssets}
+                   setLocalAssets={setLocalAssets}
+                 />
+              </Panel>
 
-            <PanelResizeHandle className={cn("w-1.5 bg-white border-x border-[#1E3A47]/5 hover:bg-[#B24531]/5 transition-colors", viewMode === 'preview' && "hidden")} />
+              <PanelResizeHandle className="w-px bg-white border-x border-[#1E3A47]/5 transition-colors" />
 
-            {/* 3. Resources Panel */}
-            <Panel
-              ref={rightPanelRef}
-              defaultSize={20}
-              minSize={15}
-              collapsible
-              onCollapse={() => setIsRightCollapsed(true)}
-              onExpand={() => setIsRightCollapsed(false)}
-            >
-              <MediaLibrary 
-                assets={allAssets}
-                setLocalAssets={setLocalAssets}
-                activeSubModuleId={activeSubModuleId}
-                addContentBlock={addContentBlock}
-                setPreviewAsset={setPreviewAsset}
-                viewMode={viewMode}
-              />
-            </Panel>
-          </PanelGroup>
+              {/* 3. Resources Panel */}
+              <Panel
+                ref={rightPanelRef}
+                defaultSize={20}
+                minSize={15}
+                collapsible
+                onCollapse={() => setIsRightCollapsed(true)}
+                onExpand={() => setIsRightCollapsed(false)}
+              >
+                <MediaLibrary 
+                  assets={allAssets}
+                  setLocalAssets={setLocalAssets}
+                  activeSubModuleId={activeSubModuleId}
+                  addContentBlock={addContentBlock}
+                  setPreviewAsset={setPreviewAsset}
+                  viewMode={viewMode}
+                />
+              </Panel>
+            </PanelGroup>
+          )}
         </div>
 
         {/* Global Asset Preview Dialog */}
