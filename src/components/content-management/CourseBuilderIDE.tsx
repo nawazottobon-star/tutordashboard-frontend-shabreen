@@ -56,6 +56,28 @@ type DraftTopic = {
   textContentAdventure?: string | null;
 };
 
+type DraftContentAsset = {
+  topicId?: string;
+  moduleNo: number;
+  topicNumber: number;
+  contentKey: string;
+  contentType: "text" | "image" | "video" | "ppt";
+  payload: Record<string, unknown>;
+  personaKey?: string | null;
+};
+
+type ContentLayoutBlock = {
+  id?: string;
+  type?: "text" | "image" | "video" | "ppt";
+  contentKey?: string;
+  data?: Record<string, unknown>;
+};
+
+type ContentLayoutPayload = {
+  version?: string;
+  blocks: ContentLayoutBlock[];
+};
+
 const getAssetTitleFromUrl = (url: string, fallback: string) => {
   try {
     const parsed = new URL(url);
@@ -80,37 +102,98 @@ const parseMaterialSections = (block: ContentBlock): MaterialSection[] => {
   return [{ id: `legacy-${block.id}`, type: "text", value: block.content }];
 };
 
-const extractTextContent = (subModule: SubModule, assets: Asset[]) => {
-  const materialBlocks = subModule.content?.filter((block) => block.type === "material") || [];
-  const sections: string[] = [];
+const parseContentLayout = (rawTextContent: string | null | undefined): ContentLayoutPayload | null => {
+  if (!rawTextContent) return null;
+  try {
+    const parsed = JSON.parse(rawTextContent) as ContentLayoutPayload;
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.blocks)) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+};
 
-  materialBlocks.forEach((block) => {
-    const parsedSections = parseMaterialSections(block);
-    const blockParts = parsedSections
-      .map((section) => {
+const buildContentKey = (
+  moduleNo: number,
+  topicNumber: number,
+  type: string,
+  blockIndex: number,
+  sectionIndex: number
+) => `m${moduleNo}-t${topicNumber}-${type}-${blockIndex}-${sectionIndex}`;
+
+const buildLayoutAndAssets = (
+  subModule: SubModule,
+  moduleNo: number,
+  topicNumber: number,
+  assets: Asset[]
+) => {
+  const blocks: ContentLayoutBlock[] = [];
+  const assetRows: DraftContentAsset[] = [];
+
+  subModule.content?.forEach((block, blockIndex) => {
+    if (block.type === "material") {
+      const sections = parseMaterialSections(block);
+      sections.forEach((section, sectionIndex) => {
         if (section.type === "text") {
-          return section.value?.trim() || "";
+          const markdown = section.value?.trim();
+          if (!markdown) return;
+          const contentKey = buildContentKey(moduleNo, topicNumber, "text", blockIndex, sectionIndex);
+          blocks.push({ id: section.id, type: "text", contentKey });
+          assetRows.push({
+            moduleNo,
+            topicNumber,
+            contentKey,
+            contentType: "text",
+            payload: { markdown },
+            personaKey: null,
+          });
+          return;
         }
+
         if (section.type === "image" && section.assetId) {
           const asset = assets.find((item) => item.id === section.assetId);
-          if (asset?.url) {
-            return `![${asset.title || "image"}](${asset.url})`;
-          }
+          if (!asset?.url) return;
+          const contentKey = buildContentKey(moduleNo, topicNumber, "image", blockIndex, sectionIndex);
+          blocks.push({ id: section.id, type: "image", contentKey });
+          assetRows.push({
+            moduleNo,
+            topicNumber,
+            contentKey,
+            contentType: "image",
+            payload: { url: asset.url, title: asset.title ?? "" },
+            personaKey: null,
+          });
         }
-        return "";
-      })
-      .filter(Boolean);
+      });
+    }
 
-    if (blockParts.length > 0) {
-      sections.push(blockParts.join("\n\n"));
+    if (block.type === "image" && block.assetId) {
+      const asset = assets.find((item) => item.id === block.assetId);
+      if (!asset?.url) return;
+      const contentKey = buildContentKey(moduleNo, topicNumber, "image", blockIndex, 0);
+      blocks.push({ id: block.id, type: "image", contentKey });
+      assetRows.push({
+        moduleNo,
+        topicNumber,
+        contentKey,
+        contentType: "image",
+        payload: { url: asset.url, title: asset.title ?? "" },
+        personaKey: null,
+      });
     }
   });
 
-  const merged = sections.join("\n\n").trim();
-  return merged.length > 0 ? merged : null;
+  const layout = blocks.length > 0 ? JSON.stringify({ version: "1.0", blocks }) : null;
+  return { layout, assets: assetRows };
 };
 
-const buildModulesFromDraftTopics = (draftTopics: DraftTopic[], baseAssets: Asset[] = []) => {
+const buildModulesFromDraftTopics = (
+  draftTopics: DraftTopic[],
+  draftAssets: DraftContentAsset[],
+  baseAssets: Asset[] = []
+) => {
   const assetKeyToId = new Map<string, string>();
   const mergedAssets: Asset[] = [...baseAssets];
 
@@ -141,6 +224,12 @@ const buildModulesFromDraftTopics = (draftTopics: DraftTopic[], baseAssets: Asse
     return id;
   };
 
+  const assetIndex = new Map<string, DraftContentAsset>();
+  draftAssets.forEach((asset) => {
+    if (!asset.topicId) return;
+    assetIndex.set(`${asset.topicId}:${asset.contentKey}`, asset);
+  });
+
   const modulesMap = new Map<number, Module>();
   const sortedTopics = [...draftTopics].sort(
     (a, b) => (a.moduleNo || 0) - (b.moduleNo || 0) || (a.topicNumber || 0) - (b.topicNumber || 0)
@@ -165,14 +254,55 @@ const buildModulesFromDraftTopics = (draftTopics: DraftTopic[], baseAssets: Asse
     const slidesAssetId = ensureAsset("slides", draft.pptUrl, `${topicName} Slides`);
 
     const contentBlocks: ContentBlock[] = [];
-    if (draft.textContent) {
-      const sections: MaterialSection[] = [
-        {
-          id: `section-${moduleNo}-${topicNumber}`,
-          type: "text",
-          value: draft.textContent,
-        },
-      ];
+    const layout = parseContentLayout(draft.textContent ?? null);
+    const sections: MaterialSection[] = [];
+
+    if (layout && draft.topicId) {
+      layout.blocks.forEach((block, index) => {
+        if (!block.type || !block.contentKey) return;
+        const asset = assetIndex.get(`${draft.topicId}:${block.contentKey}`);
+        if (!asset) return;
+
+        if (block.type === "text") {
+          const payload = asset.payload || {};
+          const markdown =
+            typeof payload === "string"
+              ? payload
+              : (payload.markdown as string | undefined) ?? (payload.text as string | undefined);
+          if (!markdown) return;
+          sections.push({
+            id: block.id ?? `section-${moduleNo}-${topicNumber}-${index}`,
+            type: "text",
+            value: markdown,
+          });
+        }
+
+        if (block.type === "image") {
+          const payload = asset.payload || {};
+          const url = typeof payload === "string" ? payload : (payload.url as string | undefined);
+          if (!url) return;
+          const title =
+            typeof payload === "object" && payload
+              ? ((payload as Record<string, unknown>).title as string | undefined)
+              : undefined;
+          const assetId = ensureAsset("image", url, title ?? `Image ${index + 1}`);
+          if (!assetId) return;
+          sections.push({
+            id: block.id ?? `section-${moduleNo}-${topicNumber}-${index}`,
+            type: "image",
+            assetId,
+          });
+        }
+      });
+    } else if (draft.textContent) {
+      sections.push({
+        id: `section-${moduleNo}-${topicNumber}`,
+        type: "text",
+        value: draft.textContent,
+      });
+    }
+
+    if (sections.length > 0) {
       contentBlocks.push({
         id: `material-${moduleNo}-${topicNumber}`,
         type: "material",
@@ -258,6 +388,7 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
         }
 
         let draftTopics: DraftTopic[] = [];
+        let draftAssets: DraftContentAsset[] = [];
         try {
           const draftRes = await apiRequest(
             "GET",
@@ -267,6 +398,7 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
           );
           const draftPayload = await draftRes.json();
           draftTopics = Array.isArray(draftPayload.topics) ? draftPayload.topics : [];
+          draftAssets = Array.isArray(draftPayload.assets) ? draftPayload.assets : [];
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
           toast({
@@ -306,7 +438,7 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
         };
 
         const { modules: nextModules, assets: nextAssets } =
-          draftTopics.length > 0 ? buildModulesFromDraftTopics(draftTopics, baseCourseData.assets) : {
+          draftTopics.length > 0 ? buildModulesFromDraftTopics(draftTopics, draftAssets, baseCourseData.assets) : {
             modules: baseCourseData.modules,
             assets: baseCourseData.assets
           };
@@ -397,6 +529,7 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
 
   const buildDraftTopicsPayload = () => {
     const topics: DraftTopic[] = [];
+    const assets: DraftContentAsset[] = [];
 
     modules.forEach((module, moduleIndex) => {
       const moduleNo = moduleIndex + 1;
@@ -408,8 +541,15 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
 
         const videoUrl = findAssetById(subModule.videoAssetId)?.url || null;
         const pptUrl = findAssetById(subModule.slidesAssetId)?.url || null;
-        const textContent = extractTextContent(subModule, allAssets);
+        const { layout, assets: blockAssets } = buildLayoutAndAssets(
+          subModule,
+          moduleNo,
+          topicNumber,
+          allAssets
+        );
         const contentType = videoUrl ? "video" : pptUrl ? "slides" : "reading";
+
+        assets.push(...blockAssets);
 
         topics.push({
           moduleNo,
@@ -419,13 +559,13 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
           contentType,
           videoUrl,
           pptUrl,
-          textContent,
+          textContent: layout,
           isPreview: false,
         });
       });
     });
 
-    return topics;
+    return { topics, assets };
   };
 
   // Persistence handler
@@ -443,11 +583,11 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
     }
 
     try {
-      const topics = buildDraftTopicsPayload();
+      const { topics, assets } = buildDraftTopicsPayload();
       await apiRequest(
         "PUT",
         `/api/admin/course-submissions/${courseData.id}/draft-topics`,
-        { topics },
+        { topics, assets },
         { headers: { Authorization: `Bearer ${session.token}` } }
       );
       toast({
