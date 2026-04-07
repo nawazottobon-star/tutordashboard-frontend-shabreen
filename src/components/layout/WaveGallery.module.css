@@ -11,8 +11,6 @@
   overflow: hidden;
 }
 
-/* Removed .divider as it creates an artificial gap */
-
 
 .intro {
   max-width: 1300px;

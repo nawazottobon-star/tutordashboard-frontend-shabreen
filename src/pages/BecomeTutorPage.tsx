@@ -26,12 +26,13 @@ import FeatureGrid from '@/components/layout/FeatureGrid';
 import TutorNavbar from '@/components/layout/TutorNavbar';
 import TutorFooter from '@/components/layout/TutorFooter';
 import FloatingCampusHero from '@/components/layout/FloatingCampusHero';
-import { Timeline } from '@/components/ui/timeline';
+import OperationalJourney from '@/components/layout/OperationalJourney';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
 import PricingSection from '@/components/tutor/PricingSection';
 import TutorTypesSection from '@/components/tutor/TutorTypesSection';
+import FAQSection from '@/components/tutor/FAQSection';
 import content from '@/content/content.json';
 
 // --- 1. TYPES & INTERFACES ---
@@ -299,15 +300,7 @@ const revealVariants = {
 };
 
 // --- 4. MAIN COMPONENT ---
-const timelineData = content.sections.journey.steps.map((step, index) => ({
-  ...step,
-  image: [
-    "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=2070&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1544377193-33dcf4d68fb5?q=80&w=2070&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1515187029135-18ee286d815b?q=80&w=2070&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1553729459-efe14ef6055d?q=80&w=2070&auto=format&fit=crop"
-  ][index]
-}));
+// OperationalJourney component used for timeline visualization
 
 const initialFormState: TutorApplication = {
   fullName: "",
@@ -642,12 +635,7 @@ const BecomeTutor: React.FC = () => {
       <GrainOverlay />
       <CursorGlow />
 
-      <TutorNavbar
-        onApply={() => document.getElementById('apply')?.scrollIntoView({ behavior: 'smooth' })}
-        onLogin={openLoginModal}
-      />
-
-      {/* Hero Section */}
+      {/* Cinematic Hero Section (Includes Integrated Navbar) */}
       <FloatingCampusHero
         onApply={() => document.getElementById('apply')?.scrollIntoView({ behavior: 'smooth' })}
         onLogin={openLoginModal}
@@ -758,41 +746,7 @@ const BecomeTutor: React.FC = () => {
 
       <TutorTypesSection />
 
-      <motion.section
-        id="process"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.1 }}
-        variants={revealVariants}
-        className="pt-0 pb-12 relative overflow-hidden bg-[#F8FAFF] scroll-mt-24"
-      >
-        <FloatingShapes />
-        {/* Background Atmosphere for Timeline */}
-        <div className="absolute inset-0 pointer-events-none">
-          {/* Subtle Eco-Grid Pattern */}
-          <div className="absolute inset-0 opacity-[0.05]"
-            style={{
-              backgroundImage: 'radial-gradient(#1A1A2E 0.5px, transparent 0.5px)',
-              backgroundSize: '30px 30px',
-              maskImage: 'linear-gradient(to bottom, black, transparent)'
-            }} />
-
-          {/* Layered Sunset Atmospheric Glows */}
-          <div className="absolute top-[20%] left-[-15%] w-[800px] h-[800px] bg-[#006BFF]/5 blur-[140px] rounded-full" />
-          <div className="absolute bottom-[10%] right-[-10%] w-[900px] h-[900px] bg-[#006BFF]/10 blur-[160px] rounded-full animate-pulse" style={{ animationDuration: '10s' }} />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1200px] h-[1000px] bg-[#006BFF]/5 blur-[180px] rounded-full" />
-        </div>
-        <Timeline
-          data={timelineData}
-          badge={content.sections.journey.badge}
-          title={
-            <>
-              {content.sections.journey.titlePrefix} <span className="highlight-premium">{content.sections.journey.titleHighlight}</span> {content.sections.journey.titleSuffix}
-            </>
-          }
-          subline={content.sections.journey.subline}
-        />
-      </motion.section>
+      <OperationalJourney />
 
       <div className="relative h-10 w-full -mt-6 mb-[-1px] z-20 pointer-events-none overflow-hidden">
         {/* Layered Liquid Waves - Timeline to Form Transition */}
@@ -1225,6 +1179,8 @@ const BecomeTutor: React.FC = () => {
           </div>
         )}
       </AnimatePresence>
+
+      <FAQSection />
 
       {/* Footer Branding */}
       <TutorFooter />
