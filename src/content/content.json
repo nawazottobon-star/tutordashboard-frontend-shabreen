@@ -110,8 +110,8 @@
           "desc": "Global payment pipelines with automated reminders and instant onboarding."
         },
         {
-          "title": "Curriculum Command",
-          "desc": "Manage your entire syllabus and sync updates across all batches instantly."
+          "title": "Assessment Command Control",
+          "desc": "Synchronize your projects and automated quizzes across all batches, managing the entire learner lifecycle from one dashboard."
         },
         {
           "title": "The Digital Twin",
@@ -157,8 +157,8 @@
         },
         {
           "badge": "STEP 02",
-          "title": "Create AI Course Blueprint",
-          "description": "Structure your course using AI-powered tools for high-quality modules."
+          "title": "Design Curriculum & Assessments",
+          "description": "Plan your syllabus, including 10+ hands-on real-world projects and mastery quizzes to validate learner progress."
         },
         {
           "badge": "STEP 03",
@@ -245,6 +245,10 @@
         {
           "question": "How do I receive payments from students?",
           "answer": "Ottolearn handles all student billing automatically. We support international payments and provide automated payouts to your preferred method (Bank, UPI, or PayPal) on a monthly cycle."
+        },
+        {
+          "question": "What content am I responsible for creating?",
+          "answer": "As the subject matter expert, you lead the curriculum design. This includes building modular lecture content, designing hands-on real-world projects, and creating skill-testing quizzes. Ottolearn provides the AI tools to help you structure and deploy these assessments efficiently."
         }
       ]
     }

@@ -440,10 +440,10 @@ export const CourseApprovalGrid = () => {
 
                     {course.phase === 'waiting_approval' && (
                       <button
-                        disabled
-                        className="flex-1 flex items-center justify-center gap-2 bg-slate-50 text-slate-300 cursor-not-allowed px-4 py-2.5 rounded-xl text-xs font-bold"
+                        onClick={() => handleEditCourse(course.id, course.complexity)}
+                        className="flex-1 flex items-center justify-center gap-2 bg-[#006BFF] hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg shadow-blue-500/10"
                       >
-                        <Loader2 size={14} className="animate-spin" /> In Review
+                        <FileEdit size={14} /> Review & Edit
                       </button>
                     )}
 

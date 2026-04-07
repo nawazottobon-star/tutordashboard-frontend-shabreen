@@ -170,7 +170,7 @@ const FloatingCampusHero: React.FC<FloatingCampusHeroProps> = ({ onApply, onLogi
                   key={`back-${(activeView + 1) % DASHBOARD_VIEWS.length}`}
                   src={DASHBOARD_VIEWS[(activeView + 1) % DASHBOARD_VIEWS.length]} 
                   animate={{ y: -25, scale: 0.92, opacity: 0.8, rotateX: -5 }}
-                  className="absolute inset-0 w-full h-full rounded-[2rem] object-cover opacity-80 z-10 p-1 pointer-events-none"
+                  className="absolute inset-0 w-full h-full rounded-[2rem] object-cover opacity-80 z-10 pointer-events-none shadow-2xl"
                 />
 
                 <motion.img 
@@ -184,7 +184,7 @@ const FloatingCampusHero: React.FC<FloatingCampusHeroProps> = ({ onApply, onLogi
                     ease: [0.16, 1, 0.3, 1],
                     opacity: { duration: 0.4 }
                   }}
-                  className="absolute inset-0 w-full h-full rounded-[2rem] object-cover shadow-[0_32px_64px_-16px_rgba(0,107,255,0.15)] bg-white p-1 z-20"
+                  className="absolute inset-0 w-full h-full rounded-[2rem] object-cover shadow-[0_32px_64px_-16px_rgba(0,107,255,0.2)] z-20"
                 />
               </AnimatePresence>
               <div className="absolute inset-0 bg-gradient-to-tr from-[#006BFF]/5 to-transparent pointer-events-none z-30 rounded-[2rem]" />
