@@ -11,7 +11,7 @@ import { SlidePlayer } from "./SlidePlayer";
 
 export const studyMarkdownComponents: any = {
   h1: (props: any) => (
-    <h1 className="text-3xl font-black text-[#1c242c] mb-6 tracking-tight uppercase" {...props} />
+    <h1 className="text-3xl font-black text-[#1E3A47] mb-6 tracking-tight" {...props} />
   ),
   h2: (props: any) => (
     <h2
@@ -20,7 +20,7 @@ export const studyMarkdownComponents: any = {
     />
   ),
   h3: (props: any) => (
-    <h3 className="text-xl font-semibold text-[#1e3a47] mt-6 mb-3 uppercase tracking-wide" {...props} />
+    <h3 className="text-xl font-semibold text-[#1e3a47] mt-6 mb-3 tracking-wide" {...props} />
   ),
   p: (props: any) => (
     <p className="text-base sm:text-lg leading-7 text-[#2c3e50] mb-4" {...props} />
@@ -226,7 +226,7 @@ export function MaterialEditor({
           {sections.map(section => (
             <div key={section.id} className="last:mb-0">
               {section.type === "text" ? (
-                <div className="prose prose-slate prose-headings:font-black prose-headings:tracking-tighter prose-p:text-[#1E3A47]/80 prose-p:leading-[1.8] max-w-none transition-all">
+                <div className="max-w-none transition-all">
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
                     rehypePlugins={[rehypeRaw, rehypeSanitize]}

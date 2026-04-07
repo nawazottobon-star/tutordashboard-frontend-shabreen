@@ -438,7 +438,7 @@ export function CanvasWorkspace({
                         {viewMode === "preview" ? (
                           <div className={cn(
                             "transition-all",
-                            block.type === "material" ? "prose prose-base max-w-none text-[#2c3e50] bg-white p-8 sm:p-12 rounded-[3rem] border border-[#e8e1d8] shadow-[0_20px_60px_rgba(0,0,0,0.08)]" : "space-y-4"
+                            block.type === "material" ? "max-w-none text-[#1E3A47] bg-white p-8 sm:p-12 rounded-[3rem] border border-[#e8e1d8] shadow-[0_20px_60px_rgba(0,0,0,0.08)]" : "space-y-4"
                           )}>
                             {block.type === "material" ? (
                               <div className="space-y-8 animate-in fade-in duration-700">
