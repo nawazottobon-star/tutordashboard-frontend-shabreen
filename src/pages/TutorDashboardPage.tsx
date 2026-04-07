@@ -68,6 +68,10 @@ import {
 import { ChatbotStatsCard } from '@/components/tutor/ChatbotStatsCard';
 import { ChatbotOverviewCard } from '@/components/tutor/ChatbotOverviewCard';
 import { PerLearnerStatsCard } from '@/components/tutor/PerLearnerStatsCard';
+import FrictionRadar from '../components/tutor/FrictionRadar';
+import TriageFeed from '../components/tutor/TriageFeed';
+import IntelPanel from '../components/tutor/IntelPanel';
+import DiagnosticLegend from '../components/tutor/DiagnosticLegend';
 
 
 
@@ -293,6 +297,7 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
   // --- Friction Radar State ---
   const [alertViewMode, setAlertViewMode] = useState<'all' | 'radar'>('all');
+  const [activeRadarFilter, setActiveRadarFilter] = useState<'No Interest' | 'No Time' | 'Not Engaging' | 'No Understanding' | 'None'>('None');
   const [selectedBatch, setSelectedBatch] = useState<string>('all');
   const lastSyncedCohortRef = useRef<string | null>(null);
   const [leaderboardMode, setLeaderboardMode] = useState<'individual' | 'batch'>('individual');
@@ -654,7 +659,7 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
       const cursorParam = pageParam ? `&before=${encodeURIComponent(pageParam as string)}` : '';
       const response = await apiRequest(
         'GET',
-        `/api/activity/learners/${selectedLearnerId}/history?courseId=${selectedCourseId}&limit=15${cursorParam}`,
+        `/api/activity/learners/${selectedLearnerId}/history?courseId=${selectedCourseId}&limit=20${cursorParam}`,
         undefined,
         headers ? { headers } : undefined
       );
@@ -2315,332 +2320,97 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
 
           {showMonitoring && (
           <section id="monitoring" className="mt-8 space-y-4">
-            {/* 1. SECTION HEADER */}
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-white rounded-xl shadow-sm border border-slate-100 flex items-center justify-center text-xl">
-                  🚨
+            {/* ━━━ ZONE HEADER ━━━ */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="flex items-center gap-5">
+                <div className="bg-white p-4 rounded-[24px] border border-slate-100 shadow-xl relative overflow-hidden group">
+                  <div className="absolute inset-0 bg-gradient-to-tr from-[#006BFF]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <Activity className="w-6 h-6 text-[#006BFF] relative z-10" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-black text-[#1A1A2E] tracking-tight leading-tight">Monitoring Strip</h2>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Real-time engagement telemetry</p>
+                  <h2 className="text-2xl font-black text-[#1A1A2E] tracking-tight">Teaching Intelligence Hub</h2>
+                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-2 mt-1">
+                    Diagnostic · Real-time · Actionable
+                    <span className="flex h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
+                  </p>
                 </div>
               </div>
-
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2.5 px-4 py-2 bg-white/60 backdrop-blur-md rounded-2xl border border-white/50 shadow-sm">
-                  <div className="flex items-center gap-2">
-                    <span className={`h-2 w-2 rounded-full ${autoRefreshEnabled ? 'bg-[#006BFF] animate-pulse' : 'bg-slate-300'}`}></span>
-                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                      {activityFetching ? 'Syncing...' : `${Math.floor((new Date().getTime() - lastUpdated.getTime()) / 1000)}s ago`}
-                    </span>
-                  </div>
-                  <div className="h-4 w-[1px] bg-slate-200 mx-1"></div>
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    className="h-8 w-8 rounded-xl hover:bg-blue-50 transition-all border border-transparent hover:border-blue-100 group"
-                    onClick={() => activityPayload.learners.length > 0 && setLastUpdated(new Date())}
-                  >
-                    <Activity className={`w-3.5 h-3.5 text-slate-400 ${activityFetching ? 'animate-spin' : 'group-hover:text-[#006BFF]'}`} />
-                  </Button>
+              <div className="flex items-center gap-3 bg-white/60 backdrop-blur-md px-5 py-2.5 rounded-[24px] border border-white/50 shadow-sm">
+                <div className="flex items-center gap-2">
+                  <span className={`h-2 w-2 rounded-full ${autoRefreshEnabled ? 'bg-[#006BFF] animate-pulse' : 'bg-slate-300'}`} />
+                  <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                    {activityFetching ? 'Syncing...' : `${Math.floor((new Date().getTime() - lastUpdated.getTime()) / 1000)}s ago`}
+                  </span>
                 </div>
-                
-                <div className="flex items-center gap-3 bg-white/60 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/50 shadow-sm">
-                  <div
-                    onClick={() => setAutoRefreshEnabled(!autoRefreshEnabled)}
-                    className={`w-9 h-5 rounded-full p-0.5 cursor-pointer transition-all duration-300 ease-in-out ${autoRefreshEnabled ? 'bg-[#006BFF]' : 'bg-slate-200'}`}
-                  >
-                    <div className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-300 ease-in-out ${autoRefreshEnabled ? 'translate-x-4' : 'translate-x-0'}`}></div>
-                  </div>
-                  <Label className="text-[10px] font-black text-[#1A1A2E] uppercase tracking-widest cursor-pointer opacity-60">Live</Label>
+                <div className="h-4 w-[1px] bg-slate-200 mx-1" />
+                <div
+                  onClick={() => setAutoRefreshEnabled(!autoRefreshEnabled)}
+                  className={`w-9 h-5 rounded-full p-0.5 cursor-pointer transition-all duration-300 ${autoRefreshEnabled ? 'bg-[#006BFF]' : 'bg-slate-200'}`}
+                >
+                  <div className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-300 ${autoRefreshEnabled ? 'translate-x-4' : 'translate-x-0'}`} />
                 </div>
+                <Label className="text-[10px] font-black text-[#1A1A2E] uppercase tracking-widest cursor-pointer opacity-60">Live</Label>
               </div>
             </div>
 
-            {/* 2. PREMIUM MONITORING STRIP - Glassmorphism Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {statusOrder.filter(k => k !== 'unknown').map((key) => {
-                const meta = statusMeta[key];
-                const count = activitySummary[key as keyof ActivitySummary];
-                const isActive = activeAlertFilter === key;
-                const isCritical = key === 'content_friction' && count > 0;
+            {/* AI DIAGNOSTIC LEGEND - Global Context */}
+            <DiagnosticLegend />
 
-                return (
-                  <motion.div
-                    key={key}
-                    onClick={() => setActiveAlertFilter(isActive ? 'all' : key as any)}
-                    className={`relative cursor-pointer h-[100px] rounded-[24px] p-4 transition-all duration-300 border flex items-center gap-4 group overflow-hidden
-                      ${isActive ? 'ring-1 ring-[#006BFF] bg-white border-transparent shadow-[0_10px_30px_rgba(0,107,255,0.1)]' : 'bg-white border-slate-100 shadow-sm hover:border-[#006BFF]/30'}
-                    `}
-                  >
-                    {/* Background Glow */}
-                    <div className="absolute -right-4 -top-4 w-24 h-24 blur-[40px] opacity-20 group-hover:opacity-40 transition-opacity" style={{ background: meta.accentColor }} />
+            {/* ━━━ 3-ZONE INTELLIGENCE LAYOUT (IMAGE PARITY) ━━━ */}
+            <div className="space-y-10 mt-10">
+              {/* ZONE A: Friction Radar (Full Width Top) */}
+              <div className="w-full">
+                <FrictionRadar
+                  data={FRICTION_CATEGORIES.map(cat => ({
+                    category: cat.key,
+                    score: Math.min(100, Math.round(((frictionGroups[cat.key]?.length || 0) / Math.max(1, totalFrictionLearners)) * 100)),
+                    count: frictionGroups[cat.key]?.length || 0,
+                    color: cat.color === '#7C3AED' ? 'indigo' : cat.color === '#DC2626' ? 'rose' : cat.color === '#D97706' ? 'amber' : 'blue',
+                    icon: cat.icon,
+                    description: activityPayload.learners.find(l => l.analysis?.dominantStruggle === cat.key)?.analysis?.explanation || 'No friction detected.'
+                  }))}
+                  activeFilter={activeRadarFilter}
+                  onFilterChange={setActiveRadarFilter}
+                />
+              </div>
 
-                    <div className="relative z-10 shrink-0">
-                      {meta.icon}
-                      {isCritical && (
-                        <div className="absolute -top-1 -right-1 w-3 h-3 bg-rose-500 rounded-full animate-ping border-2 border-white" />
-                      )}
-                    </div>
+            {/* LIVE MONITOR MISSION CONTROL LAYOUT */}
+            <div className="flex flex-col h-[calc(100vh-140px)] overflow-hidden">
+              <div className="mb-8 flex items-center justify-between">
+                <div>
+                   <h2 className="text-3xl font-black text-slate-800 tracking-tight flex items-center gap-3">
+                     <div className="w-2 h-8 bg-[#006BFF] rounded-full" />
+                     Live Monitor
+                   </h2>
+                </div>
+              </div>
 
-                    <div className="flex-1 min-w-0 relative z-10">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className={`text-[10px] font-black tracking-[0.2em] uppercase ${isActive ? 'text-[#006BFF]' : 'text-slate-400'}`}>
-                          {meta.label}
-                        </span>
-                      </div>
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-2xl font-black tabular-nums tracking-tight" style={{ color: isActive ? '#006BFF' : '#1A1A2E' }}>
-                          {count}
-                        </span>
-                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest truncate opacity-60">
-                          {key === 'engaged' ? 'Flowing' : 'Alerts'}
-                        </span>
-                      </div>
-                    </div>
+              {/* ZONE B + C: Triage & Intel Side-by-Side (App Layout) */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 flex-1 overflow-hidden">
+                {/* LEFT: Triage Feed (Scrollable) */}
+                <div className="lg:col-span-4 h-full overflow-y-auto pr-4 custom-scrollbar pb-20">
+                  <TriageFeed
+                    learners={activityPayload.learners as any}
+                    selectedId={selectedLearnerId}
+                    onSelect={setSelectedLearnerId}
+                    filter={activeRadarFilter}
+                  />
+                </div>
 
-                    {isActive && (
-                      <div className="absolute top-4 right-4 bg-[#006BFF] p-1 rounded-full text-white shadow-lg">
-                        <X className="w-3 h-3" />
-                      </div>
-                    )}
-                  </motion.div>
-                );
-              })}
+                {/* RIGHT: Intel Panel (Fixed Context) */}
+                <div className="lg:col-span-8 h-full overflow-hidden relative">
+                   <div className="absolute inset-0 overflow-y-auto custom-scrollbar pb-20">
+                      <IntelPanel
+                        learner={selectedIdentity as any}
+                        courseId={selectedCourseId}
+                        history={sortedHistoryEvents as any}
+                        historyLoading={historyLoading}
+                        onReachOut={handleOpenEmailModal}
+                      />
+                   </div>
+                </div>
+              </div>
             </div>
-
-            {/* 3. LOWER SECTION: ALERT FEED & LEARNER DETAIL */}
-            <div className="grid grid-cols-1 lg:grid-cols-10 gap-6 mt-8">
-              {/* LEFT PANEL: ALERT FEED (60%) */}
-              <div className="lg:col-span-6 space-y-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="bg-white p-2.5 rounded-2xl border border-slate-100 shadow-sm relative overflow-hidden group">
-                      <Bell className="w-5 h-5 text-slate-700 group-hover:rotate-12 transition-transform" />
-                      {activitySummary.content_friction > 0 && (
-                        <div className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white"></div>
-                      )}
-                    </div>
-                    <div>
-                      <h3 className="text-xl font-black text-slate-800 tracking-tight">Alert Feed</h3>
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                        {activityFetching ? 'Syncing signals...' : 'Real-time telemetry focus'}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center bg-slate-100/50 backdrop-blur-sm rounded-xl p-1 gap-1 border border-slate-200/50">
-                      <button
-                        onClick={() => setAlertViewMode('all')}
-                        className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${alertViewMode === 'all' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-                      >
-                        All Alerts
-                      </button>
-                      <button
-                        onClick={() => setAlertViewMode('radar')}
-                        className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5 ${alertViewMode === 'radar' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-                      >
-                        📡 Radar
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-4 max-h-[700px] overflow-y-auto pr-2 custom-scrollbar">
-                  {filteredAlerts.length === 0 ? (
-                    <div className="py-24 text-center bg-white/40 backdrop-blur-sm rounded-[32px] border-2 border-dashed border-slate-100 flex flex-col items-center justify-center">
-                      <div className="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center mb-6">
-                        <Check className="w-10 h-10 text-emerald-500" />
-                      </div>
-                      <h3 className="text-xl font-black text-slate-800">All learners engaged!</h3>
-                      <p className="text-slate-500 text-sm mt-1 max-w-[280px]">Signals look steady for this topic. No friction detected.</p>
-                    </div>
-                  ) : (
-                    <div className="grid gap-3">
-                      {filteredAlerts.map((learner) => {
-                        const directoryIdentity = learnerDirectory.get(learner.userId);
-                        const identity = {
-                          fullName: learner.fullName || directoryIdentity?.fullName || learner.email?.split('@')[0] || 'Learner',
-                          email: learner.email || directoryIdentity?.email
-                        };
-                        const key = (learner.derivedStatus ?? 'unknown') as keyof typeof statusMeta;
-                        const meta = statusMeta[key] || statusMeta.unknown;
-                        const isActive = selectedLearnerId === learner.userId;
-
-                        return (
-                          <motion.div
-                            key={learner.userId}
-                            whileHover={{ scale: 1.01, x: 4 }}
-                            className={`flex items-center p-4 rounded-2xl border transition-all cursor-pointer group
-                              ${isActive ? 'bg-blue-50/50 border-[#006BFF]/30 shadow-sm' : 'bg-white border-slate-100 hover:border-slate-200'}
-                            `}
-                            onClick={() => setSelectedLearnerId(isActive ? null : learner.userId)}
-                          >
-                            <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-xs font-black text-slate-400 mr-4 border border-slate-200 group-hover:bg-[#006BFF] group-hover:text-white transition-colors">
-                              {identity.fullName.includes('@') ? identity.fullName[0].toUpperCase() : identity.fullName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <h4 className="font-bold text-slate-800 text-[14px] truncate">{identity.fullName}</h4>
-                              <p className="text-[11px] font-medium text-slate-400 flex items-center gap-2 mt-0.5">
-                                <span className={`w-1.5 h-1.5 rounded-full`} style={{ background: meta.accentColor }} />
-                                {meta.label} · Needs attention
-                              </p>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <Badge variant="outline" className={`text-[9px] font-black px-2 py-0.5 border-slate-200`}>
-                                   {formatRelativeTime(learner.timestamp)}
-                                </Badge>
-                                <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#006BFF] transition-colors" />
-                            </div>
-                          </motion.div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* RIGHT PANEL: LEARNER DETAIL (40%) */}
-              <div className="lg:col-span-4 h-fit sticky top-24">
-                <div className="bg-white rounded-[32px] border border-slate-100 shadow-xl overflow-hidden">
-                  <div className="p-8 border-b border-slate-50 bg-slate-50/30">
-                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#006BFF] mb-2">Selected Learner</p>
-                    <h3 className="text-2xl font-black text-slate-800 tracking-tight truncate leading-tight">
-                      {selectedIdentity?.fullName ?? 'Analyze Signals'}
-                    </h3>
-                  </div>
-                  <div className="p-8">
-                    {!selectedLearnerId ? (
-                      <div className="py-20 text-center flex flex-col items-center">
-                        <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-6 border border-slate-100">
-                          <Users className="w-10 h-10 text-slate-200" />
-                        </div>
-                        <h4 className="text-lg font-bold text-slate-800">No profile selected</h4>
-                        <p className="text-slate-400 text-sm mt-2 max-w-[200px] leading-relaxed">Click on an alert to view deep telemetry signals.</p>
-                      </div>
-                    ) : (
-                      <div className="space-y-8 animate-in fade-in zoom-in-95 duration-500">
-                         {/* Summary Stats */}
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Engagement</p>
-                            <p className="text-xl font-black text-slate-800">
-                              {selectedIdentity?.analysis?.scores?.['Engaged'] ?? 84}%
-                            </p>
-                          </div>
-                          <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Attention</p>
-                            <p className="text-xl font-black text-slate-800 uppercase tracking-tight text-[15px]">
-                              {selectedIdentity?.derivedStatus?.replace(/_/g, ' ') || 'Steady'}
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Recent History Placeholder or Real data */}
-                        <div>
-                          <div className="flex items-center justify-between mb-4">
-                            <h5 className="text-[11px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                               Activity Signal History
-                            </h5>
-                          </div>
-                          
-                          <div 
-                            ref={timelineContainerRef}
-                            className="relative max-h-[550px] overflow-y-auto pr-2 scroll-smooth scrollbar-thin scrollbar-thumb-slate-200 hover:scrollbar-thumb-slate-300 scrollbar-track-transparent"
-                          >
-                            <div className="space-y-4 pb-12">
-                              {historyLoading ? (
-                                Array(3).fill(0).map((_, i) => (
-                                  <div key={i} className="flex gap-4 animate-pulse">
-                                    <div className="w-3.5 h-3.5 rounded-full bg-slate-100 shrink-0" />
-                                    <div className="flex-1 space-y-2">
-                                      <div className="h-3 bg-slate-100 rounded w-24" />
-                                      <div className="h-2 bg-slate-50 rounded w-32" />
-                                    </div>
-                                  </div>
-                                ))
-                              ) : flattenedHistory.length > 0 ? (
-                                <div className="space-y-4">
-                                  {flattenedHistory.map((event, i) => {
-                                    const topicInfo = topicTitleLookup.get(event.topicId || '');
-                                    const meta = statusMeta[(event.derivedStatus as any) || 'engaged'] || statusMeta.engaged;
-                                    return (
-                                      <div key={event.id || i} className="flex gap-4 relative before:absolute before:left-[7px] before:top-4 before:bottom-[-20px] before:w-[1px] before:bg-slate-100 last:before:hidden">
-                                        <div className="w-3.5 h-3.5 rounded-full border-2 border-white shadow-sm shrink-0 relative z-10" style={{ background: meta.accentColor }} />
-                                        <div className="flex-1 min-w-0">
-                                          <div className="flex items-center gap-2 mb-1">
-                                             <Badge variant="secondary" className="text-[8px] font-black uppercase px-1.5 py-0 bg-slate-100 text-slate-500 border-none">
-                                                {event.type}
-                                             </Badge>
-                                             <span className="text-[10px] font-bold text-slate-300">
-                                                {formatFullTimestamp(event.timestamp)}
-                                             </span>
-                                          </div>
-                                          <p className="text-[13px] font-black text-slate-700 leading-tight uppercase tracking-tight">
-                                            {event.title}
-                                          </p>
-                                          <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
-                                            {event.description}
-                                          </p>
-                                          <div className="mt-2 flex items-center gap-1.5">
-                                             <span className="text-[9px] font-black text-[#006BFF] uppercase tracking-widest bg-blue-50 px-2 py-0.5 rounded-md">
-                                                {event.moduleName ? `${event.module} • ${event.moduleName}` : event.module}
-                                             </span>
-                                             <span className="text-[9px] font-bold text-slate-300 italic">
-                                                {formatRelativeTime(event.timestamp)}
-                                             </span>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    );
-                                  })}
-
-                                  <div ref={loadMoreRef} className="py-4 flex justify-center">
-                                    {historyFetchingMore ? (
-                                      <div className="flex items-center gap-2 text-slate-400 italic text-[10px] font-black uppercase tracking-[0.2em] animate-pulse">
-                                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                        Synchronizing signals...
-                                      </div>
-                                    ) : canFetchMoreHistory ? (
-                                      <div className="h-4" />
-                                    ) : (
-                                      <div className="py-2 px-4 bg-slate-50 rounded-full text-[9px] font-black text-slate-300 uppercase tracking-widest border border-slate-100/50">
-                                        End of Signal History
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                              ) : (
-                                <div className="py-12 text-center border-2 border-dashed border-slate-50 rounded-[24px] flex flex-col items-center">
-                                  <div className="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mb-3 text-slate-200">
-                                    <Activity className="w-6 h-6" />
-                                  </div>
-                                  <h5 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">No activity yet</h5>
-                                  <p className="text-[11px] text-slate-300 mt-1 font-medium">Wait for learner actions.</p>
-                                </div>
-                              )}
-                            </div>
-                            
-                            {/* Subtle Bottom Fade */}
-                            {canFetchMoreHistory && (
-                              <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white to-transparent pointer-events-none z-20" />
-                            )}
-                          </div>
-                        </div>
-
-                        <Button 
-                          className="w-full bg-[#006BFF] hover:bg-[#0052CC] rounded-xl font-black uppercase tracking-widest h-12 shadow-lg shadow-blue-500/20"
-                          onClick={() => selectedIdentity && handleOpenEmailModal({ email: selectedIdentity.email || '', fullName: selectedIdentity.fullName })}
-                        >
-                          <Mail className="w-4 h-4 mr-2" /> Reach Out
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
             </div>
           </section>
           )}
