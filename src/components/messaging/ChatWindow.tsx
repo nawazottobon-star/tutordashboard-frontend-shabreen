@@ -105,7 +105,7 @@ export default function ChatWindow({
   const searchResultIds = messageSearchQuery
     ? messages.filter((msg) => {
       const q = messageSearchQuery.toLowerCase();
-      return (msg.content || "").toLowerCase().includes(q) || (msg.poll_question || "").toLowerCase().includes(q) || getSenderName(msg.sender_user_id).toLowerCase().includes(q);
+      return (msg.content || "").toLowerCase().includes(q) || (msg.poll_question || "").toLowerCase().includes(q) || getSenderName(msg.sender_id).toLowerCase().includes(q);
     }).map((m) => m.id)
     : [];
 
@@ -181,7 +181,7 @@ export default function ChatWindow({
           <div className="msg-thread-info">
             <h3>{selectedConversation.name || selectedConversation.otherUser?.full_name || "Conversation"}</h3>
             <span className="msg-thread-type">
-              {selectedConversation.type === "dm" ? "Direct Message" : selectedConversation.type === "team" ? "Team Chat" : "Organization"}
+              {selectedConversation.type === "dm" ? "Direct Message" : selectedConversation.type === "team" ? "Team Chat" : "Announcements (Broadcast)"}
               {isCurrentUserAdmin && selectedConversation.type === "team" && <span style={{ marginLeft: 6, color: "#93c5fd", fontSize: 10 }}>• Admin</span>}
             </span>
           </div>
@@ -190,7 +190,7 @@ export default function ChatWindow({
           <button className={`msg-header-btn ${showSearch ? "active-btn" : ""}`} onClick={() => { setShowSearch(!showSearch); if (showSearch) { setMessageSearchQuery(""); setHighlightedMessageId(null); } }}>
             <Search size={13} /><span className="hide-mobile">{showSearch ? "Close" : "Search"}</span>
           </button>
-          {(selectedConversation.type === "team" || selectedConversation.type === "everyone") && (
+          {(selectedConversation.type === "team" || selectedConversation.type === "broadcast") && (
             <button className="msg-header-btn" onClick={() => setShowMembersModal(true)}>
               <Users size={13} /><span className="hide-mobile">Members</span>
             </button>
@@ -258,7 +258,7 @@ export default function ChatWindow({
           <div className="msg-pinned-icon"><Pin size={14} fill="currentColor" /></div>
           <div className="msg-pinned-list">
             {pinnedMessages.map((pm) => {
-              const senderName = pm.sender_user_id === currentUserId ? "You" : getSenderName(pm.sender_user_id);
+              const senderName = pm.sender_id === currentUserId ? "You" : getSenderName(pm.sender_id);
               return (
                 <button key={pm.id} className="msg-pinned-item" onClick={() => scrollToMessage(pm.id)}>
                   <span className="msg-pinned-sender">{senderName}:</span>
@@ -283,14 +283,14 @@ export default function ChatWindow({
             const nextMsg = messages[idx + 1];
 
             // ── Grouping Logic ──
-            const isFirstInGroup = !prevMsg || prevMsg.sender_user_id !== msg.sender_user_id ||
+            const isFirstInGroup = !prevMsg || prevMsg.sender_id !== msg.sender_id ||
               (new Date(msg.created_at).getTime() - new Date(prevMsg.created_at).getTime() > 5 * 60 * 1000);
 
-            const isLastInGroup = !nextMsg || nextMsg.sender_user_id !== msg.sender_user_id ||
+            const isLastInGroup = !nextMsg || nextMsg.sender_id !== msg.sender_id ||
               (new Date(nextMsg.created_at).getTime() - new Date(msg.created_at).getTime() > 5 * 60 * 1000);
 
             const isNewDay = !prevMsg || new Date(msg.created_at).toDateString() !== new Date(prevMsg.created_at).toDateString();
-            const isSent = msg.sender_user_id === currentUserId;
+            const isSent = msg.sender_id === currentUserId;
             const isSearchMatch = messageSearchQuery && searchResultIds.includes(msg.id);
             const isCurrentResult = highlightedMessageId === msg.id;
 
@@ -317,7 +317,7 @@ export default function ChatWindow({
                   {!isSent && (
                     <div className="msg-side-avatar-container">
                       {isLastInGroup && (
-                        <UserAvatar user={orgUsers.find(u => u.id === msg.sender_user_id)} size={28} />
+                        <UserAvatar user={orgUsers.find(u => u.id === msg.sender_id)} size={28} />
                       )}
                     </div>
                   )}
@@ -348,7 +348,7 @@ export default function ChatWindow({
                         {/* Sender Name (Inside Bubble) */}
                         {isFirstInGroup && !isSent && (selectedConversation.type !== "dm") && (
                           <span className="msg-sender-name-inside">
-                            {getSenderName(msg.sender_user_id)}
+                            {getSenderName(msg.sender_id)}
                           </span>
                         )}
 
@@ -437,19 +437,18 @@ export default function ChatWindow({
                     </div>
 
                     {/* Read Receipts Stack (Sent only, Last in group) */}
-                    {isSent && isLastInGroup && msg.status === "seen" && msg.seen_by_ids && msg.seen_by_ids.length > 0 && (
+                    {isSent && isLastInGroup && selectedConversation.type !== "broadcast" && msg.seen_by && msg.seen_by.length > 0 && (
                       <div className="msg-read-receipts-stack" style={{ margin: "2px 0 6px 0" }}>
-                        {msg.seen_by_ids.slice(0, 3).map((viewerId) => {
-                          const viewer = orgUsers.find(u => u.id === viewerId);
+                        {msg.seen_by.slice(0, 3).map((viewer) => {
                           return (
-                            <div key={viewerId} className="msg-read-avatar-overlapping" title={`Seen by ${viewer?.full_name || viewerId}`}>
-                              <UserAvatar user={viewer} size={18} />
+                            <div key={viewer.userId} className="msg-read-avatar-overlapping" title={`Seen by ${viewer.fullName}`}>
+                              <UserAvatar user={orgUsers.find(u => u.id === viewer.userId)} size={18} />
                             </div>
                           );
                         })}
-                        {msg.seen_by_ids.length > 3 && (
-                          <div className="msg-read-avatar-overlapping" title={`and ${msg.seen_by_ids.length - 3} others`}>
-                            <div className="msg-read-more">+{msg.seen_by_ids.length - 3}</div>
+                        {msg.seen_by.length > 3 && (
+                          <div className="msg-read-avatar-overlapping" title={`and ${msg.seen_by.length - 3} others`}>
+                            <div className="msg-read-more">+{msg.seen_by.length - 3}</div>
                           </div>
                         )}
                       </div>
@@ -488,13 +487,13 @@ export default function ChatWindow({
           {(() => {
             const msg = messages.find(m => m.id === contextMenu.msgId);
             if (!msg) return null;
-            const isMe = msg.sender_user_id === currentUserId;
+            const isMe = msg.sender_id === currentUserId;
             const canEdit = isMe && (Date.now() - new Date(msg.created_at).getTime()) < 2 * 60 * 1000;
-            const canDeleteForEveryone = isMe && msg.status !== "seen";
+            const canDeleteForEveryone = isMe; // Allow delete for everyone for tutor
 
             return (
               <>
-                <button className="msg-context-item" onClick={() => { setReplyingTo({ id: msg.id, content: msg.content, sender_name: isMe ? "You" : getSenderName(msg.sender_user_id) }); setContextMenu(null); }}>
+                <button className="msg-context-item" onClick={() => { setReplyingTo({ id: msg.id, content: msg.content, sender_name: isMe ? "You" : getSenderName(msg.sender_id) }); setContextMenu(null); }}>
                   <Reply size={14} /> Reply
                 </button>
                 <button className="msg-context-item" onClick={() => {

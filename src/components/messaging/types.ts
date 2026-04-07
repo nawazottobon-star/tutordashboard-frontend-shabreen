@@ -7,7 +7,6 @@ export interface MsgUser {
   role: string;
   avatar_url?: string;
   is_admin?: boolean;
-  user_id?: string;
 }
 
 export interface ConversationIndex {
@@ -18,13 +17,15 @@ export interface ConversationIndex {
 
 export interface Conversation {
   id: string;
-  type: "dm" | "team" | "organization" | "everyone";
+  type: "dm" | "team" | "broadcast";
   name: string;
   otherUser?: MsgUser;
   conversation_indexes: ConversationIndex[];
   members: MsgUser[];
   temp?: boolean;
   avatar_url?: string;
+  unseen_count?: number;
+  messages?: Message[];
 }
 
 export interface Attachment {
@@ -36,7 +37,7 @@ export interface Attachment {
 export interface Message {
   id: string;
   conversation_id: string;
-  sender_user_id: string;
+  sender_id: string;
   content: string;
   created_at: string;
   attachments?: Attachment[];
@@ -46,10 +47,12 @@ export interface Message {
   is_poll?: boolean;
   poll_question?: string;
   poll_options?: string[];
+  poll_data?: any;
   allow_multiple_answers?: boolean;
   status?: "sent" | "delivered" | "seen";
-  seen_by_ids?: string[];
+  seen_by?: { userId: string, fullName: string, seenAt: string }[];
   is_pinned?: boolean;
+  is_edited?: boolean;
 }
 
 export interface ReplyInfo {

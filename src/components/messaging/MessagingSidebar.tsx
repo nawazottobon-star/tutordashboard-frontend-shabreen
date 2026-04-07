@@ -18,8 +18,8 @@ interface MessagingSidebarProps {
 
 const categories = [
   { id: "myself", label: "Members", icon: MessageCircle, description: "Direct messages" },
-  { id: "team", label: "Cohort Teams", icon: Users, description: "Team conversations" },
-  { id: "organization", label: "Cohorts", icon: Building2, description: "Community & Announcements" },
+  { id: "team", label: "Cohort Teams", icon: Users, description: "Batch group chats" },
+  { id: "broadcast", label: "Cohorts", icon: Building2, description: "Announcements & Updates" },
 ];
 
 export default function MessagingSidebar({
@@ -107,8 +107,8 @@ export default function MessagingSidebar({
         <div className="msg-conv-header">
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
             <h2 style={{ fontSize: 17, fontWeight: 700, color: "#0f172a", margin: 0 }}>Communications</h2>
-            {(activeCategory === "myself" || activeCategory === "team") && (
-              <button className="msg-new-btn" onClick={() => activeCategory === "myself" ? setShowNewDMModal(true) : setShowTeamModal(true)} title={activeCategory === "myself" ? "New conversation" : "Create team chat"}>
+            {activeCategory === "team" && (
+              <button className="msg-new-btn" onClick={() => setShowTeamModal(true)} title="Create team chat">
                 <Plus size={18} />
               </button>
             )}
@@ -121,15 +121,36 @@ export default function MessagingSidebar({
         </div>
 
         <div className="msg-conv-list">
-          {filteredConversations.length === 0 ? (
+          {activeCategory === "myself" ? (
+            orgUsers.filter((u) => u.id !== currentUserId && (!searchQuery || u.full_name?.toLowerCase().includes(searchQuery.toLowerCase()) || u.email?.toLowerCase().includes(searchQuery.toLowerCase()))).length === 0 ? (
+              <div className="msg-empty-state">
+                <Users size={40} />
+                <p>No students found</p>
+              </div>
+            ) : (
+              orgUsers
+                .filter((u) => u.id !== currentUserId)
+                .filter((u) => {
+                  if (!searchQuery) return true;
+                  const q = searchQuery.toLowerCase();
+                  return u.full_name?.toLowerCase().includes(q) || u.email?.toLowerCase().includes(q);
+                })
+                .map((user) => (
+                  <div key={user.id} className="msg-conv-item" onClick={() => onStartChatWithUser(user)} style={{ padding: "12px 16px", cursor: "pointer", display: "flex", alignItems: "center", gap: 12 }}>
+                    <div className="msg-conv-avatar">
+                      <UserAvatar user={user} size={36} />
+                    </div>
+                    <div className="msg-conv-info">
+                      <div className="msg-conv-name">{user.full_name || user.email}</div>
+                      <div className="msg-conv-preview" style={{ textTransform: "capitalize", fontSize: 13, color: "#64748b" }}>{user.role}</div>
+                    </div>
+                  </div>
+                ))
+            )
+          ) : filteredConversations.length === 0 ? (
             <div className="msg-empty-state">
-              <MessageCircle size={40} />
+              {activeCategory === "team" ? <Users size={40} /> : <Building2 size={40} />}
               <p>No conversations yet</p>
-              {activeCategory === "myself" && (
-                <button onClick={() => setShowNewDMModal(true)} style={{ padding: "6px 14px", background: "#EBF3FF", color: "#0f172a", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600, marginTop: 8, display: "flex", alignItems: "center", gap: 4 }}>
-                  <Plus size={14} /> Start a conversation
-                </button>
-              )}
               {activeCategory === "team" && (
                 <button onClick={() => setShowTeamModal(true)} style={{ padding: "6px 14px", background: "#EBF3FF", color: "#0f172a", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600, marginTop: 8, display: "flex", alignItems: "center", gap: 4 }}>
                   <Plus size={14} /> Create Team Chat
@@ -138,10 +159,9 @@ export default function MessagingSidebar({
             </div>
           ) : (
             filteredConversations.map((conv) => {
-              const lastMsgTime = conv.conversation_indexes?.[0]?.last_message_at ? new Date(conv.conversation_indexes[0].last_message_at).getTime() : 0;
-              const lastReadTime = lastReadTimes[conv.id] || 0;
-              const isUnread = lastMsgTime > lastReadTime;
-              const lastMessage = conv.conversation_indexes?.[0]?.last_message || "";
+              const unseenCount = (lastReadTimes as any)[conv.id] || 0;
+              const isUnread = unseenCount > 0;
+              const lastMessage = conv.messages?.[0]?.content || (conv as any).last_message || "";
 
               return (
                 <div key={conv.id} className={`msg-conv-item ${selectedConversation?.id === conv.id ? "active" : ""}`} onClick={() => onSelectConversation(conv)}>
@@ -169,8 +189,10 @@ export default function MessagingSidebar({
                     </div>
                   </div>
                   <div className="msg-conv-meta">
-                    <div>{conv.conversation_indexes?.[0]?.last_message_at ? formatTime(conv.conversation_indexes[0].last_message_at) : ""}</div>
-                    {isUnread && <span className="msg-unread-badge">●</span>}
+                    <div style={{ fontSize: 10, color: "#94a3b8" }}>
+                      {conv.messages?.[0]?.created_at ? formatTime(conv.messages[0].created_at) : (conv as any).last_message_at ? formatTime((conv as any).last_message_at) : ""}
+                    </div>
+                    {isUnread && <span className="msg-unread-badge">{unseenCount}</span>}
                   </div>
                 </div>
               );
