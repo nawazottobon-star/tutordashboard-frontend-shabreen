@@ -12,7 +12,7 @@ const PricingSection: React.FC = () => {
   const subscriptionModel = content.sections.earning.models[1];
 
   return (
-    <section className="py-16 px-6 md:px-12 relative overflow-hidden" style={{ backgroundColor: bgColor }}>
+    <section id="earning" className="py-16 px-6 md:px-12 relative overflow-hidden scroll-mt-24" style={{ backgroundColor: bgColor }}>
 
 
       <div className="max-w-7xl mx-auto text-center mb-12">

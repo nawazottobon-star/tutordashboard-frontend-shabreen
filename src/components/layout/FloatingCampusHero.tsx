@@ -26,62 +26,6 @@ const FloatingCampusHero: React.FC<FloatingCampusHeroProps> = ({ onApply, onLogi
     <section className="relative w-full min-h-screen overflow-hidden flex flex-col bg-[#F8FAFF]">
       {/* Background Subtle UI Patterns Removed for Clarity */}
 
-      {/* Integrated Navbar */}
-      <nav className="relative z-20 w-full bg-white/50 backdrop-blur-md border-b border-[#006BFF]/10">
-        <div className="max-w-[1300px] mx-auto flex items-center justify-between px-8 py-4">
-          <div className="flex items-center gap-3 cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-            <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-white shadow-sm border border-slate-100 p-1.5 overflow-hidden">
-              <img src={ottolearnLogo} alt="Ottolearn Logo" className="w-full h-full object-contain" />
-            </div>
-            <span className="text-2xl font-bold tracking-tighter text-slate-900" style={{ fontFamily: "'Inter', sans-serif" }}>
-              ottolearn
-            </span>
-          </div>
-
-          <div className="hidden lg:flex items-center gap-12">
-            {[
-              { name: 'Intelligence Gap', id: 'gap' },
-              { name: 'Offerings', id: 'ecosystem' },
-              { name: 'Journey', id: 'process' },
-              { name: 'Earnings', id: 'earning' },
-              { name: 'Impact', id: 'apply' }
-            ].map((item) => (
-              <a 
-                key={item.name} 
-                href={`#${item.id}`} 
-                onClick={(e) => {
-                  e.preventDefault();
-                  const element = document.getElementById(item.id);
-                  if (element) {
-                    const navbarHeight = 84; // px
-                    const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
-                    window.scrollTo({
-                      top: elementPosition - navbarHeight,
-                      behavior: 'smooth'
-                    });
-                  }
-                }}
-                className="text-sm font-bold text-slate-600 hover:text-[#006BFF] transition-colors"
-              >
-                {item.name}
-              </a>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-4">
-            <button onClick={onLogin} className="text-sm font-bold text-slate-600 px-4 py-2 hover:bg-slate-100 rounded-lg transition-all">
-              Login
-            </button>
-            <button 
-              onClick={onApply}
-              className="bg-[#006BFF] text-white px-6 py-2.5 rounded-xl text-sm font-bold hover:shadow-lg hover:shadow-[#006BFF]/25 transition-all transition-transform active:scale-95"
-            >
-              Join Now
-            </button>
-          </div>
-        </div>
-      </nav>
-
       {/* Hero Content */}
       <div className="relative z-10 flex-1 flex flex-col lg:flex-row items-center max-w-[1300px] mx-auto px-8 py-6 lg:py-12 gap-12">
         <div className="flex-1 text-center lg:text-left space-y-4">

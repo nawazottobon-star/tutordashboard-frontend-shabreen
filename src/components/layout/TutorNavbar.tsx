@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ArrowRight, UserCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import content from '@/content/content.json';
+import ottolearnLogo from '../../assets/ottolearn-logo.png';
 import ThemeToggle from './ThemeToggle';
 import { useTheme } from '@/context/ThemeContext';
 
@@ -83,22 +84,20 @@ const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
       <div className="max-w-[1400px] mx-auto flex items-center justify-between">
         {/* Brand */}
         <div
-          className="flex items-center gap-2 cursor-pointer group"
+          className="flex items-center gap-3 cursor-pointer group"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         >
-          <div className="w-10 h-10 bg-[#006BFF] rounded-xl flex items-center justify-center shadow-lg shadow-[#006BFF]/20 group-hover:scale-110 transition-transform">
-            <span className="text-white font-black text-xl">O</span>
+          <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm border border-slate-100 p-1.5 overflow-hidden group-hover:scale-110 transition-transform">
+            <img src={ottolearnLogo} alt="Ottolearn Logo" className="w-full h-full object-contain" />
           </div>
           <div className="flex flex-col">
             <span className={cn(
-              "font-black text-2xl tracking-tighter leading-none transition-colors",
-              scrolled ? "text-[#1E1E2E]" : "text-white"
+              "font-black text-2xl tracking-tighter leading-none transition-colors text-[#1E1E2E]"
             )}>
               {content.navbar.brand.name.split('learn')[0]}<span className="text-[#006BFF]">learn</span>
             </span>
             <span className={cn(
-              "text-[8px] font-black tracking-[0.1em] mt-0.5",
-              scrolled ? "text-[#1E1E2E]/40" : "text-white/40"
+              "text-[8px] font-black tracking-[0.1em] mt-0.5 text-[#1E1E2E]/40"
             )}>
               {content.navbar.brand.portal}
             </span>
@@ -114,8 +113,7 @@ const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
                 href={link.href}
                 onClick={(e) => scrollToSection(e, link.href)}
                 className={cn(
-                  "text-sm font-bold tracking-wide hover:text-[#006BFF] transition-colors relative group",
-                  scrolled ? "text-[#1E1E2E]" : "text-white"
+                  "text-sm font-bold tracking-wide hover:text-[#006BFF] transition-colors relative group text-slate-600"
                 )}
               >
                 {link.name}
@@ -132,7 +130,7 @@ const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
                 "flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-[13px] tracking-widest transition-all",
                 scrolled
                   ? "bg-[#006BFF]/10 text-[#006BFF] hover:bg-[#006BFF]/20"
-                  : "bg-white/10 text-white hover:bg-white/20 backdrop-blur-md"
+                  : "bg-slate-100/80 text-slate-600 hover:bg-slate-200/80 backdrop-blur-md"
               )}
             >
               <UserCircle size={16} />
@@ -157,9 +155,9 @@ const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
             {mobileMenuOpen ? (
-              <X size={28} className={scrolled ? "text-[#1E1E2E]" : "text-white"} />
+              <X size={28} className="text-[#1E1E2E]" />
             ) : (
-              <Menu size={28} className={scrolled ? "text-[#1E1E2E]" : "text-white"} />
+              <Menu size={28} className="text-[#1E1E2E]" />
             )}
           </button>
         </div>

@@ -635,7 +635,12 @@ const BecomeTutor: React.FC = () => {
       <GrainOverlay />
       <CursorGlow />
 
-      {/* Cinematic Hero Section (Includes Integrated Navbar) */}
+      <TutorNavbar 
+        onApply={() => document.getElementById('apply')?.scrollIntoView({ behavior: 'smooth' })}
+        onLogin={openLoginModal}
+      />
+
+      {/* Cinematic Hero Section */}
       <FloatingCampusHero
         onApply={() => document.getElementById('apply')?.scrollIntoView({ behavior: 'smooth' })}
         onLogin={openLoginModal}
