@@ -16,6 +16,7 @@ export function Header({
   setLocation,
   onOpenAuditLog,
   onSave,
+  onPublish,
   viewMode,
   setViewMode
 }: any) {
@@ -55,13 +56,18 @@ export function Header({
     return { valid: true };
   };
 
-  const handlePublish = () => {
+  const handlePublish = async () => {
     const validation = validateCourse();
     if (!validation.valid) {
       alert(`⚠️ Cannot Submit for Review\n\n${validation.message}`);
       return;
     }
     
+    if (onPublish) {
+      await onPublish();
+      return;
+    }
+
     alert("✨ Course Submitted for Review Successfully!\nYour curriculum is now in the admin pipeline.");
     setLocation("/admin");
   };

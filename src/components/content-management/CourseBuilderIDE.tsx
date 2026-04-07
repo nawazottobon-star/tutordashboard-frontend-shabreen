@@ -7,11 +7,12 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
-  DragOverlay,
-  useDroppable
+  DragOverlay
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { readAdminSession } from "@/utils/session";
 
 import { Panel, PanelGroup, PanelResizeHandle, ImperativePanelHandle } from "react-resizable-panels";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -20,12 +21,12 @@ import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 
 // Lucide
-import { FileVideo, FileText as FileTextIcon, Layout as LayoutIcon, MonitorPlay, X, Presentation } from "lucide-react";
+import { FileText as FileTextIcon, X, Presentation } from "lucide-react";
 
 // Hooks and Data
 import { useCourseBuilder } from "../../hooks/useCourseBuilder";
-import { MOCK_ASSETS, MOCK_COURSE_FEEDBACK } from "./mockData";
-import { Asset } from "./types";
+import { MOCK_COURSE_FEEDBACK } from "./mockData";
+import type { Asset, Module, SubModule, ContentBlock, MaterialSection } from "./types";
 
 // UI Components
 import { Header } from "@/components/content-management/Header";
@@ -36,7 +37,165 @@ import { DraggableResourceCard } from "@/components/content-management/Draggable
 import { AuditLogSidebar } from "@/components/content-management/AuditLogSidebar";
 import StudentPlayer from "@/components/final-view/StudentPlayer";
 
-import { courseService, CourseData } from "@/lib/courseService";
+import type { CourseData } from "@/lib/courseService";
+
+type DraftTopic = {
+  topicId?: string;
+  courseId?: string;
+  moduleNo: number;
+  moduleName: string;
+  topicNumber: number;
+  topicName: string;
+  contentType?: string;
+  videoUrl?: string | null;
+  pptUrl?: string | null;
+  textContent?: string | null;
+  isPreview?: boolean;
+  textContentSports?: string | null;
+  textContentCooking?: string | null;
+  textContentAdventure?: string | null;
+};
+
+const getAssetTitleFromUrl = (url: string, fallback: string) => {
+  try {
+    const parsed = new URL(url);
+    const filename = parsed.pathname.split("/").pop();
+    if (filename) {
+      return decodeURIComponent(filename);
+    }
+  } catch {
+    // Ignore invalid URLs
+  }
+  return fallback;
+};
+
+const parseMaterialSections = (block: ContentBlock): MaterialSection[] => {
+  if (!block.content) return [];
+  try {
+    const parsed = JSON.parse(block.content);
+    if (Array.isArray(parsed)) return parsed as MaterialSection[];
+  } catch {
+    // Fallthrough to legacy text
+  }
+  return [{ id: `legacy-${block.id}`, type: "text", value: block.content }];
+};
+
+const extractTextContent = (subModule: SubModule, assets: Asset[]) => {
+  const materialBlocks = subModule.content?.filter((block) => block.type === "material") || [];
+  const sections: string[] = [];
+
+  materialBlocks.forEach((block) => {
+    const parsedSections = parseMaterialSections(block);
+    const blockParts = parsedSections
+      .map((section) => {
+        if (section.type === "text") {
+          return section.value?.trim() || "";
+        }
+        if (section.type === "image" && section.assetId) {
+          const asset = assets.find((item) => item.id === section.assetId);
+          if (asset?.url) {
+            return `![${asset.title || "image"}](${asset.url})`;
+          }
+        }
+        return "";
+      })
+      .filter(Boolean);
+
+    if (blockParts.length > 0) {
+      sections.push(blockParts.join("\n\n"));
+    }
+  });
+
+  const merged = sections.join("\n\n").trim();
+  return merged.length > 0 ? merged : null;
+};
+
+const buildModulesFromDraftTopics = (draftTopics: DraftTopic[], baseAssets: Asset[] = []) => {
+  const assetKeyToId = new Map<string, string>();
+  const mergedAssets: Asset[] = [...baseAssets];
+
+  baseAssets.forEach((asset) => {
+    if (asset.url) {
+      assetKeyToId.set(`${asset.type}:${asset.url}`, asset.id);
+    }
+  });
+
+  const ensureAsset = (type: Asset["type"], url: string | null | undefined, fallbackTitle: string) => {
+    if (!url) return null;
+    const key = `${type}:${url}`;
+    const existing = assetKeyToId.get(key);
+    if (existing) return existing;
+
+    const id = `draft-${type}-${assetKeyToId.size + 1}`;
+    const asset: Asset = {
+      id,
+      title: getAssetTitleFromUrl(url, fallbackTitle),
+      type,
+      size: "N/A",
+      url,
+      source: "cm",
+      createdAt: new Date().toISOString(),
+    };
+    mergedAssets.push(asset);
+    assetKeyToId.set(key, id);
+    return id;
+  };
+
+  const modulesMap = new Map<number, Module>();
+  const sortedTopics = [...draftTopics].sort(
+    (a, b) => (a.moduleNo || 0) - (b.moduleNo || 0) || (a.topicNumber || 0) - (b.topicNumber || 0)
+  );
+
+  sortedTopics.forEach((draft) => {
+    const moduleNo = Number(draft.moduleNo) > 0 ? Number(draft.moduleNo) : 1;
+    const topicNumber = Number(draft.topicNumber) > 0 ? Number(draft.topicNumber) : 1;
+    const moduleName = draft.moduleName || `Module ${moduleNo}`;
+    const topicName = draft.topicName || `Topic ${topicNumber}`;
+
+    if (!modulesMap.has(moduleNo)) {
+      modulesMap.set(moduleNo, {
+        id: `mod-${moduleNo}`,
+        title: moduleName,
+        subModules: [],
+      });
+    }
+
+    const module = modulesMap.get(moduleNo)!;
+    const videoAssetId = ensureAsset("video", draft.videoUrl, `${topicName} Video`);
+    const slidesAssetId = ensureAsset("slides", draft.pptUrl, `${topicName} Slides`);
+
+    const contentBlocks: ContentBlock[] = [];
+    if (draft.textContent) {
+      const sections: MaterialSection[] = [
+        {
+          id: `section-${moduleNo}-${topicNumber}`,
+          type: "text",
+          value: draft.textContent,
+        },
+      ];
+      contentBlocks.push({
+        id: `material-${moduleNo}-${topicNumber}`,
+        type: "material",
+        title: "Lesson Notes",
+        content: JSON.stringify(sections),
+      });
+    }
+
+    module.subModules.push({
+      id: `sub-${moduleNo}-${topicNumber}`,
+      title: topicName,
+      type: "learning",
+      content: contentBlocks,
+      videoAssetId: videoAssetId ?? undefined,
+      slidesAssetId: slidesAssetId ?? undefined,
+    });
+  });
+
+  const orderedModuleNos = Array.from(modulesMap.keys()).sort((a, b) => a - b);
+  const modules = orderedModuleNos.map((key) => modulesMap.get(key)!).filter(Boolean);
+
+  return { modules, assets: mergedAssets };
+};
 
 export default function CourseBuilderIDE({ params }: { params: { courseId: string } }) {
   const [, setLocation] = useLocation();
@@ -45,18 +204,144 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
   // 1. Course State (Simulated Backend)
   const [courseData, setCourseData] = useState<CourseData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Load Course on Mount
   useEffect(() => {
-    courseService.fetchCourseById(params.courseId).then(data => {
-      if (data) {
-        setCourseData(data);
-      } else {
-        toast({ title: "Course Not Found", description: "The requested course could not be loaded.", variant: "destructive" });
+    let isMounted = true;
+    const loadCourse = async () => {
+      try {
+        setIsLoading(true);
+        setLoadError(null);
+        const session = readAdminSession();
+        if (!session?.token) {
+          toast({
+            title: "Admin session required",
+            description: "Please sign in to access the builder.",
+            variant: "destructive",
+          });
+          setLocation("/admin");
+          return;
+        }
+
+        const headers = { Authorization: `Bearer ${session.token}` };
+        let submission: any = null;
+        try {
+          const submissionRes = await apiRequest(
+            "GET",
+            `/api/admin/course-submissions/${params.courseId}`,
+            undefined,
+            { headers }
+          );
+          const submissionPayload = await submissionRes.json();
+          submission = submissionPayload.submission;
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          setLoadError(`Submission load failed: ${message}`);
+          toast({
+            title: "Failed to load submission",
+            description: message,
+            variant: "destructive",
+          });
+          setLocation("/admin");
+          return;
+        }
+
+        if (!submission) {
+          toast({
+            title: "Course Not Found",
+            description: "The requested course could not be loaded.",
+            variant: "destructive",
+          });
+          setLocation("/admin");
+          return;
+        }
+
+        let draftTopics: DraftTopic[] = [];
+        try {
+          const draftRes = await apiRequest(
+            "GET",
+            `/api/admin/course-submissions/${params.courseId}/draft-topics`,
+            undefined,
+            { headers }
+          );
+          const draftPayload = await draftRes.json();
+          draftTopics = Array.isArray(draftPayload.topics) ? draftPayload.topics : [];
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          toast({
+            title: "Draft topics unavailable",
+            description: `${message} — loading structured curriculum instead.`,
+            variant: "default",
+          });
+        }
+
+        const baseModules = (submission.structuredCurriculum as any)?.modules;
+        const baseAssets = (submission.structuredCurriculum as any)?.assets || [];
+        const fallbackModule: Module = {
+          id: `mod-${submission.submissionId || params.courseId}-default`,
+          title: submission.courseName || "Course Module 1",
+          subModules: [],
+        };
+
+        const baseCourseData: CourseData = {
+          id: submission.submissionId,
+          title: submission.courseName || "Untitled Course",
+          tutor: submission.tutor?.user?.fullName || "Tutor",
+          category: submission.category || "General",
+          description: submission.description || "",
+          complexity: submission.submissionMode === "advanced" ? "advanced" : "simple",
+          mode: "on-demand",
+          phase:
+            submission.status === "rejected"
+              ? "edit_requested"
+              : submission.status === "pending_review"
+                ? "waiting_approval"
+                : submission.status === "accepted"
+                  ? "approved"
+                  : "to_view",
+          expectedModules: submission.moduleCount || 1,
+          modules: Array.isArray(baseModules) && baseModules.length > 0 ? baseModules : [fallbackModule],
+          assets: Array.isArray(baseAssets) ? baseAssets : [],
+        };
+
+        const { modules: nextModules, assets: nextAssets } =
+          draftTopics.length > 0 ? buildModulesFromDraftTopics(draftTopics, baseCourseData.assets) : {
+            modules: baseCourseData.modules,
+            assets: baseCourseData.assets
+          };
+
+        if (isMounted) {
+          setCourseData({
+            ...baseCourseData,
+            modules: nextModules,
+            assets: nextAssets,
+          });
+        }
+      } catch (error) {
+        console.error("Failed to load builder data", error);
+        const message = error instanceof Error ? error.message : String(error);
+        const isNotFound = message.includes("404");
+        setLoadError(message);
+        toast({
+          title: isNotFound ? "Submission not found" : "Failed to load course",
+          description: isNotFound
+            ? "No submission exists for this ID. This happens if you open a mock course card. Please select a real submission."
+            : `Unable to load the builder data. ${message}`,
+          variant: "destructive",
+        });
         setLocation("/admin");
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
       }
-      setIsLoading(false);
-    });
+    };
+
+    loadCourse();
+    return () => {
+      isMounted = false;
+    };
   }, [params.courseId, setLocation, toast]);
 
   const complexity = courseData?.complexity || "advanced"; 
@@ -103,34 +388,114 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
   const [viewMode, setViewMode] = useState<"edit" | "preview">("edit");
   const [localAssets, setLocalAssets] = useState<Asset[]>([]);
 
+  const allAssets = [...(courseData?.assets || []), ...localAssets];
+
+  const findAssetById = (id: string | null | undefined) => {
+    if (!id) return null;
+    return allAssets.find((asset) => asset.id === id) || null;
+  };
+
+  const buildDraftTopicsPayload = () => {
+    const topics: DraftTopic[] = [];
+
+    modules.forEach((module, moduleIndex) => {
+      const moduleNo = moduleIndex + 1;
+      const moduleName = module.title || `Module ${moduleNo}`;
+
+      module.subModules.forEach((subModule, topicIndex) => {
+        const topicNumber = topicIndex + 1;
+        const topicName = subModule.title || `Topic ${topicNumber}`;
+
+        const videoUrl = findAssetById(subModule.videoAssetId)?.url || null;
+        const pptUrl = findAssetById(subModule.slidesAssetId)?.url || null;
+        const textContent = extractTextContent(subModule, allAssets);
+        const contentType = videoUrl ? "video" : pptUrl ? "slides" : "reading";
+
+        topics.push({
+          moduleNo,
+          moduleName,
+          topicNumber,
+          topicName,
+          contentType,
+          videoUrl,
+          pptUrl,
+          textContent,
+          isPreview: false,
+        });
+      });
+    });
+
+    return topics;
+  };
+
   // Persistence handler
   const handleSave = async () => {
     if (!courseData) return;
-    
-    // 1. Merge local uploads into the persistent asset list
-    // Filter for unique IDs to prevent duplicate entries if something went wrong
-    const newAssets = localAssets.map(a => ({
-      ...a,
-      source: "cm" as const // Standardize source as 'cm' (Team Pool) once saved
-    }));
 
-    const updatedAssets = [...courseData.assets, ...newAssets];
+    const session = readAdminSession();
+    if (!session?.token) {
+      toast({
+        title: "Admin session required",
+        description: "Please sign in to save drafts.",
+        variant: "destructive",
+      });
+      return;
+    }
 
-    const updatedCourse: CourseData = {
-      ...courseData,
-      modules: modules,
-      assets: updatedAssets
-    };
-    
-    await courseService.saveCourse(updatedCourse);
-    
-    // 2. Clear local session assets as they are now in the course data
-    setLocalAssets([]);
-    
-    // 3. Update the base courseData state to reflect the new persistent list
-    setCourseData(updatedCourse);
-    
-    toast({ title: "Progress Saved", description: "Course content and new assets have been committed to local storage." });
+    try {
+      const topics = buildDraftTopicsPayload();
+      await apiRequest(
+        "PUT",
+        `/api/admin/course-submissions/${courseData.id}/draft-topics`,
+        { topics },
+        { headers: { Authorization: `Bearer ${session.token}` } }
+      );
+      toast({
+        title: "Draft Saved",
+        description: "Draft topics have been saved to the database.",
+      });
+    } catch (error: any) {
+      console.error("Failed to save draft topics", error);
+      toast({
+        title: "Save Failed",
+        description: error?.message || "Unable to save draft topics.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handlePublish = async () => {
+    if (!courseData) return;
+    const session = readAdminSession();
+    if (!session?.token) {
+      toast({
+        title: "Admin session required",
+        description: "Please sign in to publish this course.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      await apiRequest(
+        "POST",
+        `/api/admin/course-submissions/${courseData.id}/publish-topics`,
+        undefined,
+        { headers: { Authorization: `Bearer ${session.token}` } }
+      );
+      toast({
+        title: "Course Published",
+        description: "Topics have been published and the course is now accepted.",
+      });
+      setLocation("/admin");
+    } catch (error: any) {
+      console.error("Failed to publish topics", error);
+      toast({
+        title: "Publish Failed",
+        description: error?.message || "Unable to publish topics.",
+        variant: "destructive",
+      });
+    }
   };
 
   // DND Handlers
@@ -148,14 +513,6 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
     );
   }
   
-  // Combined asset library (Course-Specific + Local Session)
-  const allAssets = [...(courseData?.assets || []), ...localAssets];
-  
-  const findAssetById = (id: string | null) => {
-    if (!id) return null;
-    return allAssets.find(a => a.id === id) || null;
-  };
-
   const handleDragStart = (event: any) => {
     setActiveDragId(event.active.id);
     setActiveDragAsset(event.active.data.current?.asset);
@@ -293,6 +650,7 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
           toggleRightPanel={toggleRightPanel}
           setLocation={setLocation}
           onSave={handleSave}
+          onPublish={handlePublish}
           onOpenAuditLog={() => setIsAuditLogOpen(true)}
           viewMode={viewMode}
           setViewMode={(mode: "edit" | "preview") => {
