@@ -1,19 +1,21 @@
 import React, { useState, useRef } from "react";
 import styles from "./WaveGallery.module.css";
 import {
-  MousePointer2,
-  Users,
-  Settings,
-  Search,
-  Touchpad,
-  BarChart3,
-  Target,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  EyeOff,
+  BarChart3,
+  AlertTriangle,
+  Mail,
+  LayoutGrid,
+  Activity
 } from "lucide-react";
-import unclearStudentProgressImg from "@/assets/images/unclear_student_progress.png";
-import delayedRiskDetectionImg from "@/assets/images/delayed_risk_detection.png";
-import manualFollowUpsImg from "@/assets/images/manual_follow_ups.png";
+import realGapAdmin from "@/assets/images/real_gap_admin.png";
+import realGapVisibility from "@/assets/images/real_gap_visibility.png";
+import realGapRevenue from "@/assets/images/real_gap_revenue.png";
+import realGapContent from "@/assets/images/real_gap_content.png";
+import supportLatencyGap from "@/assets/images/support_latency_gap.png";
+import insightGapNoise from "@/assets/images/insight_gap_noise_overload.png";
 import content from "@/content/content.json";
 
 interface Challenge {
@@ -28,20 +30,20 @@ interface Challenge {
 const challenges: Challenge[] = content.sections.intelligenceGap.challenges.map((c, i) => ({
   ...c,
   icon: [
-    <Users className="w-8 h-8" />,
+    <EyeOff className="w-8 h-8" />,
     <BarChart3 className="w-8 h-8" />,
-    <Target className="w-8 h-8" />,
-    <Touchpad className="w-8 h-8" />,
-    <Settings className="w-8 h-8" />,
-    <Search className="w-8 h-8" />
+    <AlertTriangle className="w-8 h-8" />,
+    <Mail className="w-8 h-8" />,
+    <LayoutGrid className="w-8 h-8" />,
+    <Activity className="w-8 h-8" />
   ][i],
   image: [
-    "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&q=80&w=1000&h=1000",
-    unclearStudentProgressImg,
-    delayedRiskDetectionImg,
-    manualFollowUpsImg,
-    "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=1000&h=1000",
-    "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=1000&h=1000"
+    realGapAdmin,
+    realGapVisibility,
+    realGapRevenue,
+    realGapContent,
+    supportLatencyGap,
+    insightGapNoise
   ][i]
 }));
 
@@ -53,7 +55,7 @@ const WaveGallery: React.FC = () => {
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
       setActiveCardId(id);
-    }, 300); // Shorter dwell for more items
+    }, 300);
   };
 
   const handleMouseLeave = () => {
@@ -76,8 +78,7 @@ const WaveGallery: React.FC = () => {
   };
 
   return (
-    <section className={styles.galleryWrapper}>
-
+    <section id="gap" className={styles.galleryWrapper}>
       <div className={styles.intro}>
         <span className={styles.badge}>{content.sections.intelligenceGap.badge}</span>
         <h2 className={styles.introTitle}>
@@ -126,6 +127,7 @@ const WaveGallery: React.FC = () => {
             </div>
 
             <div className={styles.content}>
+              <span className={styles.label}>Friction Point: {item.label}</span>
               <h3 className={styles.title}>{item.title}</h3>
               <p className={styles.description}>{item.desc}</p>
             </div>

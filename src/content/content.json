@@ -14,12 +14,16 @@
         "href": "#gap"
       },
       {
-        "name": "Ecosystem",
+        "name": "Offerings",
         "href": "#ecosystem"
       },
       {
         "name": "Journey",
         "href": "#process"
+      },
+      {
+        "name": "Earnings",
+        "href": "#earning"
       },
       {
         "name": "Impact",
@@ -35,12 +39,12 @@
   },
   "hero": {
     "badge": "Operational Transmission Hub",
-    "headlinePrefix": "Scale Your ",
-    "headlineHighlight": "Dispatch.",
-    "subHeadline": "Signal Operations integrates mission-critical learner tracking and high-frequency engagement nodes into a singular command layer.",
+    "headlinePrefix": "Multiply Your ",
+    "headlineHighlight": "Presence.",
+    "subHeadline": "Deploy your AI-powered Digital Twin to mentor students 24/7 and use real-time friction telemetry to monitor engagement. The unified command layer for elite educators ready to scale their impact.",
     "actions": {
       "apply": "Apply as a Tutor",
-      "overview": "System Overview"
+      "overview": "Watch Demo"
     }
   },
   "sections": {
@@ -50,72 +54,72 @@
       "challenges": [
         {
           "id": 1,
-          "label": "Blind Spots",
-          "title": "Enrollment Blind Spots",
-          "desc": "Keeping track of coursework and batch distribution becomes messy over time. As student numbers increase, visibility into enrollment decreases."
+          "label": "The Admin Gap",
+          "title": "Operational Scaling Friction",
+          "desc": "Spending 70% of your day on emails and billing rather than mentoring. As student numbers grow, admin load exponentially outpaces teaching time."
         },
         {
           "id": 2,
-          "label": "Progress",
-          "title": "Unclear Student Progress",
-          "desc": "Marks alone don’t reveal real learning patterns. Without visual trends, student performance patterns stay hidden until it's too late."
+          "label": "The Visibility Gap",
+          "title": "Invisible Student Churn",
+          "desc": "Losing students who feel 'lost in the crowd.' Without behavior tracking, you don't know who is dropping out until they quit."
         },
         {
           "id": 3,
-          "label": "Risk",
-          "title": "Delayed Risk Detection",
-          "desc": "Struggling students often go unnoticed until exams exposure. Our system detects these patterns early to enable proactive intervention."
+          "label": "The Revenue Gap",
+          "title": "Revenue & Billing Leakage",
+          "desc": "Manual invoicing and chasing late payments is operationally heavy and awkward. Revenue becomes inconsistent as the audience scales."
         },
         {
           "id": 4,
-          "label": "Follow-up",
-          "title": "Manual Follow-Ups",
-          "desc": "Reaching out individually is operationally heavy. Our dashboard automates communication gaps and ensures consistent student engagement."
+          "label": "The Content Gap",
+          "title": "Modular Content Burnout",
+          "desc": "Manually updating coursework across multiple batches is exhausting. Fragmented curriculum management leads to inconsistent learning quality."
         },
         {
           "id": 5,
-          "label": "Scattered",
-          "title": "Scattered Course Management",
-          "desc": "Updating structure across batches is heavy work. Manage your entire curriculum from a single, centralized interface designed for speed."
+          "label": "The Support Gap",
+          "title": "Support Response Latency",
+          "desc": "Answering the same repetitive queries 24/7 stalls your productivity. High student volume often leads to a support bottleneck."
         },
         {
           "id": 6,
-          "label": "Noise",
-          "title": "Data Without Direction",
-          "desc": "Attendance and assessments create noise instead of clarity. Our AI-driven analytics turns raw records into structured, actionable insights."
+          "label": "The Insight Gap",
+          "title": "Data Noise Overload",
+          "desc": "Attendance and basic marks create information noise without actionable clarity. Raw records stay stuck as files rather than insights."
         }
       ]
     },
     "ecosystem": {
-      "badge": "ECOSYSTEM READY",
+      "badge": "OFFERINGS READY",
       "titlePrefix": "Why ",
       "titleHighlight": "teach",
       "titleSuffix": " with us?",
       "subline": "Experience a living platform that works as hard as you do.",
       "features": [
         {
-          "title": "Unified Enrollment Control",
-          "desc": "Manage students across courses and batches from one structured dashboard."
+          "title": "Unified Command Hub",
+          "desc": "Automate CRM, LMS, and Billing from one central dashboard."
         },
         {
-          "title": "Clear Progress Visibility",
-          "desc": "Track performance trends and engagement signals in real time."
+          "title": "Predictive Health Scoring",
+          "desc": "AI behavior tracking that flags struggling students before they churn."
         },
         {
-          "title": "Direct Action Tools",
-          "desc": "Send emails and take intervention steps instantly from one place."
+          "title": "Auto-Pilot Billing",
+          "desc": "Global payment pipelines with automated reminders and instant onboarding."
         },
         {
-          "title": "Digital Twin",
-          "desc": "A persistent AI version of your knowledge that assists students and answers queries 24/7."
+          "title": "Assessment Command Control",
+          "desc": "Synchronize your projects and automated quizzes across all batches, managing the entire learner lifecycle from one dashboard."
         },
         {
-          "title": "Smart Risk Detection",
-          "desc": "Identify struggling students early through performance patterns."
+          "title": "The Digital Twin",
+          "desc": "A 24/7 AI mentor that answers student queries in your specific voice."
         },
         {
-          "title": "Flexible Revenue Model",
-          "desc": "Earn 70% with platform APIs or 80% using your own payment APIs."
+          "title": "Strategic Telemetry",
+          "desc": "AI analytics that turns raw student noise into structured growth insights."
         }
       ]
     },
@@ -148,23 +152,28 @@
       "steps": [
         {
           "badge": "STEP 01",
-          "title": "Submit Your Vision",
-          "description": "Validate real learner demand using platform insights and data signals. Start with a simple course proposal."
+          "title": "Apply & Get Verified",
+          "description": "Submit your profile and get approved through our academic review system."
         },
         {
           "badge": "STEP 02",
-          "title": "Design Your Syllabus",
-          "description": "Co-create your curriculum with AI-powered guidance and expert feedback to ensure high engagement and retention."
+          "title": "Design Curriculum & Assessments",
+          "description": "Plan your syllabus, including 10+ hands-on real-world projects and mastery quizzes to validate learner progress."
         },
         {
           "badge": "STEP 03",
-          "title": "Onboarding & QA",
-          "description": "Go through our streamlined quality verification to ensure your content meets the platform's premium standards."
+          "title": "Launch Your Course",
+          "description": "Publish your course and make it accessible to learners on the platform."
         },
         {
           "badge": "STEP 04",
-          "title": "Launch & Monetize",
-          "description": "Go live and start earning. Track your performance with real-time analytics and automated student feedback loops."
+          "title": "Students Learn & Engage",
+          "description": "Learners enroll, follow structured content, and track their progress."
+        },
+        {
+          "badge": "STEP 05",
+          "title": "Earn & Scale",
+          "description": "Generate revenue, analyze performance, and grow your reach."
         }
       ]
     },
@@ -207,6 +216,41 @@
         "text": "Not sure which plan fits you? Our team will help you decide.",
         "cta": "Chat with us"
       }
+    },
+    "faq": {
+      "badge": "MISSION INTELLIGENCE",
+      "title": "FAQS",
+      "subline": "Review the strategic technical nodes and operational blueprints of the Ottolearn curriculum ecosystem.",
+      "items": [
+        {
+          "question": "What exactly is the Digital Twin?",
+          "answer": "The Digital Twin is your 24/7 AI-powered mentor. It learns from your uploaded course content, past student interactions, and teaching style to answer student queries instantly in your voice, even while you sleep."
+        },
+        {
+          "question": "How does Ottolearn help me scale my business?",
+          "answer": "By automating administrative tasks like billing, student tracking, and basic support queries through your Digital Twin, Ottolearn frees up 70% of your time, allowing you to focus on teaching and growing your student base."
+        },
+        {
+          "question": "Is there a monthly fee to use the platform?",
+          "answer": "We offer a flexible Commission-based model with zero upfront costs—you only pay when you earn. For established tutors, our Subscription model provides a fixed monthly fee with 100% revenue retention."
+        },
+        {
+          "question": "How does the 'Predictive Health Scoring' work?",
+          "answer": "Our AI analyzes student engagement patterns, completion rates, and assessment scores in real-time. It then assigns a health score to each student, flagging those at risk of churn so you can intervene before they drop out."
+        },
+        {
+          "question": "Can I integrate my existing teaching materials?",
+          "answer": "Yes! Our AI Course Blueprint tool helps you import and structure your existing videos, PDFs, and notes into a professional, modular curriculum with minimal effort."
+        },
+        {
+          "question": "How do I receive payments from students?",
+          "answer": "Ottolearn handles all student billing automatically. We support international payments and provide automated payouts to your preferred method (Bank, UPI, or PayPal) on a monthly cycle."
+        },
+        {
+          "question": "What content am I responsible for creating?",
+          "answer": "As the subject matter expert, you lead the curriculum design. This includes building modular lecture content, designing hands-on real-world projects, and creating skill-testing quizzes. Ottolearn provides the AI tools to help you structure and deploy these assessments efficiently."
+        }
+      ]
     }
   },
   "applyForm": {
@@ -384,12 +428,16 @@
             "href": "#gap"
           },
           {
-            "name": "Ecosystem",
+            "name": "Offerings",
             "href": "#ecosystem"
           },
           {
             "name": "The Journey",
             "href": "#process"
+          },
+          {
+            "name": "Earnings",
+            "href": "#earning"
           },
           {
             "name": "Impact",

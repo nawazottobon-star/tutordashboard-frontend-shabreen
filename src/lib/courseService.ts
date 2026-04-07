@@ -1,5 +1,7 @@
 import { COURSE_REGISTRY } from '../data/courses';
 import { Module, Asset } from '../components/content-management/types';
+import { apiRequest } from './queryClient';
+import { readAdminSession } from '../utils/session';
 
 const STORAGE_KEY = 'tutor_course_storage';
 
@@ -49,11 +51,53 @@ export const courseService = {
     const storage = getStorage();
     if (storage[id]) return storage[id];
     
-    // Fallback to Registry (JSON)
+    // Fallback to Registry (JSON/Mock)
     const jsonCourse = COURSE_REGISTRY[id];
     if (jsonCourse) {
-      // Seed storage initially if requested
       return jsonCourse;
+    }
+
+    // Try Backend (Real DB)
+    try {
+      const session = readAdminSession();
+      if (!session?.token) return null;
+
+      const res = await apiRequest('GET', `/api/admin/course-submissions/${id}`, undefined, {
+        headers: { 'Authorization': `Bearer ${session.token}` }
+      });
+
+      const data = await res.json();
+      if (data.submission) {
+        const sub = data.submission;
+        
+        // Map DB Submission to CourseData
+        const modules: Module[] = (sub.structuredCurriculum as any)?.modules || [
+          {
+            id: `mod-${id}-default`,
+            title: sub.courseName || "Tutor Blueprint",
+            subModules: []
+          }
+        ];
+
+        const assets: Asset[] = (sub.structuredCurriculum as any)?.assets || [];
+
+        return {
+          id: sub.submissionId,
+          title: sub.courseName,
+          tutor: sub.tutor?.user?.fullName || "Tutor",
+          category: sub.category || "General",
+          description: sub.description || "",
+          complexity: sub.submissionMode === 'advanced' ? 'advanced' : 'simple',
+          mode: 'on-demand',
+          phase: sub.status === 'rejected' ? 'edit_requested' : 
+                 sub.status === 'pending_review' ? 'waiting_approval' : 'to_view',
+          expectedModules: sub.moduleCount || 1,
+          modules: modules,
+          assets: assets
+        };
+      }
+    } catch (error) {
+      console.error("[courseService] Failed to fetch course from backend:", error);
     }
     
     return null;
