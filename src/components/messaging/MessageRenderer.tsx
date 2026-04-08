@@ -61,10 +61,6 @@ function PollContent({
       count: votesForOption.length,
       percentage: totalVotes > 0 ? (votesForOption.length / totalVotes) * 100 : 0,
       isVoted: votesForOption.some((v) => v.user_id === currentUserId),
-      voters: votesForOption.slice(0, 3).map((v) => ({
-        full_name: v.profiles?.full_name || "User",
-        avatar_url: v.profiles?.avatar_url,
-      })),
     };
   });
 
@@ -72,41 +68,47 @@ function PollContent({
     <div className="msg-poll-container">
       <div className="msg-poll-question">{msg.poll_question}</div>
       <div className="msg-poll-info">
-        <BarChart2 size={14} />
-        {totalVotes} {totalVotes === 1 ? "vote" : "votes"} •{" "}
-        {msg.allow_multiple_answers ? "Multiple answers" : "Select one"}
+        <BarChart2 size={13} strokeWidth={2.5} />
+        <span>{totalVotes} {totalVotes === 1 ? "voter" : "voters"}</span>
+        <span style={{ opacity: 0.4 }}>•</span>
+        <span>{msg.allow_multiple_answers ? "Multiple choice" : "Single choice"}</span>
       </div>
-      {options.map((opt, idx) => (
-        <div key={idx} className="msg-poll-option" onClick={() => onVote(idx)}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13 }}>
-              {opt.isVoted ? (
-                <CheckCircle2 size={16} color="#006BFF" />
-              ) : (
-                <div style={{ width: 16, height: 16, border: "1px solid #94a3b8", borderRadius: "50%" }} />
-              )}
-              {opt.text}
+      <div className="msg-poll-options-list">
+        {options.map((opt, idx) => (
+          <div 
+            key={idx} 
+            className={`msg-poll-option ${opt.isVoted ? "voted" : ""}`} 
+            onClick={() => onVote(idx)}
+          >
+            <div className="msg-poll-progress-bg">
+              <div 
+                className="msg-poll-progress-fill" 
+                style={{ width: `${opt.percentage}%` }} 
+              />
             </div>
-            <span style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>{opt.count}</span>
+            <div className="msg-poll-option-content">
+              <div className="msg-poll-option-main">
+                <div className={`msg-poll-checkbox ${opt.isVoted ? "checked" : ""}`}>
+                  {opt.isVoted && <CheckCircle2 size={14} strokeWidth={3} />}
+                </div>
+                <span className="msg-poll-option-text">{opt.text}</span>
+              </div>
+              <div className="msg-poll-option-stats">
+                <span className="msg-poll-option-percentage">{Math.round(opt.percentage)}%</span>
+                <span className="msg-poll-option-count">{opt.count}</span>
+              </div>
+            </div>
+            <div className="msg-poll-progress-bg">
+              <div 
+                className="msg-poll-progress-fill" 
+                style={{ width: `${opt.percentage}%` }} 
+              />
+            </div>
           </div>
-          <div className="msg-poll-progress">
-            <div className="msg-poll-progress-fill" style={{ width: `${opt.percentage}%` }} />
-          </div>
-        </div>
-      ))}
-      <button
-        onClick={onViewVotes}
-        style={{
-          marginTop: 8,
-          fontSize: 12,
-          color: "#006BFF",
-          background: "none",
-          border: "none",
-          cursor: "pointer",
-          fontWeight: 600,
-        }}
-      >
-        View votes
+        ))}
+      </div>
+      <button onClick={(e) => { e.stopPropagation(); onViewVotes(); }} className="msg-poll-view-votes">
+        View detailed results
       </button>
     </div>
   );
