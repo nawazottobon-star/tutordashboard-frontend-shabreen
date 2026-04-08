@@ -18,7 +18,8 @@ export function Header({
   onSave,
   onPublish,
   viewMode,
-  setViewMode
+  setViewMode,
+  courseTitle
 }: any) {
   const isPreview = viewMode === "preview";
   const courseProgress = (modules.length / expectedModuleCount) * 100;
@@ -97,7 +98,7 @@ export function Header({
           <div className="flex flex-col min-w-0">
             <p className="text-[10px] text-[#f8f1e6]/60 font-bold uppercase tracking-wider">
               {activeSubModule?.moduleNo === 0 || !activeSubModule?.moduleNo 
-                ? (complexity === "advanced" ? "Advanced React" : "Getting Started") 
+                ? (courseTitle || (complexity === "advanced" ? "Advanced React" : "Getting Started")) 
                 : `Module ${activeSubModule.moduleNo}`}
             </p>
             <h1 className="text-base md:text-xl font-black text-[#f8f1e6] tracking-tight truncate leading-tight">
@@ -107,7 +108,7 @@ export function Header({
         ) : (
           <div className="flex items-center gap-2 truncate">
             <h1 className="text-sm lg:text-lg font-black text-[#1E3A47] tracking-tight truncate">
-              <span className="opacity-40">Builder:</span> <span className="text-[#B24531]">{complexity === "advanced" ? "Advanced React" : "Getting Started"}</span>
+              <span className="opacity-40">Builder:</span> <span className="text-[#B24531]">{courseTitle || (complexity === "advanced" ? "Advanced React" : "Getting Started")}</span>
             </h1>
             <Badge variant="outline" className="hidden lg:flex rounded-lg border-[#1E3A47]/10 text-[#1E3A47]/40 font-bold px-3 py-1 shrink-0 whitespace-nowrap">
                {modules.length} / {expectedModuleCount}

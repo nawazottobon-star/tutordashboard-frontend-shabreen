@@ -437,7 +437,21 @@ export default function CourseSubmissionWizardPage() {
                     key={sub.submissionId} 
                     className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all cursor-pointer group"
                     onClick={() => {
-                      // Populate form with draft data
+                      if (sub.status === 'building') {
+                        toast({
+                          title: "Currently Building",
+                          description: "The Admin is currently building this course. Final view is not yet ready.",
+                          variant: "default",
+                        });
+                        return;
+                      }
+
+                      if (['pending_review', 'under_review', 'revision', 'approved', 'published'].includes(sub.status)) {
+                        setLocation(`/tutor/review/${sub.submissionId}`);
+                        return;
+                      }
+
+                      // Populate form with draft data (for 'draft' or 'rejected')
                       setFormData({
                         courseName: sub.courseName,
                         category: sub.category,
@@ -459,9 +473,11 @@ export default function CourseSubmissionWizardPage() {
                   >
                     <div className="flex items-center gap-4 min-w-0">
                       <div className={`w-3 h-3 rounded-full shrink-0 shadow-sm ${
-                        sub.status === 'accepted' ? 'bg-green-500 shadow-green-200' : 
-                        sub.status === 'pending_review' ? 'bg-amber-500 shadow-amber-200' : 
-                        'bg-[#006BFF] animate-pulse shadow-blue-200'
+                        ['approved', 'published', 'accepted'].includes(sub.status) ? 'bg-green-500 shadow-green-200' : 
+                        ['pending_review', 'under_review'].includes(sub.status) ? 'bg-amber-500 shadow-amber-200' : 
+                        sub.status === 'building' ? 'bg-purple-500 shadow-purple-200 animate-pulse' :
+                        sub.status === 'revision' ? 'bg-red-500 shadow-red-200' :
+                        'bg-[#006BFF] shadow-blue-200'
                       }`} />
                       <div className="min-w-0">
                         <p className="font-black text-[#1A1A2E] truncate pr-4">{sub.courseName}</p>
@@ -472,12 +488,22 @@ export default function CourseSubmissionWizardPage() {
                     </div>
                     
                     <div className="flex items-center gap-3">
-                      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#006BFF] opacity-0 group-hover:opacity-100 transition-all translate-x-2 group-hover:translate-x-0">
-                        {sub.status === 'draft' ? 'Resume' : 'View'}
-                      </span>
-                      <div className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-300 group-hover:bg-blue-600 group-hover:text-white transition-all">
-                        <ChevronRight className="w-4 h-4" />
-                      </div>
+                      {sub.status === 'approved' ? (
+                        <div className="bg-green-600 text-white text-[10px] font-black uppercase tracking-[0.2em] px-4 py-1.5 rounded-full shadow-md shadow-green-500/20 group-hover:scale-105 transition-transform">
+                          APPROVE
+                        </div>
+                      ) : (
+                        <>
+                          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#006BFF] opacity-0 group-hover:opacity-100 transition-all translate-x-2 group-hover:translate-x-0">
+                            {sub.status === 'building' ? 'LOCKED' : sub.status === 'draft' ? 'RESUME' : 'REVIEW'}
+                          </span>
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+                            sub.status === 'building' ? 'bg-slate-100 text-slate-400' : 'bg-slate-50 text-slate-300 group-hover:bg-blue-600 group-hover:text-white'
+                          }`}>
+                            <ChevronRight className="w-4 h-4" />
+                          </div>
+                        </>
+                      )}
                     </div>
                   </div>
                 ))}

@@ -17,6 +17,7 @@ import TutorOnboardingPage from "@/pages/tutor/TutorOnboardingPage";
 import TutorCohortMembersPage from "@/pages/tutor/TutorCohortMembersPage";
 import TutorLoginPage from "@/pages/TutorLoginPage";
 import CourseSubmissionWizardPage from "@/pages/CourseSubmissionWizardPage";
+import TutorCourseReviewPage from "@/pages/tutor/TutorCourseReviewPage";
 import CourseCreationPendingPage from "@/pages/CourseCreationPendingPage";
 import WorkshopCreatePage from "@/pages/WorkshopCreatePage";
 import WorkshopDetailPage from "@/pages/WorkshopDetailPage";
@@ -43,6 +44,7 @@ function Router() {
       <Route path="/become-a-tutor" component={BecomeTutorPage} />
       <Route path="/tutors/login" component={TutorLoginPage} />
       <Route path="/tutors/submit-course" component={CourseSubmissionWizardPage} />
+      <Route path="/tutor/review/:submissionId" component={TutorCourseReviewPage} />
       <Route path="/tutors/pending" component={CourseCreationPendingPage} />
       <Route path="/tutors/command-center/onboarding" component={TutorOnboardingPage} />
       <Route path="/tutors/command-center/members" component={TutorCohortMembersPage} />

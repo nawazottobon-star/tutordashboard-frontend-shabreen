@@ -27,18 +27,39 @@ export default function StudentPlayer({ courseData, initialSubModuleId }: Studen
   );
   const [isPlayerActive, setIsPlayerActive] = useState(false);
 
-  const activeSubModule = courseData.modules
-    .flatMap((m) => m.subModules)
-    .find((s) => s.id === activeSubModuleId);
+  const allSubModules = (courseData?.modules || []).flatMap((m) => m?.subModules || []);
+  let activeSubModule = allSubModules.find((s) => s && s.id === activeSubModuleId);
+
+  // If the activeSubModuleId from state/props wasn't found in current courseData, fallback to first available
+  if (!activeSubModule && allSubModules.length > 0) {
+    activeSubModule = allSubModules[0];
+  }
+
+  const effectiveSubModuleId = activeSubModule?.id || null;
   
-  const activeModule = courseData.modules.find((m) => 
-    m.subModules.some((s: any) => s.id === activeSubModuleId)
+  const activeModule = (courseData?.modules || []).find((m) => 
+    (m?.subModules || []).some((s: any) => s && s.id === effectiveSubModuleId)
   );
 
+  // If absolutely no submodules exist
   if (!activeSubModule) {
     return (
-      <div className="h-screen flex items-center justify-center bg-[#FCF9F5] text-[#1E3A47]/20 font-black uppercase tracking-widest text-sm">
-        Selection Required
+      <div className="h-screen w-full bg-[#f8f1e6] overflow-hidden font-sans">
+        <PanelGroup direction="horizontal">
+          <Panel defaultSize={22} minSize={15} maxSize={35}>
+            <StudentSidebar 
+              modules={courseData.modules} 
+              activeSubModuleId={null}
+              setActiveSubModuleId={setActiveSubModuleId}
+            />
+          </Panel>
+          <PanelResizeHandle className="w-px bg-[#4a4845]/20 hover:bg-[#bf2f1f] transition-colors" />
+          <Panel>
+            <div className="h-full w-full flex items-center justify-center bg-[#FCF9F5] text-[#1E3A47]/20 font-black uppercase tracking-widest text-sm">
+              Selection Required
+            </div>
+          </Panel>
+        </PanelGroup>
       </div>
     );
   }
@@ -50,7 +71,7 @@ export default function StudentPlayer({ courseData, initialSubModuleId }: Studen
         <Panel defaultSize={22} minSize={15} maxSize={35}>
           <StudentSidebar 
             modules={courseData.modules} 
-            activeSubModuleId={activeSubModuleId}
+            activeSubModuleId={effectiveSubModuleId}
             setActiveSubModuleId={setActiveSubModuleId}
           />
         </Panel>
@@ -145,7 +166,7 @@ export default function StudentPlayer({ courseData, initialSubModuleId }: Studen
 
                       {/* Content Blocks */}
                       <div className="space-y-12 pb-32">
-                         {activeSubModule.content.map((block: any) => {
+                         {(activeSubModule?.content || []).map((block: any) => {
                            const asset = courseData.assets.find(a => a.id === block.assetId);
                            
                            return (

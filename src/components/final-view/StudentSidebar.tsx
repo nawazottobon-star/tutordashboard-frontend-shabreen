@@ -26,31 +26,10 @@ export function StudentSidebar({
     });
   };
 
-  const totalSubModules = useMemo(() => modules.flatMap(m => m.subModules).length, [modules]);
-  const activeIndex = useMemo(() => {
-    const allSubs = modules.flatMap(m => m.subModules);
-    return allSubs.findIndex(s => s.id === activeSubModuleId);
-  }, [modules, activeSubModuleId]);
-
-  const progress = totalSubModules > 0 ? Math.round(((activeIndex + 1) / totalSubModules) * 100) : 0;
-
   return (
     <div className="h-full flex flex-col overflow-hidden relative bg-black border-r border-[#4a4845]/60 w-full font-sans">
       <div className="p-6 pb-2">
         <h2 className="text-sm text-[#f8f1e6] uppercase tracking-wider font-black mb-2">Course Content</h2>
-      </div>
-      
-      <div className="px-6 py-4 border-b border-white/5 space-y-2">
-         <div className="flex justify-between items-center text-[10px] text-[#f8f1e6] font-black uppercase tracking-widest">
-            <span>Course Progress</span>
-            <span>{progress}%</span>
-         </div>
-         <div className="h-1 bg-white/10 rounded-full overflow-hidden">
-            <div 
-              className="h-full bg-[#bf2f1f] transition-all duration-700 ease-out" 
-              style={{ width: `${progress}%` }}
-            />
-         </div>
       </div>
       
       <ScrollArea className="flex-1">
