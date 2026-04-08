@@ -3,6 +3,7 @@ import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
 import { cn } from "./utils/cn";
+import { getYouTubeEmbedUrl } from "@/lib/utils";
 import { StudentSidebar } from "./StudentSidebar";
 import { MaterialViewer } from "./MaterialViewer";
 import { SlideViewer } from "./SlideViewer";
@@ -67,12 +68,32 @@ export default function StudentPlayer({ courseData, initialSubModuleId }: Studen
                   <div className="w-full aspect-video bg-black relative flex items-center justify-center overflow-hidden border-b border-black/10 group">
                     {isPlayerActive ? (
                       <div className="w-full h-full relative z-20 animate-in fade-in duration-500">
-                        <video
-                          src={courseData.assets.find((a) => a.id === activeSubModule.videoAssetId)?.url}
-                          controls
-                          autoPlay
-                          className="w-full h-full object-contain"
-                        />
+                        {(() => {
+                          const url = courseData.assets.find((a) => a.id === activeSubModule.videoAssetId)?.url || "";
+                          const youtubeUrl = getYouTubeEmbedUrl(url);
+
+                          if (youtubeUrl) {
+                            return (
+                              <iframe
+                                src={youtubeUrl}
+                                className="w-full h-full border-none"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowFullScreen
+                              />
+                            );
+                          }
+
+                          return (
+                            <video
+                              src={url}
+                              controls
+                              autoPlay
+                              playsInline
+                              crossOrigin="anonymous"
+                              className="w-full h-full object-contain"
+                            />
+                          );
+                        })()}
                         <Button
                           variant="secondary"
                           size="sm"
@@ -161,16 +182,52 @@ export default function StudentPlayer({ courseData, initialSubModuleId }: Studen
                                )}
 
                                {block.type === "video" && (
-                                 <div className="aspect-video bg-black rounded-[2.5rem] overflow-hidden shadow-2xl shadow-black/10 border border-black/5 group/v">
-                                    {asset ? (
-                                      <video src={asset.url} controls className="w-full h-full object-contain" />
-                                    ) : (
-                                      <div className="w-full h-full flex flex-col items-center justify-center text-white/20 gap-4">
-                                        <Video className="w-12 h-12" />
-                                        <span className="text-[10px] font-black uppercase tracking-widest">Video Missing or Not Linked</span>
-                                      </div>
-                                    )}
-                                 </div>
+                                  <div className="aspect-video bg-black rounded-[2.5rem] overflow-hidden shadow-2xl shadow-black/10 border border-black/5 relative group/v">
+                                     {asset ? (
+                                       <>
+                                         {(() => {
+                                           const url = asset.url || "";
+                                           const youtubeUrl = getYouTubeEmbedUrl(url);
+
+                                           if (youtubeUrl) {
+                                             return (
+                                               <iframe
+                                                 src={youtubeUrl}
+                                                 className="w-full h-full border-none"
+                                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                 allowFullScreen
+                                               />
+                                             );
+                                           }
+
+                                           return (
+                                             <video 
+                                               src={url} 
+                                               controls 
+                                               playsInline
+                                               crossOrigin="anonymous"
+                                               className="w-full h-full object-contain" 
+                                             />
+                                           );
+                                         })()}
+                                         <div className="absolute bottom-4 right-4 opacity-0 group-hover/v:opacity-100 transition-opacity">
+                                           <Button 
+                                             variant="outline" 
+                                             size="sm" 
+                                             className="bg-white/10 border-white/20 text-white text-[10px] h-7 backdrop-blur-md"
+                                             onClick={() => window.open(asset.url, '_blank')}
+                                           >
+                                             Source Link
+                                           </Button>
+                                         </div>
+                                       </>
+                                     ) : (
+                                       <div className="w-full h-full flex flex-col items-center justify-center text-white/20 gap-4">
+                                         <Video className="w-12 h-12" />
+                                         <span className="text-[10px] font-black uppercase tracking-widest">Video Missing or Not Linked</span>
+                                       </div>
+                                     )}
+                                  </div>
                                )}
 
                                {block.type === "slides" && (

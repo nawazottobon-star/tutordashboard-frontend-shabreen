@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
 import {
   DndContext,
@@ -183,6 +183,36 @@ const buildLayoutAndAssets = (
         personaKey: null,
       });
     }
+
+    if (block.type === "video" && block.assetId) {
+      const asset = assets.find((item) => item.id === block.assetId);
+      if (!asset?.url) return;
+      const contentKey = buildContentKey(moduleNo, topicNumber, "video", blockIndex, 0);
+      blocks.push({ id: block.id, type: "video", contentKey });
+      assetRows.push({
+        moduleNo,
+        topicNumber,
+        contentKey,
+        contentType: "video",
+        payload: { url: asset.url, title: asset.title ?? "" },
+        personaKey: null,
+      });
+    }
+
+    if (block.type === "slides" && block.assetId) {
+      const asset = assets.find((item) => item.id === block.assetId);
+      if (!asset?.url) return;
+      const contentKey = buildContentKey(moduleNo, topicNumber, "ppt", blockIndex, 0);
+      blocks.push({ id: block.id, type: "ppt", contentKey });
+      assetRows.push({
+        moduleNo,
+        topicNumber,
+        contentKey,
+        contentType: "ppt",
+        payload: { url: asset.url, title: asset.title ?? "" },
+        personaKey: null,
+      });
+    }
   });
 
   const layout = blocks.length > 0 ? JSON.stringify({ version: "1.0", blocks }) : null;
@@ -277,21 +307,57 @@ const buildModulesFromDraftTopics = (
           });
         }
 
+        if (block.type === "video") {
+          const payload = asset.payload || {};
+          const url = typeof payload === "string" ? payload : (payload.url as string | undefined);
+          if (!url) return;
+          const assetId = ensureAsset("video", url, `Video ${index + 1}`);
+          if (!assetId) return;
+          contentBlocks.push({
+            id: block.id ?? `video-${moduleNo}-${topicNumber}-${index}`,
+            type: "video",
+            title: (payload as any).title || "Video Lesson",
+            assetId,
+          });
+        }
+
+        if (block.type === "ppt") {
+          const payload = asset.payload || {};
+          const url = typeof payload === "string" ? payload : (payload.url as string | undefined);
+          if (!url) return;
+          const assetId = ensureAsset("slides", url, `Slides ${index + 1}`);
+          if (!assetId) return;
+          contentBlocks.push({
+            id: block.id ?? `slides-${moduleNo}-${topicNumber}-${index}`,
+            type: "slides",
+            title: (payload as any).title || "Slide Deck",
+            assetId,
+          });
+        }
+
         if (block.type === "image") {
           const payload = asset.payload || {};
           const url = typeof payload === "string" ? payload : (payload.url as string | undefined);
           if (!url) return;
-          const title =
-            typeof payload === "object" && payload
-              ? ((payload as Record<string, unknown>).title as string | undefined)
-              : undefined;
-          const assetId = ensureAsset("image", url, title ?? `Image ${index + 1}`);
+          const assetId = ensureAsset("image", url, `Image ${index + 1}`);
           if (!assetId) return;
-          sections.push({
-            id: block.id ?? `section-${moduleNo}-${topicNumber}-${index}`,
-            type: "image",
-            assetId,
-          });
+          
+          // Check if this was a standalone image or part of a material block
+          const maybeSectionId = block.id ?? `section-${moduleNo}-${topicNumber}-${index}`;
+          if (maybeSectionId.startsWith('section-')) {
+             sections.push({
+               id: maybeSectionId,
+               type: "image",
+               assetId,
+             });
+          } else {
+            contentBlocks.push({
+              id: block.id ?? `image-${moduleNo}-${topicNumber}-${index}`,
+              type: "image",
+              title: (payload as any).title || "Image Block",
+              assetId,
+            });
+          }
         }
       });
     } else if (draft.textContent) {
@@ -520,7 +586,95 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
   const [viewMode, setViewMode] = useState<"edit" | "preview">("edit");
   const [localAssets, setLocalAssets] = useState<Asset[]>([]);
 
+  // Dirty / unsaved-changes tracking
+  const [isDirty, setIsDirty] = useState(false);
+
+  // Final View — DB-fetched snapshot (separate from live edit state)
+  const [previewCourseData, setPreviewCourseData] = useState<{ title: string; modules: any[]; assets: any[] } | null>(null);
+  const [isPreviewLoading, setIsPreviewLoading] = useState(false);
+
+  // Save guard dialog
+  const [showSaveGuard, setShowSaveGuard] = useState(false);
+
   const allAssets = [...(courseData?.assets || []), ...localAssets];
+
+  // Track dirty state — skip the first two module changes:
+  // 1st: initial useState([]) render in useCourseBuilder
+  // 2nd: async setModules(initialModules) sync once DB data arrives
+  // Only changes after that are genuine user edits.
+  const modulesChangeCount = useRef(0);
+
+  useEffect(() => {
+    modulesChangeCount.current += 1;
+    if (modulesChangeCount.current <= 2) return; // skip initial load + DB sync
+    setIsDirty(true);
+  }, [modules]);
+
+  // Fetch the saved draft from DB and build a StudentPlayer-compatible snapshot
+  const enterPreviewMode = useCallback(async () => {
+    if (!courseData) return;
+    const session = readAdminSession();
+    if (!session?.token) return;
+
+    setIsPreviewLoading(true);
+    setViewMode("preview");
+
+    try {
+      const headers = { Authorization: `Bearer ${session.token}` };
+      const draftRes = await apiRequest(
+        "GET",
+        `/api/admin/course-submissions/${courseData.id}/draft-topics`,
+        undefined,
+        { headers }
+      );
+      const draftPayload = await draftRes.json();
+      const draftTopics = Array.isArray(draftPayload.topics) ? draftPayload.topics : [];
+      const draftAssets = Array.isArray(draftPayload.assets) ? draftPayload.assets : [];
+
+      const { modules: previewModules, assets: previewAssets } =
+        draftTopics.length > 0
+          ? buildModulesFromDraftTopics(draftTopics, draftAssets, courseData.assets)
+          : { modules: courseData.modules, assets: courseData.assets };
+
+      setPreviewCourseData({
+        title: courseData.title || "Course Preview",
+        modules: previewModules,
+        assets: previewAssets,
+      });
+    } catch (err) {
+      console.error("Failed to load preview from DB", err);
+      toast({
+        title: "Preview unavailable",
+        description: "Could not fetch the saved draft. Please save first and try again.",
+        variant: "destructive",
+      });
+      setViewMode("edit");
+    } finally {
+      setIsPreviewLoading(false);
+    }
+  }, [courseData, toast]);
+
+  // Intercept preview button — show save guard if there are unsaved changes
+  const handleRequestPreview = useCallback(() => {
+    if (isDirty) {
+      setShowSaveGuard(true);
+    } else {
+      enterPreviewMode();
+    }
+  }, [isDirty, enterPreviewMode]);
+
+  const handleSaveAndPreview = async () => {
+    setShowSaveGuard(false);
+    await handleSave();
+    setIsDirty(false);
+    enterPreviewMode();
+  };
+
+  const handleDiscardAndPreview = () => {
+    setShowSaveGuard(false);
+    setIsDirty(false);
+    enterPreviewMode();
+  };
 
   const findAssetById = (id: string | null | undefined) => {
     if (!id) return null;
@@ -590,6 +744,7 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
         { topics, assets },
         { headers: { Authorization: `Bearer ${session.token}` } }
       );
+      setIsDirty(false);
       toast({
         title: "Draft Saved",
         description: "Draft topics have been saved to the database.",
@@ -793,31 +948,38 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
           onPublish={handlePublish}
           onOpenAuditLog={() => setIsAuditLogOpen(true)}
           viewMode={viewMode}
+          isDirty={isDirty}
           setViewMode={(mode: "edit" | "preview") => {
-            setViewMode(mode);
-            // Auto collapse/expand panels based on mode
-            if (mode === 'preview') {
-              if (rightPanelRef.current) rightPanelRef.current.collapse();
-            } else {
-              if (rightPanelRef.current) rightPanelRef.current.expand();
+            if (mode === "preview") {
+              handleRequestPreview();
+              // Panel collapse handled inside enterPreviewMode after fetch
+              return;
             }
+            setViewMode(mode);
+            if (rightPanelRef.current) rightPanelRef.current.expand();
           }}
         />
 
         <div className="flex-1 min-h-0 relative">
           {viewMode === "preview" ? (
             <div className="h-full bg-[#f8f1e6] animate-in fade-in duration-500">
-              <StudentPlayer 
-                courseData={{
-                  title: activeModule?.title || "Course Preview",
-                  modules: modules,
-                  assets: allAssets
-                }} 
-                initialSubModuleId={activeSubModuleId || undefined}
-              />
+              {isPreviewLoading || !previewCourseData ? (
+                <div className="h-full flex flex-col items-center justify-center gap-4 text-[#1E3A47]/30">
+                  <Loader2 className="w-10 h-10 animate-spin text-[#B24531]" />
+                  <p className="text-xs font-black uppercase tracking-[0.2em]">Loading saved draft&hellip;</p>
+                </div>
+              ) : (
+                <StudentPlayer 
+                  courseData={previewCourseData} 
+                  initialSubModuleId={activeSubModuleId || undefined}
+                />
+              )}
               <div className="absolute top-6 right-6 z-[100]">
                 <Button 
-                  onClick={() => setViewMode("edit")}
+                  onClick={() => {
+                    setViewMode("edit");
+                    if (rightPanelRef.current) rightPanelRef.current.expand();
+                  }}
                   className="bg-black/80 hover:bg-black text-white border-none rounded-full px-6 py-5 shadow-2xl backdrop-blur-md font-black uppercase tracking-widest text-[10px]"
                 >
                   Return to Builder
@@ -977,6 +1139,50 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
           onClose={() => setIsAuditLogOpen(false)}
           courseTitle={activeModule?.title || "Course Builder"}
         />
+
+        {/* Unsaved Changes Guard Dialog */}
+        <Dialog open={showSaveGuard} onOpenChange={setShowSaveGuard}>
+          <DialogContent className="max-w-md bg-white border-none rounded-3xl shadow-2xl p-0 overflow-hidden">
+            <div className="p-8 space-y-6">
+              <div className="space-y-2">
+                <div className="w-12 h-12 rounded-2xl bg-amber-100 flex items-center justify-center">
+                  <FileTextIcon className="w-6 h-6 text-amber-600" />
+                </div>
+                <DialogHeader>
+                  <DialogTitle className="text-xl font-black text-[#1E3A47] tracking-tight">Unsaved Changes</DialogTitle>
+                </DialogHeader>
+                <p className="text-sm text-[#1E3A47]/60 leading-relaxed">
+                  You have unsaved changes in the editor. The Final View always shows the last <strong>saved</strong> version from the database.
+                </p>
+                <p className="text-sm text-[#1E3A47]/60 leading-relaxed">
+                  Would you like to save your current changes before previewing?
+                </p>
+              </div>
+              <div className="flex flex-col gap-3">
+                <Button
+                  onClick={handleSaveAndPreview}
+                  className="w-full bg-[#B24531] hover:bg-[#9a3a29] text-white rounded-2xl h-12 font-black uppercase tracking-widest text-[11px]"
+                >
+                  Save &amp; Preview
+                </Button>
+                <Button
+                  onClick={handleDiscardAndPreview}
+                  variant="outline"
+                  className="w-full border-[#1E3A47]/10 text-[#1E3A47]/60 hover:text-[#B24531] hover:border-[#B24531]/30 rounded-2xl h-12 font-bold text-[11px]"
+                >
+                  Preview Last Saved (Discard unsaved)
+                </Button>
+                <Button
+                  onClick={() => setShowSaveGuard(false)}
+                  variant="ghost"
+                  className="w-full text-[#1E3A47]/30 hover:text-[#1E3A47]/60 rounded-2xl h-10 text-[11px]"
+                >
+                  Cancel — Stay in Editor
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </DndContext>
   );
