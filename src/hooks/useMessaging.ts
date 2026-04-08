@@ -2,9 +2,11 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { io, Socket } from "socket.io-client";
 import { API_BASE_URL } from "@/lib/api";
 import { readStoredSession } from "@/utils/session";
-import type { Message, Conversation, ReplyInfo } from "../components/messaging/types";
+import type { Message, Conversation, ReplyInfo, MessageReactions, AllPollVotes } from "../components/messaging/types";
 
 export function useMessaging(selectedConversationId: string | null) {
+  const [messageReactions, setMessageReactions] = useState<MessageReactions>({});
+  const [allPollVotes, setAllPollVotes] = useState<AllPollVotes>({});
   const [messages, setMessages] = useState<Message[]>([]);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [unseenCounts, setUnseenCounts] = useState<Record<string, number>>({});
@@ -36,7 +38,33 @@ export function useMessaging(selectedConversationId: string | null) {
         headers: { Authorization: `Bearer ${session.accessToken}` },
       });
       const data = await res.json();
-      if (data.messages) setMessages(data.messages.reverse()); // Show oldest first for list
+      if (data.messages) {
+        const msgs = data.messages.reverse();
+        setMessages(msgs);
+        
+        // Parse reactions and poll votes from history
+        const loadedReactions: MessageReactions = {};
+        const loadedVotes: AllPollVotes = {};
+        
+        msgs.forEach((m: any) => {
+          if (m.reactions && m.reactions.length > 0) {
+            loadedReactions[m.id] = {};
+            m.reactions.forEach((r: any) => {
+              if (!loadedReactions[m.id][r.emoji]) loadedReactions[m.id][r.emoji] = { count: 0, users: [] };
+              loadedReactions[m.id][r.emoji].count++;
+              loadedReactions[m.id][r.emoji].users.push({ user_id: r.user?.userId || r.userId, name: r.user?.fullName || "User" });
+            });
+          }
+          if (m.poll_votes && m.poll_votes.length > 0) {
+            loadedVotes[m.id] = m.poll_votes.map((v: any) => ({
+              id: v.id, user_id: v.user?.userId || v.userId, option_index: v.optionIndex || v.option_index,
+              profiles: { full_name: v.user?.fullName, email: "" }
+            }));
+          }
+        });
+        setMessageReactions((prev) => ({ ...prev, ...loadedReactions }));
+        setAllPollVotes((prev) => ({ ...prev, ...loadedVotes }));
+      }
     } catch (err) {
       console.error("Failed to fetch history:", err);
     }
@@ -95,6 +123,17 @@ export function useMessaging(selectedConversationId: string | null) {
       setTypingUsers((prev) => ({ ...prev, [data.userId]: data.isTyping }));
     });
 
+    socket.on("message_edited", (msg: Message) => setMessages(p => p.map(m => m.id === msg.id ? msg : m)));
+    socket.on("message_deleted", (msg: Message) => setMessages(p => p.map(m => m.id === msg.id ? msg : m)));
+    socket.on("message_pinned", (msg: Message) => setMessages(p => p.map(m => m.id === msg.id ? msg : m)));
+    
+    socket.on("reactions_updated", (data: { messageId: string, reactions: any }) => {
+      setMessageReactions(p => ({ ...p, [data.messageId]: data.reactions }));
+    });
+    socket.on("poll_votes_updated", (data: { messageId: string, poll_votes: any[] }) => {
+      setAllPollVotes(p => ({ ...p, [data.messageId]: data.poll_votes }));
+    });
+
     return () => {
       socket.disconnect();
     };
@@ -114,13 +153,15 @@ export function useMessaging(selectedConversationId: string | null) {
   }, [selectedConversationId, fetchHistory]);
 
   // ── 3. Actions ──
-  const sendMessage = useCallback((content: string, replyTo?: ReplyInfo) => {
+  const sendMessage = useCallback((content: string, options?: { replyToId?: string; attachments?: any[]; pollData?: any }) => {
     if (!selectedConversationId || !socketRef.current) return;
     socketRef.current.emit("send_message", {
       conversationId: selectedConversationId,
       content,
-      type: "text",
-      // Add more fields as needed for attachments/polls
+      type: options?.pollData ? "poll" : "text",
+      replyToId: options?.replyToId,
+      attachments: options?.attachments,
+      pollData: options?.pollData,
     });
   }, [selectedConversationId]);
 
@@ -132,6 +173,27 @@ export function useMessaging(selectedConversationId: string | null) {
     });
   }, [selectedConversationId]);
 
+  const toggleReactionInfo = useCallback((messageId: string, emoji: string) => {
+    socketRef.current?.emit("toggle_reaction", { conversationId: selectedConversationId, messageId, emoji });
+  }, [selectedConversationId]);
+
+  const togglePin = useCallback((messageId: string) => {
+    socketRef.current?.emit("toggle_pin", { conversationId: selectedConversationId, messageId });
+  }, [selectedConversationId]);
+
+  const deleteMsgForEveryone = useCallback((messageId: string) => {
+    socketRef.current?.emit("delete_message", { conversationId: selectedConversationId, messageId, forEveryone: true });
+  }, [selectedConversationId]);
+
+  const deleteMsgForMe = useCallback((messageId: string) => {
+    socketRef.current?.emit("delete_message", { conversationId: selectedConversationId, messageId, forEveryone: false });
+    setMessages(prev => prev.filter(m => m.id !== messageId)); // Optimistic UI update
+  }, [selectedConversationId]);
+
+  const submitPollVoteInfo = useCallback((messageId: string, optionIndex: number, allowMultiple: boolean) => {
+    socketRef.current?.emit("submit_poll_vote", { conversationId: selectedConversationId, messageId, optionIndex, allowMultiple });
+  }, [selectedConversationId]);
+
   return {
     messages,
     setMessages,
@@ -139,8 +201,15 @@ export function useMessaging(selectedConversationId: string | null) {
     setConversations,
     unseenCounts,
     typingUsers,
+    messageReactions,
+    allPollVotes,
     fetchConversations,
     sendMessage,
     sendTyping,
+    toggleReactionInfo,
+    togglePin,
+    deleteMsgForEveryone,
+    deleteMsgForMe,
+    submitPollVoteInfo,
   };
 }
