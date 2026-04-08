@@ -934,6 +934,7 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
       )}>
         <Header 
           modules={modules}
+          courseTitle={courseData?.title}
           activeModule={activeModule}
           activeSubModule={activeSubModule}
           expectedModuleCount={expectedModuleCount}
