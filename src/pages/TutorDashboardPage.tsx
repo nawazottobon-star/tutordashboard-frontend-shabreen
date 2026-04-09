@@ -653,13 +653,15 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
   } = useInfiniteQuery<{ events: ActivityLearner[]; nextCursor: string | null; hasMore: boolean }>({
     queryKey: ['activity-history', selectedLearnerId, selectedCourseId],
     enabled: Boolean(selectedLearnerId) && Boolean(selectedCourseId) && Boolean(headers),
+    refetchInterval: autoRefreshEnabled ? 10_000 : false,
+    staleTime: 20_000,
     initialPageParam: null,
     getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,
     queryFn: async ({ pageParam }) => {
       const cursorParam = pageParam ? `&before=${encodeURIComponent(pageParam as string)}` : '';
       const response = await apiRequest(
         'GET',
-        `/api/activity/learners/${selectedLearnerId}/history?courseId=${selectedCourseId}&limit=20${cursorParam}`,
+        `/api/activity/learners/${selectedLearnerId}/history?courseId=${selectedCourseId}&limit=50${cursorParam}`,
         undefined,
         headers ? { headers } : undefined
       );
@@ -779,14 +781,22 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
   const historyEvents = flattenedHistory;
   const sortedHistoryEvents = useMemo(() => {
     return [...historyEvents].sort((a, b) => {
-      const diff = new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime();
-      if (diff !== 0) {
-        return diff;
-      }
-      if (a.id && b.id && a.id !== b.id) {
-        return a.id < b.id ? 1 : -1;
-      }
-      return 0;
+      const timeA = new Date(a.timestamp).getTime();
+      const timeB = new Date(b.timestamp).getTime();
+      const diff = timeB - timeA;
+      
+      if (diff !== 0) return diff;
+
+      // --- Smart Tie-Breaker for identical timestamps ---
+      // We want 'Results' (Response, Fail, Success) to appear ABOVE the 'Action' (View, Play, Engage)
+      const getPriority = (event: ActivityLearner) => {
+        const t = (event.title || '').toLowerCase();
+        if (t.includes('fail') || t.includes('received') || t.includes('complete')) return 2;
+        if (t.includes('view') || t.includes('play') || t.includes('engage')) return 0;
+        return 1;
+      };
+
+      return getPriority(b) - getPriority(a);
     });
   }, [historyEvents]);
 

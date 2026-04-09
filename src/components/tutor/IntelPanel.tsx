@@ -1,11 +1,8 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { MoreHorizontal, Sparkles, Mail, Activity, Clock, ChevronDown, ChevronUp, MessageCircleQuestion, Layers, AlertTriangle } from "lucide-react";
+import { useState, useMemo } from "react";
+import { MoreHorizontal, Sparkles, Mail, Activity, Clock, AlertTriangle } from "lucide-react";
 import { Button } from "../ui/button";
 import { formatRelativeTime } from "../../utils/time";
-import { apiRequest } from "../../lib/queryClient";
-import type { CustomQuestion } from "../../lib/enhancedChatbotStatsService";
 
 type StruggleType = 'No Interest' | 'No Time' | 'Not Engaging' | 'No Understanding' | 'None';
 
@@ -30,7 +27,6 @@ interface IntelPanelProps {
       key: string;
       summary: string | null;
     } | null;
-    aiSummary?: string | null;
     analysis?: {
       dominantStruggle: StruggleType;
       severity: 'Low' | 'Medium' | 'High';
@@ -38,7 +34,6 @@ interface IntelPanelProps {
       signals: string[];
       scores: Record<StruggleType, number>;
     };
-    theme?: string | null;
   } | null;
   courseId: string | null;
   history: LearnerHistoryEvent[];
@@ -50,111 +45,55 @@ interface EnrichedEvent extends LearnerHistoryEvent {
   count?: number;
 }
 
-const getPedagogicalInsight = (event: LearnerHistoryEvent): { icon: string; label: string; isStruggle: boolean; points?: string; subtext?: string } => {
+const getPedagogicalInsight = (event: LearnerHistoryEvent): { icon: string; label: string; isStruggle: boolean; subtext?: string } => {
   const topic = (event.topicTitle && event.topicTitle !== 'null') ? event.topicTitle : null;
   const t = event.title?.toLowerCase() ?? '';
-  const desc = event.description?.toLowerCase() ?? '';
+  const desc = (event.description?.toLowerCase() ?? '').replace('telemetry signal captured from the learner session.', '');
 
-  const formatLabel = (prefix: string) => topic ? `${prefix}: "${topic}"` : prefix;
-
-  if (t === 'video.play' || t === 'video.resume' || t === 'play') return { icon: '🎥', label: formatLabel(`Engaged with Video`), isStruggle: false };
-  if (t === 'quiz.start' || t === 'quiz_select' || t === 'start_quiz') return { icon: '📝', label: formatLabel(`Attempting Quiz`), isStruggle: false };
-  if (t === 'lesson.view' || t === 'view' || t === 'loaded') return { icon: '📖', label: formatLabel(`Reviewing Content`), isStruggle: false };
-  if (t === 'session.start' || t === 'start') return { icon: '🟢', label: `Began New Learning Session`, isStruggle: false };
-  if (t === 'session.end' || t === 'end') return { icon: '🏁', label: `Concluded Session`, isStruggle: false };
-  if (t === 'lesson.navigate' || t === 'navigate' || t === 'topic_change') {
-    const isFast = desc.includes('fast') || desc.includes('skim');
-    return { 
-      icon: isFast ? '🏃' : '🔀', 
-      label: formatLabel(isFast ? `Skimming Content` : `Jumped to Topic`), 
-      isStruggle: isFast,
-      points: isFast ? '+15' : undefined,
-      subtext: isFast ? 'Rapid navigation without consumption' : undefined
-    };
-  }
-  if (t === 'video.end') return { icon: '✅', label: formatLabel(`Finished Video`), isStruggle: false };
-  if (t === 'quiz.pass') return { icon: '🏆', label: formatLabel(`Mastered Quiz`), isStruggle: false };
-  if (t === 'progress.snapshot' || t === 'snapshot') return { icon: '📸', label: `Checkpoint Reached`, isStruggle: false };
-  if (t === 'notes.saved') return { icon: '📌', label: formatLabel(`Created Note`), isStruggle: false };
-  if (t === 'video.pause') return { icon: '⏸️', label: formatLabel(`Paused Video`), isStruggle: false };
-  if (t === 'video.buffer.start') return { icon: '🌀', label: `Buffering Interference`, isStruggle: false };
-  if (t === 'idle.start' || t === 'idle') return { 
-    icon: '😴', 
-    label: formatLabel(`Attention Drop`), 
-    isStruggle: true,
-    points: '+10',
-    subtext: 'Long period of inactivity detected'
+  const formatLabel = (prefix: string) => {
+    if (topic) return `${prefix}: "${topic}"`;
+    if (event.moduleName) return `${prefix} in ${event.moduleName}`;
+    return `${prefix} (M${event.module || '?'})`;
   };
-  if (t === 'idle.end') return { icon: '👀', label: formatLabel(`Resumed Focus`), isStruggle: false };
-  if (t === 'quiz.fail' || t === 'fail') {
-    const isRepetitive = desc.includes('repetitive') || desc.includes('again');
-    return { 
-      icon: '❌', 
-      label: formatLabel(isRepetitive ? `Repeated Fail` : `Struggled with Quiz`), 
-      isStruggle: true,
-      points: isRepetitive ? '+55' : '+30',
-      subtext: isRepetitive ? 'High friction: Student is stuck here' : 'Conceptual gap detected'
-    };
-  }
-  if (t === 'quiz.retry' || t === 'retry') return { icon: '🔁', label: formatLabel(`Retrying Topic`), isStruggle: true };
-  if (t === 'lesson.locked_click') return { icon: '🔒', label: `Attempted Locked Level`, isStruggle: true, points: '+5' };
+
+  if (t.includes('video.play') || t.includes('play')) return { icon: '🎥', label: formatLabel(`Watched Video`), isStruggle: false, subtext: 'Student active in video player' };
+  if (t.includes('quiz.start') || t.includes('quiz_select')) return { icon: '📝', label: formatLabel(`Started Quiz`), isStruggle: false, subtext: 'Assessment window opened' };
+  if (t.includes('lesson.view') || t === 'view' || t === 'loaded') return { icon: '📖', label: formatLabel(`Reviewing Topic`), isStruggle: false, subtext: 'Focused on lesson content' };
+  if (t.includes('session.start')) return { icon: '🟢', label: `Session Started`, isStruggle: false, subtext: 'User logged in and active' };
   
-  // Custom Persona & Cold Call Mappings
-  if (t === 'cold_call.loaded') return { 
-    icon: '📋', 
-    label: formatLabel(`Persona Inquiry Shown`), 
-    isStruggle: false,
-    subtext: 'Topic-based persona question was displayed to student'
-  };
-  if (t === 'cold_call.submit' || t === 'submit') return { 
-    icon: '💬', 
-    label: formatLabel(`Submitted Response`), 
-    isStruggle: false,
-    subtext: 'Learner completed a task or question'
-  };
-  if (t === 'persona.modal_open' || t === 'modal open') return { 
-    icon: '🖼️', 
-    label: `Opened Persona Context Menu`, 
-    isStruggle: false,
-    subtext: 'Learner is reviewing persona-specific guidance'
-  };
+  if (t.includes('fail')) {
+    return { icon: '❌', label: formatLabel(`Quiz Failed`), isStruggle: true, subtext: 'Multiple errors detected - needs help' };
+  }
+  
+  if (t.includes('cold') || t.includes('prompt')) {
+    return { icon: '💬', label: formatLabel(`AI Tutor Engagement`), isStruggle: false, subtext: 'Responding to AI interaction' };
+  }
 
-  if (t === 'tutor.prompt_suggestion' || t === 'prompt suggestion') return { 
-    icon: '💡', 
-    label: formatLabel(`AI Showed Predefined Questions`), 
-    isStruggle: false,
-    subtext: 'AI detected a pause and offered quick-help buttons'
-  };
-  if (t === 'tutor.response_received' || t === 'tutor.chat_response' || t === 'response received') return { 
-    icon: '📩', 
-    label: `Learner used a Predefined Question`, 
-    isStruggle: false,
-    subtext: 'Student clicked a hint button to get AI help'
-  };
-  if (t.includes('tutor.') || t.includes('chat')) return { 
-    icon: '🤖', 
-    label: `Chatting with AI Tutor`, 
-    isStruggle: false,
-    subtext: 'Active conversation in progress'
-  };
+  if (t.includes('chat')) return { icon: '🤖', label: `AI Chat Activity`, isStruggle: false, subtext: 'Conversing with learning assistant' };
 
-  return { icon: '📋', label: formatLabel(event.title), isStruggle: false };
+  return { icon: '📋', label: formatLabel(event.title), isStruggle: false, subtext: desc || 'Generic activity' };
 };
 
 const collapseLoops = (events: LearnerHistoryEvent[]): EnrichedEvent[] => {
-  if (!events.length) return [];
-  const result: EnrichedEvent[] = [];
-  let current: EnrichedEvent = { ...events[0], count: 1 };
-  for (let i = 1; i < events.length; i++) {
-    if (events[i].title === current.title && events[i].module === current.module) {
-      current = { ...current, count: (current.count ?? 1) + 1 };
-    } else {
-      result.push(current);
-      current = { ...events[i], count: 1 };
+  try {
+    if (!events || !events.length) return [];
+    const result: EnrichedEvent[] = [];
+    let current: EnrichedEvent = { ...events[0], count: 1 };
+    for (let i = 1; i < events.length; i++) {
+        const isSame = events[i].title === current.title && events[i].module === current.module;
+        if (isSame) {
+            current = { ...current, count: (current.count ?? 1) + 1 };
+        } else {
+            result.push(current);
+            current = { ...events[i], count: 1 };
+        }
     }
+    result.push(current);
+    return result;
+  } catch (e) {
+    console.error("Collapse Error:", e);
+    return events; // Fallback to raw events if logic fails
   }
-  result.push(current);
-  return result;
 };
 
 const personaMeta: Record<string, { label: string; icon: string; color: string }> = {
@@ -166,268 +105,185 @@ const personaMeta: Record<string, { label: string; icon: string; color: string }
 };
 
 const INTERVENTIONS: Record<StruggleType, { action: string; badge: string }> = {
-  'No Understanding': {
-    action: "Send the Module recap PDF. Schedule a 1:1 review session on the specific quiz topics they failed.",
-    badge: "Direct Support Needed"
-  },
-  'No Interest': {
-    action: "Send a curiosity-piquing check-in message. Suggest switching to a more hands-on lab or project briefly.",
-    badge: "Re-engagement Strategy"
-  },
-  'Not Engaging': {
-    action: "Prompt them with a specific cold-call question on their last visited topic to force active recall.",
-    badge: "Contextual Nudge"
-  },
-  'No Time': {
-    action: "Send a flexible catch-up link. Reassure the learner that 15-minute 'micro-learning' sessions are effective.",
-    badge: "Flexibility Offer"
-  },
-  'None': {
-    action: "Continue monitoring basic engagement. Learner is currently on track.",
-    badge: "Standard Monitoring"
-  }
+  'No Understanding': { action: "Send the Module recap PDF. Schedule a 1:1 review session on failed topics.", badge: "Direct Support" },
+  'No Interest': { action: "Send a curiosity-piquing message. Suggest switching to a lab or project.", badge: "Re-engagement" },
+  'Not Engaging': { action: "Prompt with a cold-call question on the last visited topic.", badge: "Engagement Nudge" },
+  'No Time': { action: "Send a flexible catch-up link. Reassure about micro-learning efficacy.", badge: "Flexibility" },
+  'None': { action: "Continue monitoring. Learner is currently on track.", badge: "Maintaining" }
 };
 
-
-export default function IntelPanel({ learner, courseId, history, historyLoading, onReachOut }: IntelPanelProps) {
-  const [isHistoryExpanded, setIsHistoryExpanded] = useState(false);
-
-  const collapsedHistory = collapseLoops(history);
+export default function IntelPanel({ learner, history, historyLoading, onReachOut }: IntelPanelProps) {
+  const collapsedHistory = useMemo(() => collapseLoops(history), [history]);
 
   if (!learner) {
     return (
-      <div className="bg-white rounded-[40px] border border-slate-100 shadow-2xl p-12 text-center h-full flex flex-col items-center justify-center">
-        <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-6">
-          <Activity className="w-10 h-10 text-slate-200" />
-        </div>
-        <h3 className="text-xl font-black text-slate-800 tracking-tight">Select a Signal</h3>
+      <div className="bg-white rounded-[24px] border border-slate-100 shadow-2xl p-12 text-center h-full flex flex-col items-center justify-center">
+        <Activity className="w-12 h-12 text-slate-200 mb-6" />
+        <h3 className="text-xl font-black text-slate-800 tracking-tight">Select a Learner</h3>
+        <p className="text-xs text-slate-400 mt-2">Pick a student from the feed to view diagnostics</p>
       </div>
     );
   }
 
   const meta = personaMeta[learner.persona?.key || ''] || { label: "Standard Learner", icon: "👤", color: "slate" };
-  const latestEvent = history[0];
 
   return (
-    <div className="bg-white rounded-[40px] border border-slate-100 shadow-2xl h-full flex flex-col overflow-hidden animate-in fade-in slide-in-from-right-8 duration-500">
-      {/* Header (Exact Image Parity) */}
-      <div className="p-8 border-b border-slate-50">
-        <div className="flex items-center justify-between mb-8">
-          <h3 className="text-xl font-black text-slate-800 tracking-tight">Learner Intel Panel</h3>
-          <button className="p-2 hover:bg-slate-50 rounded-full transition-colors">
-            <MoreHorizontal className="w-5 h-5 text-slate-400" />
-          </button>
+    <div className="bg-white rounded-[24px] border border-slate-100 shadow-2xl h-full flex flex-col overflow-hidden relative">
+      {/* Identity Block */}
+      <div className="p-6 border-b border-slate-50 sticky top-0 bg-white/95 backdrop-blur-sm z-30">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Diagnostic Intelligence</h3>
+          <MoreHorizontal className="w-4 h-4 text-slate-300 cursor-pointer" />
         </div>
-
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-3xl bg-slate-900/5 flex items-center justify-center text-3xl border border-slate-100 shadow-inner">
-              {meta.icon}
-            </div>
+            <div className="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center text-3xl border border-slate-100 shadow-sm">{meta.icon}</div>
             <div>
-              <h4 className="text-[22px] font-black text-slate-800 tracking-tight">
-                {learner.fullName}
-              </h4>
-              <div className="flex items-center gap-2 mt-1">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Student Teaching</p>
-                <div className={`px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-widest
-                  ${learner.analysis?.severity === 'High' ? 'bg-rose-500 text-white shadow-sm' : 
-                    learner.analysis?.severity === 'Medium' ? 'bg-amber-400 text-white' : 
-                    'bg-slate-200 text-slate-500'}
-                `}>
-                  {learner.analysis?.severity || 'Low'} Severity
-                </div>
+              <h4 className="text-[20px] font-black text-slate-800 leading-none tracking-tight">{learner.fullName}</h4>
+              <div className="flex items-center gap-2 mt-2">
+                <span className={`px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-widest ${
+                  learner.analysis?.severity === 'High' ? 'bg-rose-500 text-white' : 
+                  learner.analysis?.severity === 'Medium' ? 'bg-amber-400 text-white' : 'bg-slate-200 text-slate-500'
+                }`}>{learner.analysis?.severity || 'Low'} Severity Alert</span>
               </div>
             </div>
           </div>
-          
-          {/* Glowing Persona Tags (Right Aligned) */}
-          <div className="flex items-center gap-2">
-            <div className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border
-              ${meta.color === 'blue' ? 'bg-blue-50 border-blue-200 text-blue-600' : 
-                meta.color === 'amber' ? 'bg-amber-50 border-amber-200 text-amber-600' :
-                meta.color === 'rose' ? 'bg-rose-50 border-rose-200 text-rose-600' :
-                meta.color === 'emerald' ? 'bg-emerald-50 border-emerald-200 text-emerald-600' :
-                'bg-slate-50 border-slate-200 text-slate-500'}
-            `}>
-              {learner.persona?.key || "standard_learner"}
-            </div>
-            <div className={`px-4 py-1.5 rounded-full border text-[9px] font-black uppercase tracking-widest
-              ${learner.theme ? 'bg-indigo-50 border-indigo-200 text-indigo-400' : 'bg-slate-50 border-slate-200 text-slate-300'}
-            `}>
-              Theme: {learner.theme || 'Not Set'}
-            </div>
-          </div>
+          <div className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border ${
+            meta.color === 'blue' ? 'bg-blue-50 border-blue-100 text-blue-600' : 'bg-slate-50 border-slate-200 text-slate-500'
+          }`}>{meta.label}</div>
         </div>
       </div>
 
-      <div className="p-8 flex-1 overflow-y-auto custom-scrollbar space-y-10 pb-40">
-        {/* REAL DIAGNOSIS & INTERVENTION SECTION */}
-        <section className="space-y-6">
-          <div className="flex flex-col items-start gap-3">
-            <div className="flex items-center gap-2 px-2">
-              <span className="text-[9px] font-black text-rose-600 uppercase tracking-widest">Root Cause Diagnosis</span>
-              <AlertTriangle className="w-3 h-3 text-rose-500" />
-            </div>
-            
-            <div className="w-full p-6 rounded-[32px] bg-slate-50 border border-slate-100 shadow-sm space-y-4">
-              <div className="space-y-2">
-                <p className="text-[14px] font-bold text-slate-800 leading-relaxed">
-                  {learner.analysis?.explanation || "Analyzing behavioral signals to identify potential friction points..."}
-                </p>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {(learner.analysis?.signals || []).map((signal, idx) => (
-                    <span key={idx} className="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-500 text-[10px] font-bold shadow-sm">
-                      🔍 {signal}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Intervention Recommendation Card */}
-              {learner.analysis?.dominantStruggle && learner.analysis.dominantStruggle !== 'None' && (
-                <motion.div 
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="p-5 rounded-[24px] bg-indigo-600 text-white shadow-lg shadow-indigo-200"
-                >
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-[9px] font-black uppercase tracking-widest bg-white/20 px-2 py-0.5 rounded-full">
-                      {INTERVENTIONS[learner.analysis.dominantStruggle].badge}
-                    </span>
-                    <Sparkles className="w-4 h-4 text-indigo-200" />
-                  </div>
-                  <h6 className="text-[12px] font-black mb-1">Recommended Intervention:</h6>
-                  <p className="text-[13px] font-medium leading-snug opacity-90">
-                    "{INTERVENTIONS[learner.analysis.dominantStruggle].action}"
-                  </p>
-                </motion.div>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {/* ACTIVITY ANALYSIS TIMELINE */}
-        <section className="space-y-6">
-          <div className="flex items-center justify-between gap-3">
-             <div className="flex items-center gap-3">
-                <Clock className="w-4 h-4 text-slate-400" />
-                <h5 className="text-[11px] font-black uppercase tracking-widest text-slate-400 italic">Timeline: Critical Signals</h5>
+      <div className="p-6 flex-1 overflow-y-auto custom-scrollbar space-y-10 pb-32">
+        {/* Promoted Root Cause Diagnosis */}
+        <section className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-500">
+          <div className="flex items-center justify-between px-1">
+             <div className="flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-500" />
+                <span className="text-[10px] font-black text-rose-600 uppercase tracking-widest">Core Narrative & Root Cause</span>
              </div>
-             <span className="text-[9px] font-black text-rose-400 uppercase tracking-widest">Priority Events Only</span>
+             <span className={`px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-tighter ${
+               learner.analysis?.severity === 'High' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-500'
+             }`}>
+               Struggle Detected: {learner.analysis?.dominantStruggle}
+             </span>
           </div>
-          <div className="relative pl-6 space-y-7 before:absolute before:left-2 before:top-2 before:bottom-0 before:w-[2px] before:bg-slate-100/60">
-            <AnimatePresence initial={false}>
-              {historyLoading ? (
-                Array(3).fill(0).map((_, i) => (
-                  <div key={i} className="animate-pulse flex gap-4">
-                    <div className="w-2 h-2 rounded-full bg-slate-100 shrink-0 mt-1" />
-                    <div className="space-y-2 flex-1">
-                       <div className="h-3 bg-slate-100 rounded w-2/3" />
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <>
-                  {/* ALL EVENTS TIMELINE (LAST 20) */}
-                  {collapsedHistory.slice(0, 20).map((event, i) => {
-                    const { icon, label, isStruggle, points, subtext } = getPedagogicalInsight(event);
-                    return (
-                      <motion.div key={event.id || i} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}>
-                        <div className={`absolute -left-[22px] top-1.5 w-2.5 h-2.5 rounded-full border-2 border-white shadow-sm ${isStruggle ? 'bg-rose-500' : 'bg-slate-300'}`} />
-                        <div className="flex flex-col gap-1 pr-2">
-                          <div className="flex items-center justify-between group gap-2">
-                            <div className="flex items-center gap-2">
-                              <span className={`text-[12px] font-black leading-tight tracking-tight flex items-center gap-1.5 ${isStruggle ? 'text-rose-600' : 'text-slate-600'}`}>
-                                <span className="shrink-0">{icon}</span> {label}
-                              </span>
-                              {isStruggle && points && (
-                                <span className="px-1.5 py-0.5 rounded bg-rose-500 text-white text-[8px] font-black">
-                                  {points} PTS
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-[9px] font-bold text-slate-300 whitespace-nowrap tabular-nums shrink-0">{formatRelativeTime(event.timestamp)}</span>
-                          </div>
-                          
-                          <div className="flex items-center justify-between">
-                             <p className={`text-[10px] ${isStruggle ? 'text-slate-500 font-bold' : 'text-slate-400 font-medium'} leading-relaxed`}>
-                                {subtext || event.description}
-                             </p>
-                             {event.moduleName && (
-                               <span className="text-[8px] font-black uppercase text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
-                                 {event.moduleName}
-                               </span>
-                             )}
-                          </div>
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                </>
-              )}
-            </AnimatePresence>
+          <div className="p-6 rounded-[28px] bg-slate-50/50 border border-slate-100 space-y-5 shadow-sm relative overflow-hidden group">
+             <div className="absolute top-0 left-0 w-1 h-full bg-rose-500 opacity-70" />
+             <p className="text-[16px] font-bold text-slate-800 leading-[1.6] relative z-10 italic">
+               "{learner.analysis?.explanation || "The system is currently aggregating behavior patterns to identify the specific friction point."}"
+             </p>
+             <div className="flex flex-wrap gap-2.5 pt-2 relative z-10">
+                {(learner.analysis?.signals || []).map((signal, idx) => (
+                  <span key={idx} className="px-3.5 py-1.5 rounded-xl bg-white border border-slate-100 text-slate-500 text-[10px] font-black shadow-sm flex items-center gap-2 group-hover:border-rose-100 transition-colors">
+                    <div className="w-1.5 h-1.5 rounded-full bg-rose-400" /> {signal}
+                  </span>
+                ))}
+             </div>
           </div>
+          
+          {/* Persona Behavioral Insight */}
+          {learner.persona?.summary && (
+            <div className="px-6 py-4 bg-indigo-50/50 rounded-[20px] border border-indigo-100/50 flex items-start gap-3">
+              <Sparkles className="w-4 h-4 text-indigo-500 mt-0.5 shrink-0" />
+              <p className="text-[12px] font-medium text-indigo-900/70 leading-relaxed italic">
+                <span className="font-black text-indigo-600 uppercase text-[10px] mr-2">Learning Style:</span>
+                {learner.persona.summary}
+              </p>
+            </div>
+          )}
         </section>
 
-
-        {/* FRICTION SCORES */}
+        {/* Behavioral Risk Radar (Percentage Bars) */}
         <section className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h5 className="text-[11px] font-black uppercase tracking-widest text-slate-400">Diagnostic Score Breakdown</h5>
-            <div className="flex items-center gap-1">
-              <span className="text-[8px] font-black text-slate-300 uppercase underline decoration-dotted">Live Analysis</span>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 gap-6">
+          <h5 className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1">Behavioral Friction Analysis</h5>
+          <div className="grid grid-cols-2 gap-x-8 gap-y-5 px-1">
             {[
-              { label: 'No Interest', key: 'No Interest', color: 'bg-rose-500', signalMatch: 'Attention drift' },
-              { label: 'No Time', key: 'No Time', color: 'bg-amber-500', signalMatch: 'Idle time' },
-              { label: 'Not Engaging', key: 'Not Engaging', color: 'bg-amber-500', signalMatch: 'help-seeking' },
-              { label: 'No Understanding', key: 'No Understanding', color: 'bg-blue-600', signalMatch: 'quiz' },
+              { label: 'Apathy / Low Interest', key: 'No Interest', color: 'bg-rose-500', isInverse: true },
+              { label: 'Time Constraints / Busy', key: 'No Time', color: 'bg-amber-500', isInverse: true },
+              { label: 'Low Active Engagement', key: 'Not Engaging', color: 'bg-amber-500', isInverse: true },
+              { label: 'Conceptual Friction', key: 'No Understanding', color: 'bg-blue-600', isInverse: true },
             ].map((bar) => {
               const score = learner.analysis?.scores[bar.key as StruggleType] || 0;
-              const relatedSignals = (learner.analysis?.signals || []).filter(s => 
-                s.toLowerCase().includes(bar.signalMatch.toLowerCase())
-              );
-
               return (
-                <div key={bar.key} className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{bar.label}</span>
-                    <span className="text-[10px] font-black text-slate-800 tabular-nums">{score}%</span>
+                <div key={bar.key} className="space-y-2">
+                  <div className="flex items-center justify-between text-[9px] font-black uppercase">
+                    <span className="text-slate-500">{bar.label}</span>
+                    <span className={score > 70 ? 'text-rose-600' : 'text-slate-800'}>{score}% Risk</span>
                   </div>
                   <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-                    <motion.div 
-                      initial={{ width: 0 }}
-                      animate={{ width: `${score}%` }}
-                      className={`h-full ${bar.color} rounded-full`}
-                    />
+                    <motion.div initial={{ width: 0 }} animate={{ width: `${score}%` }} className={`h-full ${bar.color} rounded-full`} />
                   </div>
-                  {score > 0 && relatedSignals.length > 0 && (
-                    <div className="pl-2 border-l-2 border-slate-100 space-y-1">
-                      {relatedSignals.map((sig, sIdx) => (
-                        <p key={sIdx} className="text-[9px] font-bold text-slate-400 flex items-center gap-1.5">
-                          <span className="w-1 h-1 rounded-full bg-slate-200" />
-                          {sig}
-                        </p>
-                      ))}
-                    </div>
-                  )}
                 </div>
               );
             })}
           </div>
         </section>
+
+        {/* Timeline (The Active Path) */}
+        <section className="space-y-5">
+          <div className="flex items-center justify-between px-1">
+             <h5 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                <Clock className="w-4 h-4 text-slate-300" /> Active Session Path (Last 30 Events)
+             </h5>
+             {history.length > 0 && <span className="text-[9px] font-bold text-slate-300 uppercase">{history.length} signals found</span>}
+          </div>
+          
+          <div className="relative pl-6 space-y-6 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[2px] before:bg-slate-100">
+            {historyLoading ? (
+               <div className="space-y-6 animate-pulse">
+                  {[1,2,3,4].map(i => (
+                    <div key={i} className="flex gap-4">
+                       <div className="w-2.5 h-2.5 rounded-full bg-slate-100 mt-2 shrink-0" />
+                       <div className="flex-1 space-y-3">
+                          <div className="h-3.5 bg-slate-100 rounded-lg w-2/5" />
+                          <div className="h-2.5 bg-slate-50 rounded-lg w-3/4" />
+                       </div>
+                    </div>
+                  ))}
+               </div>
+            ) : collapsedHistory.length > 0 ? (
+              <div className="space-y-7">
+                {collapsedHistory.slice(0, 30).map((event, i) => {
+                  const { icon, label, isStruggle, subtext } = getPedagogicalInsight(event);
+                  const eventId = event.id || `evt-${i}-${event.timestamp}`;
+                  return (
+                    <motion.div key={eventId} initial={{ opacity: 0, x: -5 }} animate={{ opacity: 1, x: 0 }} className="relative">
+                      <div className={`absolute -left-[20px] top-1.5 w-3 h-3 rounded-full border-2 border-white z-10 ${isStruggle ? 'bg-rose-500 shadow-lg shadow-rose-200' : 'bg-slate-300'}`} />
+                      <div className="flex flex-col gap-1">
+                        <div className="flex items-center justify-between gap-4">
+                            <h6 className={`text-[13px] font-black tracking-tight leading-none ${isStruggle ? 'text-rose-600' : 'text-slate-800'}`}>
+                                {icon} {label}
+                                {event.count && event.count > 1 && <span className="ml-2 px-1.5 py-0.5 bg-slate-100 text-slate-500 rounded-md text-[9px]">x{event.count}</span>}
+                            </h6>
+                            <span className="text-[9px] font-black text-slate-300 uppercase tracking-tighter whitespace-nowrap">{formatRelativeTime(event.timestamp)}</span>
+                        </div>
+                        <p className="text-[11px] font-medium text-slate-400 leading-normal">{subtext || event.description}</p>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="py-20 text-center bg-slate-50/50 rounded-[32px] border-2 border-dashed border-slate-100">
+                 <div className="bg-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-300 shadow-sm">
+                    <Activity className="w-5 h-5" />
+                 </div>
+                 <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No activity history found in DB</p>
+                 <p className="text-[9px] font-bold text-slate-400 mt-1">Wait for learner telemetry to sync...</p>
+              </div>
+            )}
+          </div>
+        </section>
       </div>
 
-      {/* Action Footer (IMAGE PARITY) */}
-      <div className="p-8 bg-white border-t border-slate-50 absolute bottom-0 left-0 right-0 z-30">
+      {/* Primary Action */}
+      <div className="p-6 bg-white border-t border-slate-50 sticky bottom-0 z-30 shadow-[0_-15px_40px_rgba(0,0,0,0.04)]">
         <Button 
-          className="w-full bg-gradient-to-r from-[#006BFF] via-[#4F46E5] to-[#7C3AED] hover:opacity-90 rounded-[24px] font-black uppercase tracking-[0.2em] h-16 shadow-2xl shadow-blue-500/20 active:scale-[0.98] transition-all"
+          className="w-full bg-gradient-to-r from-[#006BFF] to-[#4F46E5] hover:opacity-95 rounded-2xl font-black uppercase tracking-widest h-14 text-[12px] shadow-xl shadow-blue-500/20 active:scale-95 transition-all"
           onClick={() => onReachOut({ email: learner.email, fullName: learner.fullName })}
         >
-          <Mail className="w-5 h-5 mr-3" /> Reach Out
+          <Mail className="w-5 h-5 mr-3" /> Execute Reach Out
         </Button>
       </div>
     </div>
