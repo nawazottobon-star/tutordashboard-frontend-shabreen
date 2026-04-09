@@ -12,6 +12,9 @@ export type DraftTopic = {
   pptUrl?: string | null;
   textContent?: string | null;
   isPreview?: boolean;
+  textContentSports?: string | null;
+  textContentCooking?: string | null;
+  textContentAdventure?: string | null;
 };
 
 export type DraftContentAsset = {
@@ -24,14 +27,14 @@ export type DraftContentAsset = {
   personaKey?: string | null;
 };
 
-type ContentLayoutBlock = {
+export type ContentLayoutBlock = {
   id?: string;
   type?: "text" | "image" | "video" | "ppt";
   contentKey?: string;
   data?: Record<string, unknown>;
 };
 
-type ContentLayoutPayload = {
+export type ContentLayoutPayload = {
   version?: string;
   blocks: ContentLayoutBlock[];
 };
@@ -45,6 +48,15 @@ export const getAssetTitleFromUrl = (url: string, fallback: string) => {
   return fallback;
 };
 
+export const parseMaterialSections = (block: ContentBlock): MaterialSection[] => {
+  if (!block.content) return [];
+  try {
+    const parsed = JSON.parse(block.content);
+    if (Array.isArray(parsed)) return parsed as MaterialSection[];
+  } catch {}
+  return [{ id: `legacy-${block.id}`, type: "text", value: block.content }];
+};
+
 const parseContentLayout = (rawTextContent: string | null | undefined): ContentLayoutPayload | null => {
   if (!rawTextContent) return null;
   try {
@@ -54,6 +66,110 @@ const parseContentLayout = (rawTextContent: string | null | undefined): ContentL
   } catch {
     return null;
   }
+};
+
+export const buildContentKey = (
+  moduleNo: number,
+  topicNumber: number,
+  type: string,
+  blockIndex: number,
+  sectionIndex: number
+) => `m${moduleNo}-t${topicNumber}-${type}-${blockIndex}-${sectionIndex}`;
+
+export const buildLayoutAndAssets = (
+  subModule: SubModule,
+  moduleNo: number,
+  topicNumber: number,
+  assets: Asset[]
+) => {
+  const blocks: ContentLayoutBlock[] = [];
+  const assetRows: DraftContentAsset[] = [];
+
+  subModule.content?.forEach((block, blockIndex) => {
+    if (block.type === "material") {
+      const sections = parseMaterialSections(block);
+      sections.forEach((section, sectionIndex) => {
+        if (section.type === "text") {
+          const markdown = section.value?.trim();
+          if (!markdown) return;
+          const contentKey = buildContentKey(moduleNo, topicNumber, "text", blockIndex, sectionIndex);
+          blocks.push({ id: section.id, type: "text", contentKey });
+          assetRows.push({
+            moduleNo,
+            topicNumber,
+            contentKey,
+            contentType: "text",
+            payload: { markdown },
+            personaKey: null,
+          });
+          return;
+        }
+
+        if (section.type === "image" && section.assetId) {
+          const asset = assets.find((item) => item.id === section.assetId);
+          if (!asset?.url) return;
+          const contentKey = buildContentKey(moduleNo, topicNumber, "image", blockIndex, sectionIndex);
+          blocks.push({ id: section.id, type: "image", contentKey });
+          assetRows.push({
+            moduleNo,
+            topicNumber,
+            contentKey,
+            contentType: "image",
+            payload: { url: asset.url, title: asset.title ?? "" },
+            personaKey: null,
+          });
+        }
+      });
+    }
+
+    if (block.type === "image" && block.assetId) {
+      const asset = assets.find((item) => item.id === block.assetId);
+      if (!asset?.url) return;
+      const contentKey = buildContentKey(moduleNo, topicNumber, "image", blockIndex, 0);
+      blocks.push({ id: block.id, type: "image", contentKey });
+      assetRows.push({
+        moduleNo,
+        topicNumber,
+        contentKey,
+        contentType: "image",
+        payload: { url: asset.url, title: asset.title ?? "" },
+        personaKey: null,
+      });
+    }
+
+    if (block.type === "video" && block.assetId) {
+      const asset = assets.find((item) => item.id === block.assetId);
+      if (!asset?.url) return;
+      const contentKey = buildContentKey(moduleNo, topicNumber, "video", blockIndex, 0);
+      blocks.push({ id: block.id, type: "video", contentKey });
+      assetRows.push({
+        moduleNo,
+        topicNumber,
+        contentKey,
+        contentType: "video",
+        payload: { url: asset.url, title: asset.title ?? "" },
+        personaKey: null,
+      });
+    }
+
+    if (block.type === "slides" && block.assetId) {
+      const asset = assets.find((item) => item.id === block.assetId);
+      if (!asset?.url) return;
+      const contentKey = buildContentKey(moduleNo, topicNumber, "ppt", blockIndex, 0);
+      blocks.push({ id: block.id, type: "ppt", contentKey });
+      assetRows.push({
+        moduleNo,
+        topicNumber,
+        contentKey,
+        contentType: "ppt",
+        payload: { url: asset.url, title: asset.title ?? "" },
+        personaKey: null,
+      });
+    }
+  });
+
+  const layout = blocks.length > 0 ? JSON.stringify({ version: "1.0", blocks }) : null;
+  return { layout, assets: assetRows };
 };
 
 export const buildModulesFromDraftTopics = (
@@ -122,7 +238,6 @@ export const buildModulesFromDraftTopics = (
 
     const contentBlocks: ContentBlock[] = [];
     const layout = parseContentLayout(draft.textContent ?? null);
-    const sections: MaterialSection[] = [];
 
     if (layout && draft.topicId) {
       layout.blocks.forEach((block, index) => {
@@ -130,86 +245,104 @@ export const buildModulesFromDraftTopics = (
         const asset = assetIndex.get(`${draft.topicId}:${block.contentKey}`);
         if (!asset) return;
 
-        if (block.type === "text") {
-          const payload = asset.payload || {};
-          const markdown =
-            typeof payload === "string"
-              ? payload
-              : (payload.markdown as string | undefined) ?? (payload.text as string | undefined);
-          if (!markdown) return;
-          sections.push({
+        // Determine if this block belongs inside a \"Lesson Notes\" (material) container
+        const isMaterialSection = block.type === "text" || (block.type === "image" && (block.id ?? "").startsWith("section-"));
+
+        if (isMaterialSection) {
+          const newSection: MaterialSection = {
             id: block.id ?? `section-${moduleNo}-${topicNumber}-${index}`,
             type: "text",
-            value: markdown,
-          });
-        }
+            value: "",
+          };
 
-        if (block.type === "video") {
-          const payload = asset.payload || {};
-          const url = typeof payload === "string" ? payload : (payload.url as string | undefined);
-          if (!url) return;
-          const assetId = ensureAsset("video", url, `Video ${index + 1}`);
-          if (!assetId) return;
-          contentBlocks.push({
-            id: block.id ?? `video-${moduleNo}-${topicNumber}-${index}`,
-            type: "video",
-            title: (payload as any).title || "Video Lesson",
-            assetId,
-          });
-        }
+          if (block.type === "text") {
+            const payload = asset.payload || {};
+            newSection.value =
+              typeof payload === "string"
+                ? payload
+                : (payload.markdown as string | undefined) ?? (payload.text as string | undefined) ?? "";
+            if (!newSection.value) return;
+          } else if (block.type === "image") {
+            const payload = asset.payload || {};
+            const url = typeof payload === "string" ? payload : (payload.url as string | undefined);
+            const assetId = url ? ensureAsset("image", url, `Image ${index + 1}`) : null;
+            if (!assetId) return;
+            newSection.type = "image";
+            newSection.assetId = assetId;
+          }
 
-        if (block.type === "ppt") {
-          const payload = asset.payload || {};
-          const url = typeof payload === "string" ? payload : (payload.url as string | undefined);
-          if (!url) return;
-          const assetId = ensureAsset("slides", url, `Slides ${index + 1}`);
-          if (!assetId) return;
-          contentBlocks.push({
-            id: block.id ?? `slides-${moduleNo}-${topicNumber}-${index}`,
-            type: "slides",
-            title: (payload as any).title || "Slide Deck",
-            assetId,
-          });
-        }
-
-        if (block.type === "image") {
-          const payload = asset.payload || {};
-          const url = typeof payload === "string" ? payload : (payload.url as string | undefined);
-          if (!url) return;
-          const assetId = ensureAsset("image", url, `Image ${index + 1}`);
-          if (!assetId) return;
-          
-          const maybeSectionId = block.id ?? `section-${moduleNo}-${topicNumber}-${index}`;
-          if (maybeSectionId.startsWith('section-')) {
-             sections.push({
-               id: maybeSectionId,
-               type: "image",
-               assetId,
-             });
+          // Group consecutive text/image sections into the same Material block
+          let lastBlock = contentBlocks[contentBlocks.length - 1];
+          if (lastBlock && lastBlock.type === "material") {
+            try {
+              const sections = JSON.parse(lastBlock.content || "[]");
+              sections.push(newSection);
+              lastBlock.content = JSON.stringify(sections);
+            } catch (e) {
+              console.error("Failed to parse material content during load", e);
+            }
           } else {
             contentBlocks.push({
-              id: block.id ?? `image-${moduleNo}-${topicNumber}-${index}`,
-              type: "image",
-              title: (payload as any).title || "Image Block",
-              assetId,
+              id: `material-${moduleNo}-${topicNumber}-${index}`,
+              type: "material",
+              title: "Lesson Notes",
+              content: JSON.stringify([newSection]),
             });
+          }
+        } else {
+          // Handle Standalone blocks (Video, Slides, Standalone Image)
+          if (block.type === "video") {
+            const payload = asset.payload || {};
+            const url = typeof payload === "string" ? payload : (payload.url as string | undefined);
+            const assetId = url ? ensureAsset("video", url, `Video ${index + 1}`) : null;
+            if (assetId) {
+              contentBlocks.push({
+                id: block.id ?? `video-${moduleNo}-${topicNumber}-${index}`,
+                type: "video",
+                title: (payload as any).title || "Video Lesson",
+                assetId,
+              });
+            }
+          } else if (block.type === "ppt") {
+            const payload = asset.payload || {};
+            const url = typeof payload === "string" ? payload : (payload.url as string | undefined);
+            const assetId = url ? ensureAsset("slides", url, `Slides ${index + 1}`) : null;
+            if (assetId) {
+              contentBlocks.push({
+                id: block.id ?? `slides-${moduleNo}-${topicNumber}-${index}`,
+                type: "slides",
+                title: (payload as any).title || "Slide Deck",
+                assetId,
+              });
+            }
+          } else if (block.type === "image") {
+            const payload = asset.payload || {};
+            const url = typeof payload === "string" ? payload : (payload.url as string | undefined);
+            const assetId = url ? ensureAsset("image", url, `Image ${index + 1}`) : null;
+            if (assetId) {
+              contentBlocks.push({
+                id: block.id ?? `image-${moduleNo}-${topicNumber}-${index}`,
+                type: "image",
+                title: (payload as any).title || "Image Block",
+                assetId,
+              });
+            }
           }
         }
       });
     } else if (draft.textContent) {
-      sections.push({
-        id: `section-${moduleNo}-${topicNumber}`,
-        type: "text",
-        value: draft.textContent,
-      });
-    }
-
-    if (sections.length > 0) {
+      // Legacy support for plain text content
       contentBlocks.push({
-        id: `material-${moduleNo}-${topicNumber}`,
+        id: `material-${moduleNo}-${topicNumber}-legacy`,
         type: "material",
         title: "Lesson Notes",
-        content: JSON.stringify(sections),
+        content: JSON.stringify([
+          {
+            id: `section-${moduleNo}-${topicNumber}-legacy`,
+            type: "text",
+            value: draft.textContent,
+          },
+        ]),
       });
     }
 

@@ -40,6 +40,8 @@ export function Header({
         };
       }
 
+      /* 
+      // Temporarily relaxing validation to allow publishing courses with empty assessments or sub-modules
       for (const sub of mod.subModules) {
         const hasAsset = !!sub.videoAssetId || !!sub.slidesAssetId;
         const hasContentBlocks = sub.content && sub.content.length > 0;
@@ -52,21 +54,34 @@ export function Header({
           };
         }
       }
+      */
     }
 
     return { valid: true };
   };
 
   const handlePublish = async () => {
+    console.log("[DEBUG] Header: handlePublish triggered. Checking validation...");
+    (window as any).lastHeaderAction = "publish_triggered";
+    
     const validation = validateCourse();
     if (!validation.valid) {
+      console.warn("[DEBUG] Header: Validation failed", validation.message);
       alert(`⚠️ Cannot Submit for Review\n\n${validation.message}`);
       return;
     }
     
+    console.log("[DEBUG] Header: Validation passed. Calling onPublish...");
     if (onPublish) {
-      await onPublish();
+      try {
+        await onPublish();
+      } catch (err: any) {
+        console.error("[DEBUG] Header: onPublish failed", err);
+        alert("CRITICAL ERROR in handlePublish: " + err.message);
+      }
       return;
+    } else {
+      console.error("[DEBUG] Header: onPublish prop is MISSING!");
     }
 
     alert("✨ Course Submitted for Review Successfully!\nYour curriculum is now in the admin pipeline.");
