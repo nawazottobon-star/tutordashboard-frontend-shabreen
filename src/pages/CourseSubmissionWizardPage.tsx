@@ -99,6 +99,7 @@ export default function CourseSubmissionWizardPage() {
   const [formData, setFormData] = useState({
     courseName: "",
     category: "Fullstack Development",
+    programType: "ondemand",
     learnerLevel: "Beginner",
     requiresApiKey: false,
     apiKeyEncrypted: "",
@@ -451,10 +452,10 @@ export default function CourseSubmissionWizardPage() {
                         return;
                       }
 
-                      // Populate form with draft data (for 'draft' or 'rejected')
                       setFormData({
                         courseName: sub.courseName,
                         category: sub.category,
+                        programType: sub.programType || "ondemand",
                         learnerLevel: sub.learnerLevel || "Beginner",
                         requiresApiKey: sub.requiresApiKey,
                         apiKeyEncrypted: sub.apiKeyEncrypted || "",
@@ -611,6 +612,23 @@ export default function CourseSubmissionWizardPage() {
                               </SelectTrigger>
                                <SelectContent className="rounded-xl border-slate-200">
                                 {CATEGORIES.map((c: string) => <SelectItem key={c} value={c} className="font-medium">{c}</SelectItem>)}
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          <div className="space-y-2">
+                            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Program Type</label>
+                            <Select 
+                              value={formData.programType}
+                              onValueChange={(val) => updateFormData("programType", val)}
+                            >
+                              <SelectTrigger className="h-12 bg-slate-50 border-slate-200 rounded-xl font-medium">
+                                <SelectValue placeholder="Select Format" />
+                              </SelectTrigger>
+                               <SelectContent className="rounded-xl border-slate-200">
+                                <SelectItem value="ondemand" className="font-medium">On-Demand (Self Paced)</SelectItem>
+                                <SelectItem value="cohort" className="font-medium">Cohort (Application Based)</SelectItem>
+                                <SelectItem value="workshop" className="font-medium">Workshop (Live Event)</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
