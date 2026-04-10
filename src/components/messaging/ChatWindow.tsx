@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
   MessageCircle, Users, Search, X, Trash2, Settings,
   UserPlus, Edit2, Reply, Smile, ChevronUp, ChevronDown, ArrowLeft,
-  Pin, PinOff, Copy, Forward, CheckSquare, Check
+  Pin, PinOff, Copy, Forward, CheckSquare, Check, FileText, File
 } from "lucide-react";
 import MessageRenderer from "./MessageRenderer";
 import UserAvatar from "./UserAvatar";
@@ -21,6 +21,12 @@ const formatDividerDate = (dateString: string) => {
     weekday: "long", month: "short", day: "numeric",
     ...(date.getFullYear() !== today.getFullYear() ? { year: "numeric" } : {}),
   });
+};
+
+const isImageFile = (fileName: string | undefined) => {
+  if (!fileName) return false;
+  const ext = fileName.split(".").pop()?.toLowerCase();
+  return ["jpg", "jpeg", "png", "gif", "webp", "svg"].includes(ext || "");
 };
 
 interface ChatWindowProps {
@@ -322,7 +328,7 @@ export default function ChatWindow({
                     </div>
                   )}
 
-                  <div className="msg-bubble-and-receipts">
+                  <div className={`msg-bubble-and-receipts ${msg.is_poll ? "poll-msg-container" : ""}`}>
                     {/* Reply Preview */}
                     {msg.replied_message_content && (
                       <div className="msg-reply-context" style={{
@@ -344,7 +350,7 @@ export default function ChatWindow({
                     )}
 
                     <div className="msg-wrapper-bubble-actions">
-                      <div className={`msg-message-bubble ${isSent ? "sent" : "received"}`}>
+                      <div className={`msg-message-bubble ${isSent ? "sent" : "received"} ${msg.is_poll ? "poll-msg" : ""}`}>
                         {/* Sender Name (Inside Bubble) */}
                         {isFirstInGroup && !isSent && (selectedConversation.type !== "dm") && (
                           <span className="msg-sender-name-inside">
@@ -368,12 +374,31 @@ export default function ChatWindow({
                         )}
 
                         {/* Attachments */}
-                        {msg.attachments && msg.attachments.length > 0 && (
+                        {!msg.is_deleted && msg.attachments && msg.attachments.length > 0 && (
                           <div className="msg-message-attachments">
                             {msg.attachments.map((att) => (
-                              <button key={att.id} className="msg-attachment-link" onClick={() => { setPreviewUrl(att.url); setPreviewFileName(att.file_name); setShowPreview(true); }}>
-                                📎 {att.file_name}
-                              </button>
+                              isImageFile(att.file_name) ? (
+                                <div key={att.id} className="msg-attachment-image-container">
+                                  <img
+                                    src={att.url}
+                                    alt={att.file_name}
+                                    className="msg-attachment-img"
+                                    onClick={(e) => { e.stopPropagation(); setPreviewUrl(att.url); setPreviewFileName(att.file_name); setShowPreview(true); }}
+                                  />
+                                </div>
+                              ) : (
+                                <button key={att.id} className="msg-attachment-card" onClick={() => { setPreviewUrl(att.url); setPreviewFileName(att.file_name); setShowPreview(true); }}>
+                                  {att.file_name.toLowerCase().endsWith(".pdf") ? (
+                                    <FileText size={18} color="#ef4444" />
+                                  ) : (
+                                    <File size={18} color="#64748b" />
+                                  )}
+                                  <div className="msg-attachment-info">
+                                    <div className="msg-attachment-name">{att.file_name}</div>
+                                    <div className="msg-attachment-type">{att.file_name.split('.').pop()?.toUpperCase() || 'FILE'}</div>
+                                  </div>
+                                </button>
+                              )
                             ))}
                           </div>
                         )}
