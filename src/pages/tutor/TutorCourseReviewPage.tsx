@@ -166,6 +166,9 @@ export default function TutorCourseReviewPage() {
           isOpen={isAuditLogOpen}
           onClose={() => setIsAuditLogOpen(false)}
           courseTitle={courseData.title}
+          modules={courseData.modules}
+          currentPersona="Tutor"
+          submissionId={submissionId!}
         />
       </div>
     </div>
