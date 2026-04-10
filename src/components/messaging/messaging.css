@@ -589,6 +589,31 @@
   color: #0f172a;
   align-self: flex-end;
   border-bottom-right-radius: 4px;
+  min-width: 100px;
+}
+
+.msg-message-bubble:has(.msg-attachment-card),
+.msg-message-bubble:has(.msg-attachment-image-container) {
+  min-width: 250px;
+}
+
+.msg-message-bubble.poll-msg {
+  max-width: 100%;
+  min-width: 300px;
+}
+
+.poll-msg-container {
+  max-width: 85% !important;
+}
+
+@media (max-width: 767px) {
+  .msg-message-bubble.poll-msg {
+    max-width: 100%;
+    min-width: unset;
+  }
+  .poll-msg-container {
+    max-width: 95% !important;
+  }
 }
 
 .msg-message-time {
@@ -601,22 +626,82 @@
 .msg-message-attachments {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: 6px;
+  gap: 8px;
+  margin-top: 8px;
+  margin-bottom: 4px;
 }
 
-.msg-attachment-link {
-  color: inherit;
-  text-decoration: underline;
-  font-size: 12px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  text-align: left;
-  padding: 0;
+.msg-attachment-card {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(8px);
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  text-align: left;
+  width: 100%;
+  min-width: 220px;
+  max-width: 320px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+}
+
+.msg-attachment-card:hover {
+  background: rgba(255, 255, 255, 0.8);
+  border-color: #006BFF44;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+}
+
+.msg-attachment-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.msg-attachment-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.msg-attachment-type {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.msg-attachment-image-container {
+  margin-top: 8px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  width: fit-content;
+  max-width: 100%;
+  background: #f8fafc;
+  line-height: 0;
+}
+
+.msg-attachment-img {
+  max-width: 100%;
+  max-height: 300px;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  display: block;
+}
+
+.msg-attachment-img:hover {
+  opacity: 0.9;
+  transform: scale(1.02);
 }
 
 /* ── Date Dividers ── */
@@ -909,65 +994,69 @@
 }
 
 /* ── Poll Styles ── */
+/* ── Poll Styles ── */
 .msg-poll-container {
-  min-width: 280px;
-  max-width: 100%;
-  padding: 4px 0;
+  width: 100%;
+  padding: 8px 0;
 }
 
 .msg-poll-question {
   font-weight: 700;
-  font-size: 15px;
+  font-size: 16px;
   color: #0f172a;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
   line-height: 1.4;
+  letter-spacing: -0.01em;
 }
 
 .msg-poll-info {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: 11px;
   font-weight: 600;
   color: #64748b;
   margin-bottom: 16px;
-  background: rgba(241, 245, 249, 0.5);
-  padding: 4px 10px;
-  border-radius: 6px;
+  background: #f1f5f9;
+  padding: 6px 12px;
+  border-radius: 20px;
   width: fit-content;
+  border: 1px solid #e2e8f0;
 }
 
 .msg-poll-options-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .msg-poll-option {
   position: relative;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1px solid #f1f5f9;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid #e2e8f0;
   background: white;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .msg-poll-option:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  border-color: #e2e8f0;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-color: #cbd5e1;
 }
 
 .msg-poll-option.voted {
   border-color: #006BFF;
+  box-shadow: 0 4px 12px rgba(0, 107, 255, 0.1);
   background: #f0f7ff;
 }
 
 .msg-poll-option-content {
   position: relative;
   z-index: 2;
-  padding: 12px 14px;
+  padding: 14px 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -976,12 +1065,12 @@
 .msg-poll-option-main {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .msg-poll-checkbox {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   border: 2px solid #cbd5e1;
   display: flex;
@@ -989,6 +1078,7 @@
   justify-content: center;
   transition: all 0.2s;
   background: white;
+  flex-shrink: 0;
 }
 
 .msg-poll-checkbox.checked {
@@ -998,37 +1088,39 @@
 }
 
 .msg-poll-option-text {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
 }
 
 .msg-poll-option-stats {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .msg-poll-option-percentage {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  color: #64748b;
-  min-width: 32px;
+  color: #475569;
+  min-width: 36px;
   text-align: right;
 }
 
 .msg-poll-option-count {
   font-size: 11px;
-  padding: 2px 6px;
+  padding: 2px 8px;
   background: #f1f5f9;
-  border-radius: 4px;
-  color: #475569;
+  border-radius: 6px;
+  color: #64748b;
   font-weight: 800;
+  border: 1px solid #e2e8f0;
 }
 
 .msg-poll-option.voted .msg-poll-option-count {
   background: #006BFF;
   color: white;
+  border-color: #006BFF;
 }
 
 .msg-poll-progress-bg {
@@ -1043,33 +1135,33 @@
 
 .msg-poll-progress-fill {
   height: 100%;
-  background: rgba(0, 107, 255, 0.08);
-  transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  background: linear-gradient(90deg, rgba(0, 107, 255, 0.05) 0%, rgba(0, 107, 255, 0.12) 100%);
+  transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .msg-poll-option.voted .msg-poll-progress-fill {
-  background: rgba(0, 107, 255, 0.12);
+  background: linear-gradient(90deg, rgba(0, 107, 255, 0.08) 0%, rgba(0, 107, 255, 0.18) 100%);
 }
 
 .msg-poll-view-votes {
-  margin-top: 14px;
-  font-size: 12px;
+  margin-top: 18px;
+  font-size: 13px;
   color: #006BFF;
   background: transparent;
   border: none;
   cursor: pointer;
   font-weight: 700;
-  padding: 4px;
+  padding: 6px 0;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   transition: all 0.2s;
   width: fit-content;
 }
 
 .msg-poll-view-votes:hover {
   opacity: 0.8;
-  text-decoration: underline;
+  gap: 8px;
 }
 
 /* ── Search Bar in Chat ── */

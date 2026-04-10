@@ -7,11 +7,12 @@ import "./messaging.css";
 import { useTutorDashboard } from "@/contexts/TutorDashboardContext";
 import { useMessaging } from "@/hooks/useMessaging";
 import { apiRequest } from "@/lib/queryClient";
+import { API_BASE_URL, buildApiUrl } from "@/lib/api";
 
 export default function MessagingModule() {
   const { session, selectedCohortId, headers } = useTutorDashboard();
   const CURRENT_USER_ID = session?.userId || "Guest";
-  
+
   const [activeCategory, setActiveCategory] = useState("team");
   const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null);
   const [mobileView, setMobileView] = useState<"list" | "chat">("list");
@@ -80,11 +81,27 @@ export default function MessagingModule() {
 
     let attachments: any[] = [];
     if (files && files.length > 0) {
-      attachments = files.map(f => ({
-        id: "mock-" + Date.now().toString() + Math.random().toString(),
-        file_name: f.name,
-        url: URL.createObjectURL(f)
-      }));
+      for (const file of files) {
+        const formData = new FormData();
+        formData.append("file", file);
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/messaging/upload`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${session?.accessToken}` },
+            body: formData,
+          });
+          const data = await res.json();
+          if (data.url) {
+            attachments.push({
+              id: "att-" + Date.now() + Math.random(),
+              file_name: file.name,
+              url: buildApiUrl(data.url)
+            });
+          }
+        } catch (err) {
+          console.error("Upload failed for file:", file.name, err);
+        }
+      }
     }
 
     sendMessage(content, { replyToId: replyingTo?.id, attachments: attachments.length > 0 ? attachments : undefined });

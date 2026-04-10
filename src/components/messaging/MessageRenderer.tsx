@@ -89,7 +89,7 @@ function PollContent({
             <div className="msg-poll-option-content">
               <div className="msg-poll-option-main">
                 <div className={`msg-poll-checkbox ${opt.isVoted ? "checked" : ""}`}>
-                  {opt.isVoted && <CheckCircle2 size={14} strokeWidth={3} />}
+                  {opt.isVoted && <CheckCircle2 size={14} strokeWidth={3.5} />}
                 </div>
                 <span className="msg-poll-option-text">{opt.text}</span>
               </div>
@@ -97,12 +97,6 @@ function PollContent({
                 <span className="msg-poll-option-percentage">{Math.round(opt.percentage)}%</span>
                 <span className="msg-poll-option-count">{opt.count}</span>
               </div>
-            </div>
-            <div className="msg-poll-progress-bg">
-              <div 
-                className="msg-poll-progress-fill" 
-                style={{ width: `${opt.percentage}%` }} 
-              />
             </div>
           </div>
         ))}

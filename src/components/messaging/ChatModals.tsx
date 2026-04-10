@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { X, Shield, UserMinus, UserPlus } from "lucide-react";
+import React, { useState } from "react";
+import { X, Shield, UserMinus, UserPlus, Download, Copy, Check } from "lucide-react";
 import UserAvatar from "./UserAvatar";
 import type { MsgUser, Message, PollVote, ReactionData } from "./types";
 
@@ -15,17 +15,160 @@ export function DocumentViewerModal({
   fileName: string;
   onClose: () => void;
 }) {
+  const [copied, setCopied] = useState(false);
+
+  const isImage = (f: string | undefined) => {
+    if (!f) return false;
+    const ext = f.split(".").pop()?.toLowerCase();
+    return ["jpg", "jpeg", "png", "gif", "webp", "svg"].includes(ext || "");
+  };
+
+  const isPdf = (f: string | undefined) => {
+    if (!f) return false;
+    return f.toLowerCase().endsWith(".pdf");
+  };
+
+  const handleDownload = async () => {
+    try {
+      const response = await fetch(url);
+      const blob = await response.blob();
+      const bUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = bUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(bUrl);
+    } catch (err) {
+      console.error("Download failed:", err);
+      window.open(url, "_blank");
+    }
+  };
+
+  const handleCopyImage = async () => {
+    try {
+      const res = await fetch(url);
+      const blob = await res.blob();
+
+      let finalBlob = blob;
+      if (blob.type !== 'image/png') {
+        finalBlob = await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx?.drawImage(img, 0, 0);
+            canvas.toBlob(b => b ? resolve(b) : reject('Canvas fail'), 'image/png');
+          };
+          img.onerror = () => reject('Img load fail');
+          img.src = URL.createObjectURL(blob);
+        });
+      }
+
+      if (typeof ClipboardItem !== 'undefined' && navigator.clipboard && navigator.clipboard.write) {
+        await navigator.clipboard.write([
+          new ClipboardItem({ [finalBlob.type]: finalBlob })
+        ]);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } else {
+        throw new Error('ClipboardItem not supported');
+      }
+    } catch (err) {
+      console.error("Failed to copy image data:", err);
+      navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
   return (
     <div className="msg-modal-overlay" onClick={onClose}>
-      <div className="msg-modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
-        <div className="msg-modal-header">
-          <h3>{fileName}</h3>
-          <button className="msg-modal-close" onClick={onClose}><X size={20} /></button>
+      <div className="msg-modal-content" onClick={(e) => e.stopPropagation()} style={{
+        maxWidth: isImage(fileName) ? "min(1400px, 95vw)" : 560,
+        maxHeight: "95vh",
+        display: "flex",
+        flexDirection: "column",
+        width: isImage(fileName) ? "fit-content" : "560px",
+        margin: "0 auto"
+      }}>
+        <div className="msg-modal-header" style={{ flexShrink: 0 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            <h3 style={{ margin: 0 }}>{fileName}</h3>
+            {isImage(fileName) && <span style={{ fontSize: 11, color: "#64748b" }}>Image Preview</span>}
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            {isImage(fileName) && (
+              <button
+                onClick={handleCopyImage}
+                style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "6px 12px", display: "flex", alignItems: "center", gap: 6, cursor: "pointer", fontSize: 12, fontWeight: 600, color: copied ? "#059669" : "#475569", transition: "all 0.2s" }}
+              >
+                {copied ? <Check size={14} /> : <Copy size={14} />}
+                {copied ? "Copied" : "Copy Image"}
+              </button>
+            )}
+            <button
+              onClick={handleDownload}
+              style={{ background: "#EBF3FF", border: "none", borderRadius: 6, padding: "6px 12px", display: "flex", alignItems: "center", gap: 6, cursor: "pointer", fontSize: 12, fontWeight: 700, color: "#006BFF", textDecoration: "none" }}
+            >
+              <Download size={14} /> Download
+            </button>
+            <button className="msg-modal-close" onClick={onClose}><X size={20} /></button>
+          </div>
         </div>
-        <div className="msg-modal-body">
-          <a href={url} target="_blank" rel="noreferrer" style={{ color: "#006BFF", fontWeight: 500 }}>
-            Open document: {url}
-          </a>
+        <div className="msg-modal-body" style={{
+          textAlign: "center",
+          padding: 0,
+          background: (isImage(fileName) || isPdf(fileName)) ? "#000" : "white",
+          overflow: "auto",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          minHeight: (isImage(fileName) || isPdf(fileName)) ? "82vh" : "200px"
+        }}>
+          {isImage(fileName) ? (
+            <div style={{ padding: 12, display: "flex", justifyContent: "center", alignItems: "center", width: "100%" }}>
+              <img
+                src={url}
+                alt={fileName}
+                style={{
+                  maxWidth: "100%",
+                  maxHeight: "82vh",
+                  objectFit: "contain",
+                  boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
+                  borderRadius: 4
+                }}
+              />
+            </div>
+          ) : isPdf(fileName) ? (
+            <iframe
+              src={`${url}#view=FitH`}
+              title={fileName}
+              style={{ width: "100%", height: "82vh", border: "none" }}
+            />
+          ) : (
+            <div style={{ padding: "40px 20px" }}>
+              <div
+                onClick={handleDownload}
+                style={{
+                  border: "2px dashed #006BFF33",
+                  borderRadius: 12,
+                  padding: "32px",
+                  cursor: "pointer",
+                  display: "inline-block",
+                  transition: "all 0.2s"
+                }}
+              >
+                <Download size={32} color="#006BFF" />
+                <div style={{ marginTop: 12, fontWeight: 700, color: "#006BFF" }}>Click here to download {fileName}</div>
+              </div>
+              <div style={{ marginTop: 16, fontSize: 13, color: "#94a3b8" }}>{url}</div>
+            </div>
+          )}
         </div>
       </div>
     </div>
