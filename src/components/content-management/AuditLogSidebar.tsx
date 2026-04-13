@@ -36,22 +36,28 @@ import { API_BASE_URL } from "@/lib/api";
 
 // Types derived from the user's requirement
 interface Task {
-  id: number;
+  id: number | string;
   text: string;
   location?: string;
   completed: boolean;
   verified: boolean;
+  deleted?: boolean;
   rejectionReason?: string;
 }
 
 interface Message {
   id: string;
-  sender: "Tutor" | "Admin";
+  senderRole: "Tutor" | "Admin";
+  sender?: {
+    fullName: string;
+    role: string;
+  };
   text: string;
   type: "standard" | "request_edit";
   tasks?: Task[];
-  timestamp: string;
+  createdAt: string;
 }
+
 
 interface AuditLogSidebarProps {
   isOpen: boolean;
@@ -71,9 +77,14 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({
   currentPersona,
   submissionId 
 }) => {
-
+  const messagesEndRef = React.useRef<HTMLDivElement>(null);
+  const containerRef = React.useRef<HTMLDivElement>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [isAtBottom, setIsAtBottom] = useState(true);
+  const [showNewMessagesBadge, setShowNewMessagesBadge] = useState(false);
+  const [deletingTaskId, setDeletingTaskId] = useState<string | number | null>(null);
 
   // Fetch history on mount
   React.useEffect(() => {
@@ -87,7 +98,7 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({
     if (!isOpen || !submissionId) return;
 
     const headers = getAuthHeaders();
-    const token = headers.Authorization?.split(" ")[1];
+    const token = headers.get("Authorization")?.split(" ")[1];
     
     if (!token) return;
 
@@ -112,6 +123,34 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({
     };
   }, [isOpen, submissionId]);
 
+  // Auto-scroll to bottom only when appropriate
+  React.useEffect(() => {
+    if (messages.length === 0) return;
+    
+    const lastMessage = messages[messages.length - 1];
+    const sentByMe = lastMessage.senderRole === currentPersona;
+    
+    if (sentByMe || isAtBottom) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      setShowNewMessagesBadge(false);
+    } else {
+      setShowNewMessagesBadge(true);
+    }
+  }, [messages, currentPersona]);
+
+  const handleScroll = () => {
+    if (!containerRef.current) return;
+    
+    const { scrollTop, scrollHeight, clientHeight } = containerRef.current;
+    // Check if we are within 100px of the bottom
+    const atBottom = scrollHeight - scrollTop - clientHeight < 100;
+    
+    setIsAtBottom(atBottom);
+    if (atBottom) {
+      setShowNewMessagesBadge(false);
+    }
+  };
+
   const loadHistory = async () => {
 
     try {
@@ -133,8 +172,8 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({
   const [tasksToSubmit, setTasksToSubmit] = useState<{ text: string; location: string }[]>([]);
   const [currentTaskInput, setCurrentTaskInput] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("");
-  const [rejectionReasons, setRejectionReasons] = useState<Record<number, string>>({});
-  const [rejectingTaskId, setRejectingTaskId] = useState<number | null>(null);
+  const [rejectionReasons, setRejectionReasons] = useState<Record<string | number, string>>({});
+  const [rejectingTaskId, setRejectingTaskId] = useState<string | number | null>(null);
   const [currentRejectionText, setCurrentRejectionText] = useState("");
 
   // Flatten modules → topics into a selectable list
@@ -152,7 +191,7 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({
   }, [modules]);
 
   // 2. Logic: Task Completion (Admin Action)
-  const toggleTaskCompletion = async (msgId: string, taskId: number) => {
+  const toggleTaskCompletion = async (msgId: string, taskId: string | number) => {
     try {
       const msg = messages.find(m => m.id === msgId);
       const task = msg?.tasks?.find(t => t.id === taskId);
@@ -182,7 +221,7 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({
   };
 
   // 3. Logic: Task Verification (Tutor Action)
-  const handleTaskVerification = async (msgId: string, taskId: number, approve: boolean, reason?: string) => {
+  const handleTaskVerification = async (msgId: string, taskId: string | number, approve: boolean, reason?: string) => {
     try {
        // Optimistic update
        setMessages(prev => prev.map(msg => {
@@ -230,22 +269,39 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({
   };
 
 
-  const deleteTask = (msgId: string, taskId: number) => {
-    setMessages(prev => prev.map(msg => {
-      if (msg.id !== msgId || !msg.tasks) return msg;
-      return {
-        ...msg,
-        tasks: msg.tasks.filter(task => task.id !== taskId)
-      };
-    }));
+  const deleteTask = async (msgId: string, taskId: string | number) => {
+    try {
+      // 1. Optimistic update
+      setMessages(prev => prev.map(msg => {
+        if (msg.id !== msgId || !msg.tasks) return msg;
+        return {
+          ...msg,
+          tasks: msg.tasks.map(task => 
+            String(task.id) === String(taskId) ? { ...task, deleted: true } : task
+          )
+        };
+      }));
+
+      // 2. Persist to server
+      await apiRequest("DELETE", `/api/audit-log/${submissionId}/message/${msgId}/task/${taskId}`, undefined, {
+        headers: getAuthHeaders()
+      });
+      
+      setDeletingTaskId(null);
+      loadHistory();
+    } catch (error) {
+      console.error("Failed to delete task:", error);
+      alert("Failed to delete task. It may have already been deleted or there is a connection issue.");
+      loadHistory(); // Revert on failure
+    }
   };
 
-  const handleRejectionTrigger = (taskId: number) => {
+  const handleRejectionTrigger = (taskId: string | number) => {
     setRejectingTaskId(taskId);
     setCurrentRejectionText("");
   };
 
-  const confirmRejection = (msgId: string, taskId: number) => {
+  const confirmRejection = (msgId: string, taskId: string | number) => {
     if (!currentRejectionText.trim()) return;
     const reason = currentRejectionText.trim();
     setRejectionReasons(prev => ({ ...prev, [taskId]: reason }));
@@ -254,9 +310,9 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({
 
   const handleAddTask = () => {
     if (!currentTaskInput.trim()) return;
-    setTasksToSubmit([...tasksToSubmit, { text: currentTaskInput.trim(), location: selectedLocation }]);
+    setTasksToSubmit(prev => [...prev, { text: currentTaskInput.trim(), location: selectedLocation }]);
     setCurrentTaskInput("");
-    setSelectedLocation("");
+    // We don't reset location because user might want to add multiple tasks for the same टॉपिक
   };
 
   const removeTaskFromBuffer = (index: number) => {
@@ -264,14 +320,15 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({
   };
 
   const handleSendMessage = async () => {
-    if (!newMessage.trim() && tasksToSubmit.length === 0) return;
+    if ((!newMessage.trim() && tasksToSubmit.length === 0) || isSending) return;
     
     try {
+      setIsSending(true);
       const payload = {
         text: newMessage,
         type: (tasksToSubmit.length > 0 && currentPersona === "Tutor") ? "request_edit" : "standard",
         tasks: (tasksToSubmit.length > 0 && currentPersona === "Tutor") ? tasksToSubmit.map((t, i) => ({
-          id: Date.now() + i,
+          id: `${Date.now()}-${i}`,
           text: t.text,
           location: t.location || undefined,
           completed: false,
@@ -287,8 +344,11 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({
       setTasksToSubmit([]);
       setIsTaskMode(false);
       loadHistory();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to send message:", error);
+      alert(error.message || "Failed to send message. Please check your connection.");
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -313,18 +373,28 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({
 
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar bg-[radial-gradient(#1e3a4710_1px,transparent_1px)] [background-size:20px_20px]">
+        <div 
+          ref={containerRef}
+          onScroll={handleScroll}
+          className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar bg-[radial-gradient(#1e3a4710_1px,transparent_1px)] [background-size:20px_20px] relative"
+        >
           <AnimatePresence initial={false}>
-            {messages.map((msg) => (
-              <motion.div 
-                key={msg.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className={cn(
-                  "flex flex-col gap-2 max-w-[90%]",
-                  msg.senderRole === currentPersona ? "ml-auto items-end" : "mr-auto items-start"
-                )}
-              >
+            {messages.map((msg) => {
+              // Hide empty messages (no text and no tasks)
+              const visibleTasks = (msg.tasks || []).filter(t => !t.deleted);
+              const hasTasks = visibleTasks.length > 0;
+              if (!msg.text && !hasTasks) return null;
+
+              return (
+                <motion.div 
+                  key={msg.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={cn(
+                    "flex flex-col gap-2 max-w-[90%]",
+                    msg.senderRole === currentPersona ? "ml-auto items-end" : "mr-auto items-start"
+                  )}
+                >
                 <div className={cn(
                   "flex items-center gap-2 px-1",
                   msg.senderRole === currentPersona ? "flex-row-reverse" : "flex-row"
@@ -348,9 +418,9 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({
 
                   {msg.text && <p className="font-bold mb-1">{msg.text}</p>}
                   
-                  {msg.type === "request_edit" && msg.tasks && (
+                  {msg.type === "request_edit" && msg.tasks && visibleTasks.length > 0 && (
                     <div className="mt-4 space-y-3">
-                      {msg.tasks.map((task) => (
+                      {visibleTasks.map((task) => (
                         <div 
                           key={task.id}
                           className={cn(
@@ -362,13 +432,13 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({
                         >
                           <div className="flex items-start gap-3">
                              <button
-                               onClick={() => (currentPersona === "Admin") && toggleTaskCompletion(msg.id, task.id)}
+                               onClick={() => (currentPersona === "Admin" && !task.verified) && toggleTaskCompletion(msg.id, task.id)}
                                className={cn(
                                  "mt-0.5 w-5 h-5 rounded-lg border-2 flex items-center justify-center transition-all shrink-0",
                                  task.completed 
                                    ? "bg-emerald-500 border-emerald-500 text-white" 
                                    : "bg-transparent border-white/20 hover:border-emerald-500",
-                                 currentPersona !== "Admin" && "cursor-default pointer-events-none opacity-60"
+                                 (currentPersona !== "Admin" || task.verified) && "cursor-default opacity-60 pointer-events-none"
                                )}
                              >
                                {task.completed && <CheckCircle2 size={12} strokeWidth={3} />}
@@ -426,13 +496,45 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({
                                    )}
 
                                    {currentPersona === "Tutor" && (
-                                     <button 
-                                       onClick={() => deleteTask(msg.id, task.id)}
-                                       className="ml-auto p-1 rounded-md hover:bg-rose-500/10 text-white/20 hover:text-rose-500 transition-all opacity-0 group-hover/task:opacity-100"
-                                       title="Delete Task"
-                                     >
-                                        <Trash2 size={14} />
-                                     </button>
+                                     <div className="flex items-center gap-1 ml-auto">
+                                       <AnimatePresence mode="wait">
+                                         {deletingTaskId === task.id ? (
+                                           <motion.div 
+                                             key="confirm"
+                                             initial={{ opacity: 0, scale: 0.95 }}
+                                             animate={{ opacity: 1, scale: 1 }}
+                                             exit={{ opacity: 0, scale: 0.95 }}
+                                             className="flex items-center gap-2 bg-rose-500 rounded-lg px-2 py-1"
+                                           >
+                                              <span className="text-[8px] font-black text-white uppercase">Sure?</span>
+                                              <button 
+                                                onClick={() => deleteTask(msg.id, task.id)}
+                                                className="text-[9px] font-black text-white hover:underline uppercase"
+                                              >
+                                                Yes
+                                              </button>
+                                              <button 
+                                                onClick={() => setDeletingTaskId(null)}
+                                                className="text-[9px] font-black text-white/60 hover:text-white uppercase"
+                                              >
+                                                No
+                                              </button>
+                                           </motion.div>
+                                         ) : (
+                                           <motion.button 
+                                             key="delete"
+                                             initial={{ opacity: 0 }}
+                                             animate={{ opacity: 1 }}
+                                             exit={{ opacity: 0 }}
+                                             onClick={() => setDeletingTaskId(task.id)}
+                                             className="p-1 rounded-md hover:bg-rose-500/20 text-white/20 hover:text-rose-500 transition-all opacity-0 group-hover/task:opacity-100"
+                                             title="Delete Task"
+                                           >
+                                              <Trash2 size={14} />
+                                           </motion.button>
+                                         )}
+                                       </AnimatePresence>
+                                     </div>
                                    )}
                                 </div>
 
@@ -493,11 +595,32 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({
                   )}
                 </div>
               </motion.div>
-            ))}
+              );
+            })}
           </AnimatePresence>
+          <div ref={messagesEndRef} />
         </div>
 
-        <div className="p-6 bg-white border-t border-[#1E3A47]/10 flex flex-col gap-4">
+        <div className="p-6 bg-white border-t border-[#1E3A47]/10 flex flex-col gap-4 relative">
+          {/* New Message Indicator */}
+          <AnimatePresence>
+            {showNewMessagesBadge && (
+              <motion.button
+                initial={{ opacity: 0, y: 10, x: "-50%" }}
+                animate={{ opacity: 1, y: 0, x: "-50%" }}
+                exit={{ opacity: 0, y: 10, x: "-50%" }}
+                onClick={() => {
+                  messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+                  setShowNewMessagesBadge(false);
+                }}
+                className="absolute -top-12 left-1/2 -translate-x-1/2 flex items-center gap-2 px-4 py-2 bg-[#B24531] text-white text-[10px] font-black uppercase tracking-widest rounded-full shadow-lg hover:bg-[#1E3A47] transition-all z-50 whitespace-nowrap"
+              >
+                <ChevronRight className="rotate-90" size={12} />
+                New Messages Below
+              </motion.button>
+            )}
+          </AnimatePresence>
+
            <div className="flex border-b border-[#1E3A47]/5">
             <button 
               onClick={() => setIsTaskMode(false)}
@@ -603,10 +726,14 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({
                 }}
               />
               <button 
+                disabled={isSending}
                 onClick={handleSendMessage}
-                className="absolute bottom-4 right-4 p-2.5 rounded-2xl bg-[#1E3A47] text-white hover:bg-[#B24531] transition-all shadow-lg"
+                className={cn(
+                  "absolute bottom-4 right-4 p-2.5 rounded-2xl transition-all shadow-lg",
+                  isSending ? "bg-[#1E3A47]/40 cursor-not-allowed" : "bg-[#1E3A47] text-white hover:bg-[#B24531]"
+                )}
               >
-                <Send size={18} />
+                <Send size={18} className={isSending ? "animate-pulse" : ""} />
               </button>
             </div>
           </div>
