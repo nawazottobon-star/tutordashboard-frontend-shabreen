@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import type { Module } from './types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   CheckCircle2, 
@@ -11,7 +12,8 @@ import {
   AlertCircle,
   ChevronRight,
   CornerDownRight,
-  Trash2
+  Trash2,
+  MapPin
 } from 'lucide-react';
 import { 
   Sheet, 
@@ -24,11 +26,19 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { apiRequest } from "@/lib/queryClient";
+import { getAuthHeaders } from "@/utils/session";
+import { useQuery } from "@tanstack/react-query";
+import { io, type Socket } from "socket.io-client";
+import { API_BASE_URL } from "@/lib/api";
+
+
 
 // Types derived from the user's requirement
 interface Task {
   id: number;
   text: string;
+  location?: string;
   completed: boolean;
   verified: boolean;
   rejectionReason?: string;
@@ -47,74 +57,178 @@ interface AuditLogSidebarProps {
   isOpen: boolean;
   onClose: () => void;
   courseTitle: string;
+  modules?: Module[];
+  currentPersona: "Tutor" | "Admin";
+  submissionId: string;
 }
 
-export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({ isOpen, onClose, courseTitle }) => {
-  const [currentPersona, setCurrentPersona] = useState<"Tutor" | "Admin">("Tutor");
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: "msg_1",
-      sender: "Tutor",
-      text: "Drafting the initial audit tasks for this course:",
-      type: "request_edit",
-      tasks: [
-        { id: 101, text: "Update thumbnail for Module 2", completed: true, verified: true },
-        { id: 102, text: "Fix typo in Lesson 4 description", completed: false, verified: false },
-        { id: 103, text: "HLS video segment #4 is lagging", completed: false, verified: false }
-      ],
-      timestamp: "2026-03-31T10:00:00Z"
+
+export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({ 
+  isOpen, 
+  onClose, 
+  courseTitle, 
+  modules = [], 
+  currentPersona,
+  submissionId 
+}) => {
+
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+
+  // Fetch history on mount
+  React.useEffect(() => {
+    if (isOpen && submissionId) {
+      loadHistory();
     }
-  ]);
+  }, [isOpen, submissionId]);
+
+  // Real-time WebSocket integration
+  React.useEffect(() => {
+    if (!isOpen || !submissionId) return;
+
+    const headers = getAuthHeaders();
+    const token = headers.Authorization?.split(" ")[1];
+    
+    if (!token) return;
+
+    const socket: Socket = io(API_BASE_URL, {
+      auth: { token },
+    });
+
+    socket.on("connect", () => {
+      console.log(`[AuditLog] Connected. Joining room: audit:${submissionId}`);
+      socket.emit("join_audit", submissionId);
+    });
+
+    socket.on("audit_update", () => {
+      console.log(`[AuditLog] Received update signal for ${submissionId}. Refreshing...`);
+      loadHistory();
+    });
+
+    return () => {
+      console.log(`[AuditLog] Leaving room: audit:${submissionId}`);
+      socket.emit("leave_audit", submissionId);
+      socket.disconnect();
+    };
+  }, [isOpen, submissionId]);
+
+  const loadHistory = async () => {
+
+    try {
+      setIsLoadingHistory(true);
+      const res = await apiRequest("GET", `/api/audit-log/${submissionId}`, undefined, {
+        headers: getAuthHeaders()
+      });
+      const data = await res.json();
+      setMessages(data.history || []);
+    } catch (error) {
+      console.error("Failed to load audit history:", error);
+    } finally {
+      setIsLoadingHistory(false);
+    }
+  };
 
   const [newMessage, setNewMessage] = useState("");
   const [isTaskMode, setIsTaskMode] = useState(false);
-  const [tasksToSubmit, setTasksToSubmit] = useState<string[]>([]);
+  const [tasksToSubmit, setTasksToSubmit] = useState<{ text: string; location: string }[]>([]);
   const [currentTaskInput, setCurrentTaskInput] = useState("");
+  const [selectedLocation, setSelectedLocation] = useState("");
   const [rejectionReasons, setRejectionReasons] = useState<Record<number, string>>({});
+  const [rejectingTaskId, setRejectingTaskId] = useState<number | null>(null);
+  const [currentRejectionText, setCurrentRejectionText] = useState("");
+
+  // Flatten modules → topics into a selectable list
+  const locationOptions = useMemo(() => {
+    const options: { value: string; label: string; indent: boolean }[] = [];
+    modules.forEach((mod, modIdx) => {
+      const modLabel = `Module ${modIdx + 1}: ${mod.title}`;
+      options.push({ value: modLabel, label: modLabel, indent: false });
+      mod.subModules.forEach((sub, subIdx) => {
+        const subLabel = `${modLabel} > ${sub.title}`;
+        options.push({ value: subLabel, label: `Topic ${subIdx + 1}: ${sub.title}`, indent: true });
+      });
+    });
+    return options;
+  }, [modules]);
 
   // 2. Logic: Task Completion (Admin Action)
-  const toggleTaskCompletion = (msgId: string, taskId: number) => {
-    setMessages(prev => prev.map(msg => {
-      if (msg.id !== msgId || !msg.tasks) return msg;
-      return {
-        ...msg,
-        tasks: msg.tasks.map(task => {
-          if (task.id !== taskId) return task;
-          return { ...task, completed: !task.completed, verified: false };
-        })
-      };
-    }));
+  const toggleTaskCompletion = async (msgId: string, taskId: number) => {
+    try {
+      const msg = messages.find(m => m.id === msgId);
+      const task = msg?.tasks?.find(t => t.id === taskId);
+      if (!task) return;
+
+      const newCompletedState = !task.completed;
+
+      // Optimistic update
+      setMessages(prev => prev.map(m => {
+        if (m.id !== msgId || !m.tasks) return m;
+        return {
+          ...m,
+          tasks: m.tasks.map(t => t.id === taskId ? { ...t, completed: newCompletedState, verified: false } : t)
+        };
+      }));
+
+      await apiRequest("PATCH", `/api/audit-log/message/${msgId}/task/${taskId}`, 
+        { completed: newCompletedState, verified: false },
+        { headers: getAuthHeaders() }
+      );
+      
+      loadHistory();
+    } catch (error) {
+       console.error("Failed to update task completion:", error);
+       loadHistory(); // Rollback on error
+    }
   };
 
   // 3. Logic: Task Verification (Tutor Action)
-  const handleTaskVerification = (msgId: string, taskId: number, approve: boolean) => {
-    setMessages(prev => prev.map(msg => {
-      if (msg.id !== msgId || !msg.tasks) return msg;
-      return {
-        ...msg,
-        tasks: msg.tasks.map(task => {
-          if (task.id !== taskId) return task;
-          if (approve) {
-            return { ...task, verified: true, rejectionReason: undefined };
-          } else {
-            return { 
-              ...task, 
-              completed: false, 
-              verified: false, 
-              rejectionReason: rejectionReasons[taskId] || "No reason provided" 
-            };
-          }
-        })
-      };
-    }));
-    if (!approve) {
-      setRejectionReasons(prev => {
-        const next = { ...prev };
-        delete next[taskId];
-        return next;
-      });
+  const handleTaskVerification = async (msgId: string, taskId: number, approve: boolean, reason?: string) => {
+    try {
+       // Optimistic update
+       setMessages(prev => prev.map(msg => {
+         if (msg.id !== msgId || !msg.tasks) return msg;
+         return {
+           ...msg,
+           tasks: msg.tasks.map(task => {
+             if (task.id === taskId) {
+               return { 
+                 ...task, 
+                 completed: approve, 
+                 verified: approve, 
+                 rejectionReason: approve ? undefined : (reason || "No reason provided") 
+               };
+             }
+             return task;
+           })
+         };
+       }));
+
+       await apiRequest("PATCH", `/api/audit-log/message/${msgId}/task/${taskId}`, 
+         { 
+           verified: approve, 
+           completed: approve,
+           rejectionReason: approve ? null : (reason || "No reason provided") 
+         },
+         { headers: getAuthHeaders() }
+       );
+
+       if (!approve) {
+         setRejectingTaskId(null);
+         setCurrentRejectionText("");
+         setRejectionReasons(prev => {
+           const next = { ...prev };
+           delete next[taskId];
+           return next;
+         });
+       }
+       
+       loadHistory();
+    } catch (error) {
+       console.error("Failed to verify task:", error);
+       loadHistory();
     }
   };
+
 
   const deleteTask = (msgId: string, taskId: number) => {
     setMessages(prev => prev.map(msg => {
@@ -126,39 +240,58 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({ isOpen, onClos
     }));
   };
 
+  const handleRejectionTrigger = (taskId: number) => {
+    setRejectingTaskId(taskId);
+    setCurrentRejectionText("");
+  };
+
+  const confirmRejection = (msgId: string, taskId: number) => {
+    if (!currentRejectionText.trim()) return;
+    const reason = currentRejectionText.trim();
+    setRejectionReasons(prev => ({ ...prev, [taskId]: reason }));
+    handleTaskVerification(msgId, taskId, false, reason);
+  };
+
   const handleAddTask = () => {
     if (!currentTaskInput.trim()) return;
-    setTasksToSubmit([...tasksToSubmit, currentTaskInput.trim()]);
+    setTasksToSubmit([...tasksToSubmit, { text: currentTaskInput.trim(), location: selectedLocation }]);
     setCurrentTaskInput("");
+    setSelectedLocation("");
   };
 
   const removeTaskFromBuffer = (index: number) => {
     setTasksToSubmit(tasksToSubmit.filter((_, i) => i !== index));
   };
 
-  const handleSendMessage = () => {
+  const handleSendMessage = async () => {
     if (!newMessage.trim() && tasksToSubmit.length === 0) return;
     
-    const msg: Message = {
-      id: `msg_${Date.now()}`,
-      sender: currentPersona, 
-      text: newMessage,
-      type: (tasksToSubmit.length > 0 && currentPersona === "Tutor") ? "request_edit" : "standard",
-      tasks: (tasksToSubmit.length > 0 && currentPersona === "Tutor") ? tasksToSubmit.map((t, i) => ({
-        id: Date.now() + i,
-        text: t,
-        completed: false,
-        verified: false
-      })) : undefined,
-      timestamp: new Date().toISOString()
-    };
-    
-    // Auto-reply simulation for Admin if persona switching is fast
-    setMessages(prev => [...prev, msg]);
-    setNewMessage("");
-    setTasksToSubmit([]);
-    setIsTaskMode(false);
+    try {
+      const payload = {
+        text: newMessage,
+        type: (tasksToSubmit.length > 0 && currentPersona === "Tutor") ? "request_edit" : "standard",
+        tasks: (tasksToSubmit.length > 0 && currentPersona === "Tutor") ? tasksToSubmit.map((t, i) => ({
+          id: Date.now() + i,
+          text: t.text,
+          location: t.location || undefined,
+          completed: false,
+          verified: false
+        })) : undefined
+      };
+
+      await apiRequest("POST", `/api/audit-log/${submissionId}`, payload, {
+        headers: getAuthHeaders()
+      });
+      
+      setNewMessage("");
+      setTasksToSubmit([]);
+      setIsTaskMode(false);
+      loadHistory();
+    } catch (error) {
+      console.error("Failed to send message:", error);
+    }
   };
+
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
@@ -170,8 +303,6 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({ isOpen, onClos
                   <Badge variant="outline" className="bg-[#B24531]/5 text-[#B24531] border-[#B24531]/20 font-black uppercase text-[9px] tracking-widest px-2 py-0.5">
                     Audit Log & Discussion
                   </Badge>
-                  <div className="w-1 h-1 rounded-full bg-[#1E3A47]/20" />
-                  <span className="text-[10px] font-bold text-[#1E3A47]/40 uppercase tracking-widest">Persona: {currentPersona}</span>
                </div>
                <SheetTitle className="text-xl font-black text-[#1E3A47] leading-tight">
                  Collaboration: <span className="italic opacity-60 underline decoration-[#B24531]/30">{courseTitle}</span>
@@ -179,29 +310,7 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({ isOpen, onClos
             </SheetHeader>
           </div>
 
-          {/* Persona Switcher UI */}
-          <div className="px-6 pb-4">
-             <div className="bg-[#F3F4F6] p-1 rounded-xl flex gap-1 border border-[#1E3A47]/5">
-                <button 
-                  onClick={() => setCurrentPersona("Tutor")}
-                  className={cn(
-                    "flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all duration-300",
-                    currentPersona === "Tutor" ? "bg-[#B24531] text-white shadow-md scale-[1.02]" : "text-[#1E3A47]/40 hover:text-[#1E3A47] hover:bg-white/50"
-                  )}
-                >
-                   <User size={12} strokeWidth={3} /> Tutor Role
-                </button>
-                <button 
-                  onClick={() => setCurrentPersona("Admin")}
-                  className={cn(
-                    "flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all duration-300",
-                    currentPersona === "Admin" ? "bg-[#1E3A47] text-white shadow-md scale-[1.02]" : "text-[#1E3A47]/40 hover:text-[#1E3A47] hover:bg-white/50"
-                  )}
-                >
-                   <ShieldCheck size={12} strokeWidth={3} /> Admin Role
-                </button>
-             </div>
-          </div>
+
         </div>
 
         <div className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar bg-[radial-gradient(#1e3a4710_1px,transparent_1px)] [background-size:20px_20px]">
@@ -213,27 +322,30 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({ isOpen, onClos
                 animate={{ opacity: 1, y: 0 }}
                 className={cn(
                   "flex flex-col gap-2 max-w-[90%]",
-                  msg.sender === "Admin" ? "mr-auto items-start" : "ml-auto items-end"
+                  msg.senderRole === currentPersona ? "ml-auto items-end" : "mr-auto items-start"
                 )}
               >
-                <div className="flex items-center gap-2 px-1">
+                <div className={cn(
+                  "flex items-center gap-2 px-1",
+                  msg.senderRole === currentPersona ? "flex-row-reverse" : "flex-row"
+                )}>
                    <div className={cn(
                      "w-5 h-5 rounded-md flex items-center justify-center",
-                     msg.sender === "Admin" ? "bg-[#1E3A47] text-white" : "bg-[#B24531] text-white"
+                     msg.senderRole === "Admin" ? "bg-[#1E3A47] text-white" : "bg-[#B24531] text-white"
                    )}>
-                      {msg.sender === "Admin" ? <ShieldCheck size={12} /> : <User size={12} />}
+                      {msg.senderRole === "Admin" ? <ShieldCheck size={12} /> : <User size={12} />}
                    </div>
                    <span className="text-[10px] font-black uppercase tracking-widest text-[#1E3A47]/40">
-                     {msg.sender} · {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                     {msg.sender?.fullName || msg.senderRole} · {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                    </span>
                 </div>
 
                 <div className={cn(
                   "p-4 rounded-3xl shadow-sm border text-sm leading-relaxed",
-                  msg.sender === "Admin" 
-                    ? "bg-[#1E3A47] text-white border-[#1E3A47]/10 rounded-tl-none" 
-                    : "bg-[#B24531] text-white border-[#B24531]/10 rounded-tr-none shadow-[#B24531]/10"
+                  msg.senderRole === "Admin" ? "bg-[#1E3A47] text-white border-[#1E3A47]/10" : "bg-[#B24531] text-white border-[#B24531]/10 shadow-[#B24531]/10",
+                  msg.senderRole === currentPersona ? "rounded-tr-none" : "rounded-tl-none"
                 )}>
+
                   {msg.text && <p className="font-bold mb-1">{msg.text}</p>}
                   
                   {msg.type === "request_edit" && msg.tasks && (
@@ -263,12 +375,20 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({ isOpen, onClos
                              </button>
 
                              <div className="flex-1 min-w-0">
-                                <p className={cn(
-                                  "text-[13px] font-black italic tracking-tight leading-tight",
-                                  task.completed ? "line-through text-white/40" : "text-white"
-                                )}>
-                                  {task.text}
-                                </p>
+                                 {task.location && (
+                                   <div className="flex items-center gap-1 mb-1">
+                                     <MapPin size={10} className="text-amber-400 shrink-0" />
+                                     <span className="text-[9px] font-black uppercase tracking-widest text-amber-400/90 truncate">
+                                       {task.location}
+                                     </span>
+                                   </div>
+                                 )}
+                                 <p className={cn(
+                                   "text-[13px] font-black italic tracking-tight leading-tight",
+                                   task.completed ? "line-through text-white/40" : "text-white"
+                                 )}>
+                                   {task.text}
+                                 </p>
 
                                 <div className="flex items-center gap-2 mt-2">
                                   <span className={cn(
@@ -292,8 +412,13 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({ isOpen, onClos
                                           <CheckCircle2 size={14} />
                                        </button>
                                        <button 
-                                          onClick={() => handleTaskVerification(msg.id, task.id, false)}
-                                          className="p-1 rounded-md bg-rose-500/20 hover:bg-rose-500 text-rose-400 hover:text-white transition-colors"
+                                          onClick={() => handleRejectionTrigger(task.id)}
+                                          className={cn(
+                                            "p-1 rounded-md transition-colors",
+                                            rejectingTaskId === task.id 
+                                             ? "bg-rose-500 text-white" 
+                                             : "bg-rose-500/20 hover:bg-rose-500 text-rose-400 hover:text-white"
+                                          )}
                                        >
                                           <XCircle size={14} />
                                        </button>
@@ -311,6 +436,42 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({ isOpen, onClos
                                    )}
                                 </div>
 
+                                 {/* Rejection Input UI */}
+                                 <AnimatePresence>
+                                   {rejectingTaskId === task.id && (
+                                     <motion.div 
+                                       initial={{ height: 0, opacity: 0 }}
+                                       animate={{ height: "auto", opacity: 1 }}
+                                       exit={{ height: 0, opacity: 0 }}
+                                       className="mt-3 space-y-2 overflow-hidden"
+                                     >
+                                       <div className="text-[10px] font-black text-rose-400 uppercase tracking-tight flex items-center gap-1">
+                                         <AlertCircle size={10} /> State the reason for rejection:
+                                       </div>
+                                       <div className="flex gap-2">
+                                          <input 
+                                            autoFocus
+                                            value={currentRejectionText}
+                                            onChange={(e) => setCurrentRejectionText(e.target.value)}
+                                            placeholder="What still needs fixing?"
+                                            className="flex-1 bg-[#1E3A47]/10 border border-rose-500/30 rounded-xl px-3 py-1.5 text-xs font-bold text-[#1E3A47] placeholder:text-[#1E3A47]/20 focus:outline-none focus:border-rose-500"
+                                            onKeyDown={(e) => {
+                                              if (e.key === "Enter") confirmRejection(msg.id, task.id);
+                                              if (e.key === "Escape") setRejectingTaskId(null);
+                                            }}
+                                          />
+                                          <Button 
+                                            size="sm"
+                                            onClick={() => confirmRejection(msg.id, task.id)}
+                                            className="bg-rose-600 hover:bg-rose-500 text-white font-black uppercase text-[9px] rounded-xl h-8"
+                                          >
+                                            Confirm
+                                          </Button>
+                                       </div>
+                                     </motion.div>
+                                   )}
+                                 </AnimatePresence>
+
                                 {task.rejectionReason && !task.completed && (
                                   <motion.div 
                                     initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}
@@ -319,7 +480,7 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({ isOpen, onClos
                                      <div className="flex items-center gap-1.5 text-[10px] font-black text-rose-400 uppercase">
                                        <AlertCircle size={10} /> Tutor Rejection Reason
                                      </div>
-                                     <p className="text-[12px] font-bold text-rose-100 leading-snug">
+                                     <p className="text-[12px] font-bold text-white leading-snug">
                                        "{task.rejectionReason}"
                                      </p>
                                   </motion.div>
@@ -363,11 +524,33 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({ isOpen, onClos
           <div className="space-y-4">
             {isTaskMode && (
               <div className="space-y-3 p-3 bg-[#F8FAFB] rounded-2xl border border-[#1E3A47]/5">
+                {/* Location Selector */}
+                {locationOptions.length > 0 && (
+                  <div className="space-y-1">
+                    <label className="text-[9px] font-black uppercase tracking-widest text-[#1E3A47]/40 flex items-center gap-1">
+                      <MapPin size={10} /> Where is the issue?
+                    </label>
+                    <select
+                      value={selectedLocation}
+                      onChange={(e) => setSelectedLocation(e.target.value)}
+                      className="w-full bg-white border border-[#1E3A47]/10 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:border-[#B24531] appearance-none cursor-pointer text-[#1E3A47]"
+                    >
+                      <option value="">General (No specific topic)</option>
+                      {locationOptions.map((opt) => (
+                        <option key={opt.value} value={opt.value} style={{ paddingLeft: opt.indent ? 20 : 0 }}>
+                          {opt.indent ? `  ↳ ${opt.label}` : opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {/* Task Input */}
                 <div className="flex gap-2">
                   <input 
                     value={currentTaskInput}
                     onChange={(e) => setCurrentTaskInput(e.target.value)}
-                    placeholder="Enter task detail..."
+                    placeholder="Describe the issue..."
                     className="flex-1 bg-white border border-[#1E3A47]/10 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:border-[#B24531]"
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
@@ -384,12 +567,21 @@ export const AuditLogSidebar: React.FC<AuditLogSidebarProps> = ({ isOpen, onClos
                   </Button>
                 </div>
                 
+                {/* Buffered Tasks Preview */}
                 {tasksToSubmit.length > 0 && (
-                  <div className="flex flex-wrap gap-2 pt-2">
+                  <div className="space-y-1.5 pt-2">
                     {tasksToSubmit.map((t, i) => (
-                      <div key={i} className="flex items-center gap-1.5 bg-white border border-[#1E3A47]/5 px-2 py-1 rounded-lg">
-                        <span className="text-[10px] font-bold text-[#1E3A47]">{t}</span>
-                        <button onClick={() => removeTaskFromBuffer(i)} className="text-[#B24531] font-bold">×</button>
+                      <div key={i} className="flex items-start gap-1.5 bg-white border border-[#1E3A47]/5 px-2.5 py-1.5 rounded-lg">
+                        <div className="flex-1 min-w-0">
+                          {t.location && (
+                            <div className="flex items-center gap-1 mb-0.5">
+                              <MapPin size={9} className="text-[#B24531] shrink-0" />
+                              <span className="text-[9px] font-black text-[#B24531] uppercase tracking-wider truncate">{t.location}</span>
+                            </div>
+                          )}
+                          <span className="text-[10px] font-bold text-[#1E3A47] leading-tight">{t.text}</span>
+                        </div>
+                        <button onClick={() => removeTaskFromBuffer(i)} className="text-[#B24531] font-bold text-sm shrink-0 mt-0.5">×</button>
                       </div>
                     ))}
                   </div>
