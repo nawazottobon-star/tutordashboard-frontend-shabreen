@@ -52,7 +52,7 @@ export default function TriageFeed({ learners, selectedId, onSelect, filter }: T
   });
 
   return (
-    <div className="space-y-6">
+    <div id="tour-triage-feed" className="space-y-6">
       <div className="flex items-center justify-between px-2">
         <div>
           <h4 className="text-xl font-black text-slate-800 tracking-tight">Triage Feed</h4>

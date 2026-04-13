@@ -3,6 +3,7 @@ import { useState, useMemo } from "react";
 import { MoreHorizontal, Sparkles, Mail, Activity, Clock, AlertTriangle } from "lucide-react";
 import { Button } from "../ui/button";
 import { formatRelativeTime } from "../../utils/time";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 type StruggleType = 'No Interest' | 'No Time' | 'Not Engaging' | 'No Understanding' | 'None';
 
@@ -130,14 +131,20 @@ export default function IntelPanel({ learner, history, historyLoading, onReachOu
   return (
     <div className="bg-white rounded-[24px] border border-slate-100 shadow-2xl h-full flex flex-col overflow-hidden relative">
       {/* Identity Block */}
-      <div className="p-6 border-b border-slate-50 sticky top-0 bg-white/95 backdrop-blur-sm z-30">
+      <div id="tour-intel-header" className="p-6 border-b border-slate-50 sticky top-0 bg-white/95 backdrop-blur-sm z-30">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Diagnostic Intelligence</h3>
           <MoreHorizontal className="w-4 h-4 text-slate-300 cursor-pointer" />
         </div>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center text-3xl border border-slate-100 shadow-sm">{meta.icon}</div>
+            <Avatar className="w-14 h-14 rounded-2xl border border-slate-100 shadow-sm after:rounded-2xl">
+              <AvatarFallback className="rounded-2xl text-xl font-bold bg-slate-50 text-slate-700">
+                {learner.fullName 
+                  ? learner.fullName.split(" ").map(n => n.charAt(0)).slice(0, 2).join("").toUpperCase() 
+                  : learner.email?.charAt(0).toUpperCase() || '?'}
+              </AvatarFallback>
+            </Avatar>
             <div>
               <h4 className="text-[20px] font-black text-slate-800 leading-none tracking-tight">{learner.fullName}</h4>
               <div className="flex items-center gap-2 mt-2">
@@ -156,7 +163,7 @@ export default function IntelPanel({ learner, history, historyLoading, onReachOu
 
       <div className="p-6 flex-1 overflow-y-auto custom-scrollbar space-y-10 pb-32">
         {/* Promoted Root Cause Diagnosis */}
-        <section className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-500">
+        <section id="tour-root-cause" className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-500">
           <div className="flex items-center justify-between px-1">
              <div className="flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-rose-500" />
@@ -221,7 +228,7 @@ export default function IntelPanel({ learner, history, historyLoading, onReachOu
         </section>
 
         {/* Timeline (The Active Path) */}
-        <section className="space-y-5">
+        <section id="tour-timeline" className="space-y-5">
           <div className="flex items-center justify-between px-1">
              <h5 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
                 <Clock className="w-4 h-4 text-slate-300" /> Active Session Path (Last 30 Events)
@@ -278,7 +285,7 @@ export default function IntelPanel({ learner, history, historyLoading, onReachOu
       </div>
 
       {/* Primary Action */}
-      <div className="p-6 bg-white border-t border-slate-50 sticky bottom-0 z-30 shadow-[0_-15px_40px_rgba(0,0,0,0.04)]">
+      <div id="tour-reach-out" className="p-6 bg-white border-t border-slate-50 sticky bottom-0 z-30 shadow-[0_-15px_40px_rgba(0,0,0,0.04)]">
         <Button 
           className="w-full bg-gradient-to-r from-[#006BFF] to-[#4F46E5] hover:opacity-95 rounded-2xl font-black uppercase tracking-widest h-14 text-[12px] shadow-xl shadow-blue-500/20 active:scale-95 transition-all"
           onClick={() => onReachOut({ email: learner.email, fullName: learner.fullName })}

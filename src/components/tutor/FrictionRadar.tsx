@@ -27,7 +27,7 @@ const CATEGORY_ICONS: Record<string, any> = {
 
 export default function FrictionRadar({ data, activeFilter, onFilterChange }: FrictionRadarProps) {
   return (
-    <div className="bg-white/80 backdrop-blur-xl rounded-[24px] p-6 border border-slate-100 shadow-[0_20px_40px_-16px_rgba(0,0,0,0.05)] relative overflow-hidden group">
+    <div id="tour-friction-radar" className="bg-white/80 backdrop-blur-xl rounded-[24px] p-6 border border-slate-100 shadow-[0_20px_40px_-16px_rgba(0,0,0,0.05)] relative overflow-hidden group">
       <div className="relative z-10">
         <div className="flex items-center justify-between mb-6">
           <div>

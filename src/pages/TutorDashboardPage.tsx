@@ -72,6 +72,7 @@ import FrictionRadar from '../components/tutor/FrictionRadar';
 import TriageFeed from '../components/tutor/TriageFeed';
 import IntelPanel from '../components/tutor/IntelPanel';
 import DiagnosticLegend from '../components/tutor/DiagnosticLegend';
+import LiveMonitorTour from '../components/tutor/LiveMonitorTour';
 
 
 
@@ -276,6 +277,18 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
   const [location, setLocation] = useLocation();
 
   const [selectedLearnerId, setSelectedLearnerId] = useState<string | null>(null);
+
+  // --- Live Monitor Tour State ---
+  const [runTour, setRunTour] = useState(false);
+  const [tourKey, setTourKey] = useState(0);
+
+
+
+  const handleTourFinish = () => {
+    localStorage.setItem('v1_live_monitor_onboarded', 'true');
+    setRunTour(false);
+  };
+
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
   const [emailFormData, setEmailFormData] = useState({ to: '' as string | string[], fullName: '', subject: '', message: '' });
   const [emailSending, setEmailSending] = useState(false);
@@ -493,6 +506,21 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
     learners: [],
     summary: { engaged: 0, attention_drift: 0, content_friction: 0, unknown: 0 }
   };
+
+  // --- Live Monitor Tour Auto-Start ---
+  useEffect(() => {
+    if (view === 'live-monitor' && !runTour) {
+      const hasSeenTour = localStorage.getItem('v1_live_monitor_onboarded');
+      if (!hasSeenTour && !activityLoading && activityPayload?.learners) {
+        const timer = setTimeout(() => {
+          setRunTour(true);
+        }, 1200);
+        return () => clearTimeout(timer);
+      }
+    } else if (view !== 'live-monitor') {
+      setRunTour(false);
+    }
+  }, [view, activityLoading, activityPayload?.learners, runTour]);
 
   const allLearners = useMemo<Learner[]>(() => {
     if (!progressPayload.learners) return [];
@@ -1490,6 +1518,14 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
 
   return (
     <>
+      <LiveMonitorTour 
+        key={`tour-${tourKey}`}
+        run={runTour} 
+        onFinish={handleTourFinish}
+        selectedLearnerId={selectedLearnerId}
+        hasLearners={(activityPayload?.learners?.length || 0) > 0} 
+        selectedCohortId={selectedCohortId}
+      />
       <div className="min-h-screen">
         <div className="w-full pb-16 pt-6 text-[#1A202C]">
           {selectedFormat !== 'workshop' && (
@@ -2338,7 +2374,21 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                   <Activity className="w-6 h-6 text-[#006BFF] relative z-10" />
                 </div>
                 <div>
-                  <h2 className="text-2xl font-black text-[#1A1A2E] tracking-tight">Teaching Intelligence Hub</h2>
+                  <h2 className="text-2xl font-black text-[#1A1A2E] tracking-tight flex items-center gap-3">
+                    Teaching Intelligence Hub
+                    <Button 
+                      onClick={() => {
+                        setTourKey(prev => prev + 1);
+                        setRunTour(true);
+                        setSelectedLearnerId(null);
+                      }}
+                      variant="outline"
+                      className="h-8 rounded-xl border-slate-200 text-slate-600 hover:text-[#006BFF] hover:border-[#006BFF] transition-all bg-white shadow-sm flex items-center shrink-0"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 mr-1.5 text-amber-500" />
+                      <span className="text-[9px] font-black uppercase tracking-widest mt-0.5">Quick Tour</span>
+                    </Button>
+                  </h2>
                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-2 mt-1">
                     Diagnostic · Real-time · Actionable
                     <span className="flex h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
