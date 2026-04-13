@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import MessageRenderer from "./MessageRenderer";
 import UserAvatar from "./UserAvatar";
-import { DocumentViewerModal, ReactionDetailsModal, VoteDetailsModal, MembersModal, AddMemberModal, RenameGroupModal } from "./ChatModals";
+import { DocumentViewerModal, ReactionDetailsModal, VoteDetailsModal, MembersModal, AddMemberModal, RenameGroupModal, ForwardModal } from "./ChatModals";
 import type { Conversation, Message, MsgUser, ReplyInfo, MessageReactions, AllPollVotes } from "./types";
 
 // ── Date divider helper ──
@@ -46,6 +46,8 @@ interface ChatWindowProps {
   onDeleteForEveryone: (messageId: string) => void;
   onPinMessage: (messageId: string) => void;
   onBackToList?: () => void;
+  conversations: Conversation[];
+  onForward: (conversationId: string, message: Message) => void;
 }
 
 const REACTION_EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🎉", "🔥", "👏"];
@@ -54,7 +56,7 @@ export default function ChatWindow({
   selectedConversation, messages, currentUserId, orgUsers,
   isCurrentUserAdmin, currentMembers, messageReactions, allPollVotes,
   replyingTo, setReplyingTo, onReaction, onVote, onDeleteForMe, onDeleteForEveryone,
-  onPinMessage, onBackToList,
+  onPinMessage, onBackToList, conversations, onForward
 }: ChatWindowProps) {
   const [hoveredMessageId, setHoveredMessageId] = useState<string | null>(null);
   const [showReactionPicker, setShowReactionPicker] = useState<string | null>(null);
@@ -75,6 +77,10 @@ export default function ChatWindow({
   const [showPreview, setShowPreview] = useState(false);
   const [contextMenu, setContextMenu] = useState<{ x: number, y: number, msgId: string } | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedMessageIds, setSelectedMessageIds] = useState<string[]>([]);
+  const [forwardingMessage, setForwardingMessage] = useState<Message | null>(null);
+  const [showForwardModal, setShowForwardModal] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messageRefs = useRef<Record<string, HTMLDivElement>>({});
@@ -163,6 +169,17 @@ export default function ChatWindow({
     }
   };
 
+  const toggleMessageSelection = (msgId: string) => {
+    setSelectedMessageIds(prev =>
+      prev.includes(msgId) ? prev.filter(id => id !== msgId) : [...prev, msgId]
+    );
+  };
+
+  const quitSelectionMode = () => {
+    setSelectionMode(false);
+    setSelectedMessageIds([]);
+  };
+
   if (!selectedConversation) {
     return (
       <div className="msg-main-area">
@@ -208,6 +225,53 @@ export default function ChatWindow({
           )}
         </div>
       </div>
+
+      {/* Selection Mode Bar */}
+      {selectionMode && (
+        <div className="msg-selection-bar" style={{
+          padding: "10px 20px",
+          background: "#006BFF",
+          color: "white",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          zIndex: 100,
+          boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)"
+        }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <button
+              onClick={quitSelectionMode}
+              style={{ background: "rgba(255,255,255,0.2)", border: "none", color: "white", cursor: "pointer", width: 28, height: 28, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}
+            >
+              <X size={16} />
+            </button>
+            <span style={{ fontWeight: 600, fontSize: 14 }}>{selectedMessageIds.length} messages selected</span>
+          </div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button
+              disabled={selectedMessageIds.length === 0}
+              onClick={() => {
+                const firstMsg = messages.find(m => m.id === selectedMessageIds[0]);
+                if (firstMsg) setForwardingMessage(firstMsg);
+                setShowForwardModal(true);
+              }}
+              style={{ background: "rgba(255,255,255,0.2)", border: "none", padding: "6px 14px", borderRadius: 6, color: "white", fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontSize: 12 }}
+            >
+              <Forward size={14} /> Forward
+            </button>
+            <button
+              disabled={selectedMessageIds.length === 0}
+              onClick={() => {
+                selectedMessageIds.forEach(id => onDeleteForMe(id));
+                quitSelectionMode();
+              }}
+              style={{ background: "rgba(255,255,255,0.2)", border: "none", padding: "6px 14px", borderRadius: 6, color: "white", fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontSize: 12 }}
+            >
+              <Trash2 size={14} /> Delete
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Search Bar */}
       {showSearch && (
@@ -318,7 +382,28 @@ export default function ChatWindow({
                   onMouseEnter={() => setHoveredMessageId(msg.id)}
                   onMouseLeave={() => { setHoveredMessageId(null); setShowReactionPicker(null); setShowDeleteMenu(null); }}
                   onContextMenu={(e) => handleContextMenu(e, msg.id)}
+                  onClick={() => selectionMode && toggleMessageSelection(msg.id)}
                 >
+                  {/* Selection Checkbox */}
+                  {selectionMode && (
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "0 12px" }}>
+                      <div style={{
+                        width: 20,
+                        height: 20,
+                        borderRadius: 4,
+                        border: `2px solid ${selectedMessageIds.includes(msg.id) ? "#006BFF" : "#cbd5e1"}`,
+                        background: selectedMessageIds.includes(msg.id) ? "#006BFF" : "transparent",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        cursor: "pointer",
+                        transition: "0.15s"
+                      }}>
+                        {selectedMessageIds.includes(msg.id) && <Check size={14} color="white" strokeWidth={3} />}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Side Avatar Slot (Received only) */}
                   {!isSent && (
                     <div className="msg-side-avatar-container">
@@ -506,6 +591,26 @@ export default function ChatWindow({
       {showPreview && previewUrl && (
         <DocumentViewerModal url={previewUrl} fileName={previewFileName || "Attachment"} onClose={() => { setShowPreview(false); setPreviewUrl(""); setPreviewFileName(""); }} />
       )}
+      {showForwardModal && forwardingMessage && (
+        <ForwardModal
+          conversations={conversations}
+          onClose={() => { setShowForwardModal(false); setForwardingMessage(null); }}
+          onForward={(targetId) => {
+            // If in selection mode, forward all selected messages
+            if (selectionMode && selectedMessageIds.length > 0) {
+              selectedMessageIds.forEach(id => {
+                const msg = messages.find(m => m.id === id);
+                if (msg) onForward(targetId, msg);
+              });
+              quitSelectionMode();
+            } else {
+              onForward(targetId, forwardingMessage);
+            }
+            setShowForwardModal(false);
+            setForwardingMessage(null);
+          }}
+        />
+      )}
       {/* Custom Context Menu */}
       {contextMenu && (
         <div className="msg-context-menu" style={{ position: "fixed", top: contextMenu.y, left: contextMenu.x, zIndex: 1000 }} onClick={(e) => e.stopPropagation()}>
@@ -518,10 +623,12 @@ export default function ChatWindow({
 
             return (
               <>
-                <button className="msg-context-item" onClick={() => { setReplyingTo({ id: msg.id, content: msg.content, sender_name: isMe ? "You" : getSenderName(msg.sender_id) }); setContextMenu(null); }}>
+                <button type="button" className="msg-context-item" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setReplyingTo({ id: msg.id, content: msg.content, sender_name: isMe ? "You" : getSenderName(msg.sender_id) }); setContextMenu(null); }}>
                   <Reply size={14} /> Reply
                 </button>
-                <button className="msg-context-item" onClick={() => {
+                <button type="button" className="msg-context-item" onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
                   navigator.clipboard.writeText(msg.content || "");
                   setCopyFeedbackId(msg.id);
                   setTimeout(() => setCopyFeedbackId(null), 2000);
@@ -533,7 +640,13 @@ export default function ChatWindow({
                     <><Copy size={14} /> Copy Message</>
                   )}
                 </button>
-                <button className="msg-context-item" onClick={() => { console.log("Forward", msg.id); setContextMenu(null); }}>
+                <button type="button" className="msg-context-item" onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setForwardingMessage(msg);
+                  setShowForwardModal(true);
+                  setContextMenu(null);
+                }}>
                   <Forward size={14} /> Forward
                 </button>
                 {canEdit && (
@@ -541,18 +654,24 @@ export default function ChatWindow({
                     <Edit2 size={14} /> Edit
                   </button>
                 )}
-                <button className="msg-context-item" onClick={() => { onPinMessage(msg.id); setContextMenu(null); }}>
+                <button type="button" className="msg-context-item" onClick={(e) => { e.preventDefault(); e.stopPropagation(); onPinMessage(msg.id); setContextMenu(null); }}>
                   <Pin size={14} /> {msg.is_pinned ? "Unpin" : "Pin"}
                 </button>
-                <button className="msg-context-item" onClick={() => { console.log("Select", msg.id); setContextMenu(null); }}>
+                <button type="button" className="msg-context-item" onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setSelectionMode(true);
+                  setSelectedMessageIds([msg.id]);
+                  setContextMenu(null);
+                }}>
                   <CheckSquare size={14} /> Select
                 </button>
                 <div className="msg-context-divider" />
-                <button className="msg-context-item danger" onClick={() => { onDeleteForMe(msg.id); setContextMenu(null); }}>
+                <button type="button" className="msg-context-item danger" onClick={(e) => { e.preventDefault(); e.stopPropagation(); onDeleteForMe(msg.id); setContextMenu(null); }}>
                   <Trash2 size={14} /> Delete for me
                 </button>
                 {canDeleteForEveryone && (
-                  <button className="msg-context-item danger" onClick={() => { onDeleteForEveryone(msg.id); setContextMenu(null); }}>
+                  <button type="button" className="msg-context-item danger" onClick={(e) => { e.preventDefault(); e.stopPropagation(); onDeleteForEveryone(msg.id); setContextMenu(null); }}>
                     <Trash2 size={14} /> Delete for everyone
                   </button>
                 )}

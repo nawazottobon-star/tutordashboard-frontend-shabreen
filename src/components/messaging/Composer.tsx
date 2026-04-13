@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Paperclip, Send, X, Plus, Trash2, BarChart2 } from "lucide-react";
 import UserAvatar from "./UserAvatar";
 import type { Conversation, ReplyInfo, MsgUser } from "./types";
@@ -10,9 +10,10 @@ interface ComposerProps {
   onSendMessage: (content: string, files: File[]) => void;
   onSendPoll: (question: string, options: string[], allowMultiple: boolean) => void;
   currentMembers: MsgUser[];
+  currentUserId?: string;
 }
 
-export default function Composer({ selectedConversation, replyingTo, setReplyingTo, onSendMessage, onSendPoll, currentMembers }: ComposerProps) {
+export default function Composer({ selectedConversation, replyingTo, setReplyingTo, onSendMessage, onSendPoll, currentMembers, currentUserId }: ComposerProps) {
   const [messageInput, setMessageInput] = useState("");
   const [attachments, setAttachments] = useState<File[]>([]);
   const [showPollModal, setShowPollModal] = useState(false);
@@ -25,15 +26,32 @@ export default function Composer({ selectedConversation, replyingTo, setReplying
   const [mentionIndex, setMentionIndex] = useState(0);
   
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
 
-  const filteredMentions = currentMembers.filter(m => 
-    m.full_name.toLowerCase().includes(mentionQuery) || 
-    m.email.toLowerCase().includes(mentionQuery)
-  ).slice(0, 5);
+  useEffect(() => {
+    if (selectedConversation?.id) {
+      setMessageInput(drafts[selectedConversation.id] || "");
+      if (textareaRef.current) {
+        textareaRef.current.style.height = "auto";
+      }
+    }
+  }, [selectedConversation?.id]);
+
+  const filteredMentions = currentMembers
+    .filter(m => m.id !== currentUserId) // Exclude current user
+    .filter(m => 
+      m.full_name.toLowerCase().includes(mentionQuery) || 
+      m.email.toLowerCase().includes(mentionQuery)
+    ).slice(0, 5);
 
   const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const val = e.target.value;
     setMessageInput(val);
+    
+    // Save draft
+    if (selectedConversation?.id) {
+      setDrafts(prev => ({ ...prev, [selectedConversation.id]: val }));
+    }
     
     // Suggestion logic
     const cursor = e.target.selectionStart;
@@ -104,6 +122,9 @@ export default function Composer({ selectedConversation, replyingTo, setReplying
     const content = messageInput;
     const filesCopy = [...attachments];
     setMessageInput("");
+    if (selectedConversation?.id) {
+      setDrafts(prev => ({ ...prev, [selectedConversation.id]: "" }));
+    }
     setAttachments([]);
     if (textareaRef.current) textareaRef.current.style.height = "auto";
     onSendMessage(content, filesCopy);

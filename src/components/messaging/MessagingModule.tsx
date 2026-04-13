@@ -135,6 +135,23 @@ export default function MessagingModule() {
     togglePin(messageId);
   }, [togglePin]);
 
+  const handleForward = useCallback((targetConversationId: string, message: Message) => {
+    if (!targetConversationId || !selectedCohortId) return;
+
+    apiRequest("POST", "/api/messaging/messages", {
+      conversationId: targetConversationId,
+      content: message.content,
+      attachments: message.attachments,
+    }, headers ? { headers } : undefined)
+      .then(() => {
+        // Re-fetch conversations to update the last_message in sidebar
+        fetchConversations(selectedCohortId);
+      })
+      .catch(err => {
+        console.error("Forward failed:", err);
+      });
+  }, [headers, selectedCohortId, fetchConversations]);
+
   const handleCreateTeamChat = useCallback((name: string, _memberIds: string[]) => {
     apiRequest("POST", `/api/messaging/conversations/cohort/${selectedCohortId}/team`, { batchNo: 1, title: name }, headers ? { headers } : undefined)
       .then(res => res.json())
@@ -206,6 +223,8 @@ export default function MessagingModule() {
           onDeleteForEveryone={handleDeleteForEveryone}
           onPinMessage={handlePinMessage}
           onBackToList={handleBackToList}
+          conversations={conversations}
+          onForward={handleForward}
         />
         <Composer
           selectedConversation={selectedConversation}
@@ -214,6 +233,7 @@ export default function MessagingModule() {
           onSendMessage={handleSendMessage}
           onSendPoll={handleSendPoll}
           currentMembers={selectedConversation?.members || []}
+          currentUserId={CURRENT_USER_ID}
         />
       </div>
     </div>

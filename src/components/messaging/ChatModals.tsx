@@ -478,3 +478,71 @@ export function RenameGroupModal({
   );
 }
 
+
+/* ═══════════════════════════════════════════
+   Forward Message Modal
+   ═══════════════════════════════════════════ */
+export function ForwardModal({
+  conversations,
+  onClose,
+  onForward,
+}: {
+  conversations: any[]; // Conversation[]
+  onClose: () => void;
+  onForward: (conversationId: string) => void;
+}) {
+  const [search, setSearch] = useState("");
+  const filtered = conversations.filter(c =>
+    c.name?.toLowerCase().includes(search.toLowerCase()) ||
+    c.otherUser?.full_name?.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div className="msg-modal-overlay" onClick={onClose}>
+      <div className="msg-modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 400 }}>
+        <div className="msg-modal-header">
+          <h3>Forward to...</h3>
+          <button className="msg-modal-close" onClick={onClose}><X size={20} /></button>
+        </div>
+        <div style={{ padding: "12px 16px", borderBottom: "1px solid #e2e8f0" }}>
+          <div style={{ display: "flex", alignItems: "center", background: "#f1f5f9", padding: "8px 12px", borderRadius: 8, gap: 8 }}>
+            <Search size={14} color="#64748b" />
+            <input
+              placeholder="Search conversations..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              style={{ border: "none", background: "transparent", outline: "none", fontSize: 13, width: "100%" }}
+            />
+          </div>
+        </div>
+        <div className="msg-modal-body" style={{ maxHeight: 300, overflowY: "auto", padding: 0 }}>
+          {filtered.length === 0 ? (
+            <div style={{ padding: 20, textAlign: "center", color: "#64748b", fontSize: 13 }}>No conversations found</div>
+          ) : (
+            filtered.map(c => (
+              <div
+                key={c.id}
+                className="msg-user-item"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onForward(c.id);
+                  onClose();
+                }}
+                style={{ cursor: "pointer", transition: "0.2s" }}
+              >
+                <div className="msg-conv-avatar" style={{ width: 32, height: 32, minWidth: 32 }}>
+                  {c.name ? c.name[0] : (c.otherUser?.full_name ? c.otherUser.full_name[0] : "?")}
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 600, fontSize: 13 }}>{c.name || c.otherUser?.full_name || "Unknown"}</div>
+                  <div style={{ fontSize: 11, color: "#64748b" }}>{c.type === "dm" ? "Direct Message" : "Group Chat"}</div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
