@@ -820,6 +820,9 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
           isOpen={isAuditLogOpen}
           onClose={() => setIsAuditLogOpen(false)}
           courseTitle={activeModule?.title || "Course Builder"}
+          modules={modules}
+          currentPersona="Admin"
+          submissionId={params.courseId}
         />
 
         {/* Unsaved Changes Guard Dialog */}
