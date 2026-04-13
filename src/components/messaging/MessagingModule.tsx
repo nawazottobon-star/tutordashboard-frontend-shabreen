@@ -6,6 +6,7 @@ import type { Conversation, Message, MsgUser, ReplyInfo, MessageReactions, AllPo
 import "./messaging.css";
 import { useTutorDashboard } from "@/contexts/TutorDashboardContext";
 import { useMessaging } from "@/hooks/useMessaging";
+import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { API_BASE_URL, buildApiUrl } from "@/lib/api";
 
@@ -18,6 +19,7 @@ export default function MessagingModule() {
   const [mobileView, setMobileView] = useState<"list" | "chat">("list");
   const [replyingTo, setReplyingTo] = useState<ReplyInfo | null>(null);
   const [orgUsers, setOrgUsers] = useState<MsgUser[]>([]);
+  const { toast } = useToast();
 
   // ── Hook ──
   const {
@@ -80,33 +82,68 @@ export default function MessagingModule() {
     if (!selectedConversation) return;
 
     let attachments: any[] = [];
+    let uploadErrors = 0;
     if (files && files.length > 0) {
       for (const file of files) {
         const formData = new FormData();
         formData.append("file", file);
+        formData.append("conversationId", selectedConversation.id);
         try {
           const res = await fetch(`${API_BASE_URL}/api/messaging/upload`, {
             method: "POST",
             headers: { Authorization: `Bearer ${session?.accessToken}` },
             body: formData,
           });
-          const data = await res.json();
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            uploadErrors += 1;
+            toast({
+              variant: "destructive",
+              title: "Upload failed",
+              description: data?.message || `HTTP ${res.status}`,
+            });
+            continue;
+          }
           if (data.url) {
             attachments.push({
               id: "att-" + Date.now() + Math.random(),
               file_name: file.name,
-              url: buildApiUrl(data.url)
+              url: data.url.startsWith("http") ? data.url : buildApiUrl(data.url),
+              mime_type: data.mime_type,
+              size: data.size,
+              drive_item_id: data.drive_item_id,
+              drive_path: data.drive_path,
+            });
+          } else {
+            uploadErrors += 1;
+            toast({
+              variant: "destructive",
+              title: "Upload failed",
+              description: "No file URL returned by server.",
             });
           }
         } catch (err) {
+          uploadErrors += 1;
           console.error("Upload failed for file:", file.name, err);
+          toast({
+            variant: "destructive",
+            title: "Upload failed",
+            description: err instanceof Error ? err.message : "Unexpected error",
+          });
         }
       }
     }
 
+    if (!content.trim() && attachments.length === 0) {
+      if (uploadErrors > 0) {
+        return;
+      }
+      return;
+    }
+
     sendMessage(content, { replyToId: replyingTo?.id, attachments: attachments.length > 0 ? attachments : undefined });
     setReplyingTo(null);
-  }, [selectedConversation, sendMessage, replyingTo]);
+  }, [selectedConversation, sendMessage, replyingTo, session?.accessToken, toast]);
 
   const handleSendPoll = useCallback((question: string, options: string[], allowMultiple: boolean) => {
     if (!selectedConversation) return;
