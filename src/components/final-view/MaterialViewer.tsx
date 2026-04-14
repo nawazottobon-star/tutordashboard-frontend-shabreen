@@ -60,7 +60,7 @@ export function MaterialViewer({ content, allAssets }: MaterialViewerProps) {
       {sections.map((section: any) => (
         <div key={section.id} className="last:mb-0">
           {section.type === "text" ? (
-            <div className="prose prose-slate prose-headings:font-black prose-headings:tracking-tighter prose-p:text-[#1E3A47]/80 prose-p:leading-[1.8] prose-p:text-lg max-w-none transition-all">
+            <div className="max-w-none transition-all">
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 rehypePlugins={[rehypeRaw, rehypeSanitize]}

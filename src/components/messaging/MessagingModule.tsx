@@ -6,28 +6,36 @@ import type { Conversation, Message, MsgUser, ReplyInfo, MessageReactions, AllPo
 import "./messaging.css";
 import { useTutorDashboard } from "@/contexts/TutorDashboardContext";
 import { useMessaging } from "@/hooks/useMessaging";
+import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { API_BASE_URL, buildApiUrl } from "@/lib/api";
 
 export default function MessagingModule() {
   const { session, selectedCohortId, headers } = useTutorDashboard();
   const CURRENT_USER_ID = session?.userId || "Guest";
-  
+
   const [activeCategory, setActiveCategory] = useState("team");
   const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null);
   const [mobileView, setMobileView] = useState<"list" | "chat">("list");
   const [replyingTo, setReplyingTo] = useState<ReplyInfo | null>(null);
   const [orgUsers, setOrgUsers] = useState<MsgUser[]>([]);
-  const [messageReactions, setMessageReactions] = useState<MessageReactions>({});
-  const [allPollVotes, setAllPollVotes] = useState<AllPollVotes>({});
+  const { toast } = useToast();
 
   // ── Hook ──
   const {
     messages,
     conversations,
     unseenCounts,
+    messageReactions,
+    allPollVotes,
     fetchConversations,
     sendMessage,
-    setMessages
+    setMessages,
+    toggleReactionInfo,
+    togglePin,
+    deleteMsgForEveryone,
+    deleteMsgForMe,
+    submitPollVoteInfo,
   } = useMessaging(selectedConversation?.id || null);
 
   // ── Fetch Org Users ──
@@ -70,73 +78,116 @@ export default function MessagingModule() {
     };
   }, []);
 
-  const handleSendMessage = useCallback((content: string, _files: File[]) => {
+  const handleSendMessage = useCallback(async (content: string, files: File[]) => {
     if (!selectedConversation) return;
-    sendMessage(content);
-    setReplyingTo(null);
-  }, [selectedConversation, sendMessage]);
 
-  const handleSendPoll = useCallback((question: string, _options: string[], _allowMultiple: boolean) => {
+    let attachments: any[] = [];
+    let uploadErrors = 0;
+    if (files && files.length > 0) {
+      for (const file of files) {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("conversationId", selectedConversation.id);
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/messaging/upload`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${session?.accessToken}` },
+            body: formData,
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            uploadErrors += 1;
+            toast({
+              variant: "destructive",
+              title: "Upload failed",
+              description: data?.message || `HTTP ${res.status}`,
+            });
+            continue;
+          }
+          if (data.url) {
+            attachments.push({
+              id: "att-" + Date.now() + Math.random(),
+              file_name: file.name,
+              url: data.url.startsWith("http") ? data.url : buildApiUrl(data.url),
+              mime_type: data.mime_type,
+              size: data.size,
+              drive_item_id: data.drive_item_id,
+              drive_path: data.drive_path,
+            });
+          } else {
+            uploadErrors += 1;
+            toast({
+              variant: "destructive",
+              title: "Upload failed",
+              description: "No file URL returned by server.",
+            });
+          }
+        } catch (err) {
+          uploadErrors += 1;
+          console.error("Upload failed for file:", file.name, err);
+          toast({
+            variant: "destructive",
+            title: "Upload failed",
+            description: err instanceof Error ? err.message : "Unexpected error",
+          });
+        }
+      }
+    }
+
+    if (!content.trim() && attachments.length === 0) {
+      if (uploadErrors > 0) {
+        return;
+      }
+      return;
+    }
+
+    sendMessage(content, { replyToId: replyingTo?.id, attachments: attachments.length > 0 ? attachments : undefined });
+    setReplyingTo(null);
+  }, [selectedConversation, sendMessage, replyingTo, session?.accessToken, toast]);
+
+  const handleSendPoll = useCallback((question: string, options: string[], allowMultiple: boolean) => {
     if (!selectedConversation) return;
-    sendMessage(`[Poll] ${question}`);
+    sendMessage(`[Poll] ${question}`, {
+      pollData: { question, options, allowMultiple }
+    });
   }, [selectedConversation, sendMessage]);
 
   const handleReaction = useCallback((messageId: string, emoji: string) => {
-    setMessageReactions((prev) => {
-      const msgReactions = { ...(prev[messageId] || {}) };
-      const currentUser = orgUsers.find(u => u.id === CURRENT_USER_ID);
-      const currentUserName = currentUser?.full_name || "You";
-
-      let existingEmoji: string | null = null;
-      for (const [key, data] of Object.entries(msgReactions)) {
-        if (data.users.some(u => u.user_id === CURRENT_USER_ID)) {
-          existingEmoji = key;
-          break;
-        }
-      }
-
-      if (existingEmoji === emoji) {
-        msgReactions[emoji].users = msgReactions[emoji].users.filter(u => u.user_id !== CURRENT_USER_ID);
-        msgReactions[emoji].count = msgReactions[emoji].users.length;
-        if (msgReactions[emoji].count === 0) delete msgReactions[emoji];
-      } else {
-        if (existingEmoji) {
-          msgReactions[existingEmoji].users = msgReactions[existingEmoji].users.filter(u => u.user_id !== CURRENT_USER_ID);
-          msgReactions[existingEmoji].count = msgReactions[existingEmoji].users.length;
-          if (msgReactions[existingEmoji].count === 0) delete msgReactions[existingEmoji];
-        }
-        if (!msgReactions[emoji]) msgReactions[emoji] = { count: 0, users: [] };
-        msgReactions[emoji].users = [...msgReactions[emoji].users, { user_id: CURRENT_USER_ID, name: currentUserName }];
-        msgReactions[emoji].count = msgReactions[emoji].users.length;
-      }
-      return { ...prev, [messageId]: msgReactions };
-    });
-  }, [orgUsers, CURRENT_USER_ID]);
+    toggleReactionInfo(messageId, emoji);
+  }, [toggleReactionInfo]);
 
   const handleDeleteForMe = useCallback((messageId: string) => {
-    setMessages((prev: Message[]) => prev.filter((m: Message) => m.id !== messageId));
-  }, [setMessages]);
+    deleteMsgForMe(messageId);
+  }, [deleteMsgForMe]);
 
   const handleDeleteForEveryone = useCallback((messageId: string) => {
-    setMessages((prev: Message[]) => prev.map((m: Message) => m.id === messageId ? { ...m, is_deleted: true, content: "This message was deleted" } : m));
-  }, [setMessages]);
+    deleteMsgForEveryone(messageId);
+  }, [deleteMsgForEveryone]);
 
-  const handleVote = useCallback((messageId: string, optionIndex: number) => {
-    setAllPollVotes((prev) => {
-      const votes = [...(prev[messageId] || [])];
-      const existing = votes.findIndex((v) => v.user_id === CURRENT_USER_ID && v.option_index === optionIndex);
-      if (existing >= 0) {
-        votes.splice(existing, 1);
-      } else {
-        votes.push({ id: "v" + Date.now(), user_id: CURRENT_USER_ID, option_index: optionIndex });
-      }
-      return { ...prev, [messageId]: votes };
-    });
-  }, [CURRENT_USER_ID]);
+  const handleVote = useCallback((messageId: string, optionIndex: number, allowMultiple: boolean = false) => {
+    submitPollVoteInfo(messageId, optionIndex, allowMultiple);
+  }, [submitPollVoteInfo]);
 
   const handlePinMessage = useCallback((messageId: string) => {
-    setMessages((prev: Message[]) => prev.map((m: Message) => m.id === messageId ? { ...m, is_pinned: !m.is_pinned } : m));
-  }, [setMessages]);
+    togglePin(messageId);
+  }, [togglePin]);
+
+  const handleForward = useCallback((targetConversationId: string, message: Message) => {
+    if (!targetConversationId || !selectedCohortId) return;
+
+    apiRequest("POST", "/api/messaging/messages", {
+      conversationId: targetConversationId,
+      content: message.content,
+      attachments: message.attachments,
+    }, headers ? { headers } : undefined)
+      .then(() => {
+        // Re-fetch conversations to update the last_message in sidebar
+        fetchConversations(selectedCohortId);
+      })
+      .catch(err => {
+        console.error("Forward failed:", err);
+      });
+  }, [headers, selectedCohortId, fetchConversations]);
 
   const handleCreateTeamChat = useCallback((name: string, _memberIds: string[]) => {
     apiRequest("POST", `/api/messaging/conversations/cohort/${selectedCohortId}/team`, { batchNo: 1, title: name }, headers ? { headers } : undefined)
@@ -209,6 +260,8 @@ export default function MessagingModule() {
           onDeleteForEveryone={handleDeleteForEveryone}
           onPinMessage={handlePinMessage}
           onBackToList={handleBackToList}
+          conversations={conversations}
+          onForward={handleForward}
         />
         <Composer
           selectedConversation={selectedConversation}
@@ -217,6 +270,7 @@ export default function MessagingModule() {
           onSendMessage={handleSendMessage}
           onSendPoll={handleSendPoll}
           currentMembers={selectedConversation?.members || []}
+          currentUserId={CURRENT_USER_ID}
         />
       </div>
     </div>

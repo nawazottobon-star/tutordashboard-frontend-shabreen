@@ -20,88 +20,7 @@ import { cn } from '@/lib/utils';
 import { apiRequest } from '@/lib/queryClient';
 import { readAdminSession } from '@/utils/session';
 
-// 1. Required Course Schema
-export interface Course {
-  id: string;
-  title: string;
-  tutor: string;
-  category: string;
-  description: string;
-  feedback?: string;
-  modules?: unknown[]; // Tracks completed content blocks
-  expectedModules: number; // The target milestone
-  complexity: "simple" | "advanced";
-  mode: "on-demand" | "cohort" | "workshop";
-  phase: "to_view" | "waiting_approval" | "edit_requested" | "approved";
-}
-
-// Mock Data incorporating all interface properties
-const MOCK_COURSES: Course[] = [
-  {
-    id: 'course_101',
-    title: 'Advanced React Patterns',
-    tutor: 'Jane Doe',
-    category: 'Software Engineering',
-    description: 'Deep dive into concurrent rendering, highly reusable hooks, and standard architecture patterns for large scale applications. Requires basic knowledge of functional components.',
-    feedback: 'Missing quiz modules in section 2. Need better transitions.',
-    modules: [{}, {}, {}, {}, {}, {}, {}, {}], // Full modules
-    expectedModules: 8,
-    complexity: 'advanced',
-    mode: 'cohort',
-    phase: 'edit_requested'
-  },
-  {
-    id: 'course_102',
-    title: 'Intro to UI/UX Principles',
-    tutor: 'John Smith',
-    category: 'Design Systems',
-    description: 'Learn color theory, grid layouts, and accessibility basics for digital products.',
-    modules: [{}, {}, {}], // Completed payload
-    expectedModules: 3,
-    complexity: 'simple',
-    mode: 'on-demand',
-    phase: 'to_view'
-  },
-  {
-    id: 'course_105',
-    title: 'Figma for Complete Beginners',
-    tutor: 'John Smith',
-    category: 'Design Systems',
-    description: 'Walkthrough of auto-layout, components, and basic prototyping in Figma.',
-    modules: [{}], // Incomplete payload
-    expectedModules: 4,
-    complexity: 'simple',
-    mode: 'on-demand',
-    phase: 'to_view'
-  },
-  {
-    id: 'course_103',
-    title: 'Cloud Architecture Workshop',
-    tutor: 'Alice Wang',
-    category: 'DevOps',
-    description: 'Hands on live session building highly available infrastructure on AWS.',
-    modules: [{}, {}, {}, {}, {}],
-    expectedModules: 5,
-    complexity: 'advanced',
-    mode: 'workshop',
-    phase: 'waiting_approval'
-  },
-  {
-    id: 'course_104',
-    title: 'Python for Data Analysis',
-    tutor: 'Bob Miller',
-    category: 'Data Science',
-    description: 'Pandas, NumPy, and beginner statistical models. The complete starter pack for analysts.',
-    feedback: 'Passed all final review checks safely.',
-    modules: [{}, {}, {}, {}, {}, {}],
-    expectedModules: 6,
-    complexity: 'advanced',
-    mode: 'on-demand',
-    phase: 'approved'
-  }
-];
-
-import { courseService, CourseData } from '@/lib/courseService';
+import { CourseData } from '@/lib/courseService';
 
 export const CourseApprovalGrid = () => {
   const [, setLocation] = useLocation();
@@ -115,55 +34,60 @@ export const CourseApprovalGrid = () => {
   const [deliveryFilter, setDeliveryFilter] = useState<string>('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [isActionLoading, setIsActionLoading] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Load from both Simulated Backend (Mock) and Real API
+  // Load real submissions only (no mock cards)
   useEffect(() => {
     const fetchData = async () => {
       try {
         setIsLoading(true);
-        // 1. Fetch Mock Data
-        const mockData = await courseService.fetchCourses();
-        
-        // 2. Fetch Real Submissions if Admin is logged in
+        setLoadError(null);
+        // Fetch Real Submissions if Admin is logged in
         const session = readAdminSession();
         let realData: CourseData[] = [];
-        
-        if (session?.token) {
-          try {
-            const res = await apiRequest('GET', '/api/admin/course-submissions', undefined, { 
-              headers: { 'Authorization': `Bearer ${session.token}` } 
-            });
-            const data = await res.json();
-            
-            if (data.submissions) {
-              realData = data.submissions.map((sub: any) => ({
-                id: sub.submissionId,
-                title: sub.courseName,
-                tutor: sub.tutor?.user?.fullName || "Tutor",
-                category: sub.category,
-                description: sub.description || "Blueprint submission details.",
-                expectedModules: sub.moduleCount || 1,
-                modules: [],
-                complexity: sub.submissionMode === 'advanced' ? 'advanced' : 'simple',
-                mode: 'on-demand',
-                phase: sub.status === 'pending_review' ? 'waiting_approval' : 
-                       sub.status === 'accepted' ? 'approved' :
-                       sub.status === 'rejected' ? 'edit_requested' : 'to_view'
-              }));
-            }
-          } catch (e) {
-            console.error("Real submissions fetch failed:", e);
-          }
+        if (!session?.token) {
+          setLoadError("Missing admin session token. Please sign in again.");
+          return;
         }
 
-        // 3. Unify Datasets
-        setCourses([...mockData, ...realData]);
+        const res = await apiRequest('GET', '/api/admin/course-submissions', undefined, { 
+          headers: { 'Authorization': `Bearer ${session.token}` } 
+        });
+        const data = await res.json();
+        
+        if (data.submissions) {
+          realData = data.submissions.map((sub: any) => ({
+            id: sub.submissionId,
+            title: sub.courseName,
+            tutor: sub.tutor?.user?.fullName || "Tutor",
+            category: sub.category,
+            description: sub.description || "Blueprint submission details.",
+            expectedModules: sub.moduleCount || 1,
+            modules: [],
+            complexity: sub.submissionMode === 'advanced' ? 'advanced' : 'simple',
+            mode: 'on-demand',
+            phase: sub.status === 'pending_review' ? 'waiting_approval' : 
+                   sub.status === 'accepted' ? 'approved' :
+                   sub.status === 'rejected' ? 'edit_requested' : 'to_view'
+          }));
+        }
+
+        setCourses(realData);
       } finally {
         setIsLoading(false);
       }
     };
 
-    fetchData();
+    fetchData().catch((error) => {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error("Real submissions fetch failed:", error);
+      setLoadError(message);
+      toast({
+        title: "Failed to load submissions",
+        description: message,
+        variant: "destructive"
+      });
+    });
   }, []);
 
   // Data Filtering via useMemo
@@ -177,6 +101,15 @@ export const CourseApprovalGrid = () => {
   }, [courses, phaseFilter, complexityFilter, deliveryFilter]);
 
   const handleEditCourse = (courseId: string, complexity: string) => {
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(courseId);
+    if (!isUuid) {
+      toast({
+        title: "Mock course selected",
+        description: "This card is demo data and has no submission record. Please pick a real submission to open the builder.",
+        variant: "destructive"
+      });
+      return;
+    }
     setLocation(`/admin/builder/${courseId}?complexity=${complexity}`);
   };
 
@@ -290,8 +223,14 @@ export const CourseApprovalGrid = () => {
       {filteredCourses.length === 0 ? (
         <div className="bg-white border-2 border-dashed border-[#1E3A47]/10 rounded-3xl p-16 flex flex-col items-center justify-center text-center opacity-60 mt-8">
           <Inbox size={48} className="text-[#1E3A47]/20 mb-4" />
-          <p className="text-xl font-black italic uppercase tracking-tighter">No specific pipeline results</p>
-          <p className="text-sm font-bold mt-2">Try widening the selected filter lanes.</p>
+          <p className="text-xl font-black italic uppercase tracking-tighter">
+            {loadError ? "Unable to load submissions" : "No course submissions found"}
+          </p>
+          <p className="text-sm font-bold mt-2">
+            {loadError
+              ? `Check admin auth or API. Error: ${loadError}`
+              : "Your data should come from course_submissions. If it is empty, no submissions exist yet."}
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6">

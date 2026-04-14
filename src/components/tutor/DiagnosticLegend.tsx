@@ -71,7 +71,7 @@ export default function DiagnosticLegend() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="bg-white rounded-[32px] border border-slate-100 shadow-sm overflow-hidden mb-8 transition-all hover:border-slate-200">
+    <div id="tour-diag-legend" className="bg-white rounded-[32px] border border-slate-100 shadow-sm overflow-hidden mb-8 transition-all hover:border-slate-200">
       {/* ━━━ COLLAPSIBLE HEADER ━━━ */}
       <div 
         onClick={() => setIsOpen(!isOpen)}

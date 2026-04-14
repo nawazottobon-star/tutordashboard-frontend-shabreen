@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
 import {
   DndContext,
@@ -7,11 +7,12 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
-  DragOverlay,
-  useDroppable
+  DragOverlay
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { readAdminSession } from "@/utils/session";
 
 import { Panel, PanelGroup, PanelResizeHandle, ImperativePanelHandle } from "react-resizable-panels";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -20,12 +21,12 @@ import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 
 // Lucide
-import { FileVideo, FileText as FileTextIcon, Layout as LayoutIcon, MonitorPlay, X, Presentation } from "lucide-react";
+import { FileText as FileTextIcon, X, Presentation } from "lucide-react";
 
 // Hooks and Data
 import { useCourseBuilder } from "../../hooks/useCourseBuilder";
-import { MOCK_ASSETS, MOCK_COURSE_FEEDBACK } from "./mockData";
-import { Asset } from "./types";
+import { MOCK_COURSE_FEEDBACK } from "./mockData";
+import type { Asset, Module, SubModule, ContentBlock, MaterialSection } from "./types";
 
 // UI Components
 import { Header } from "@/components/content-management/Header";
@@ -36,7 +37,13 @@ import { DraggableResourceCard } from "@/components/content-management/Draggable
 import { AuditLogSidebar } from "@/components/content-management/AuditLogSidebar";
 import StudentPlayer from "@/components/final-view/StudentPlayer";
 
-import { courseService, CourseData } from "@/lib/courseService";
+import type { CourseData } from "@/lib/courseService";
+import { 
+  buildModulesFromDraftTopics, 
+  buildLayoutAndAssets,
+  type DraftTopic,
+  type DraftContentAsset
+} from "@/lib/draftMappingUtils";
 
 export default function CourseBuilderIDE({ params }: { params: { courseId: string } }) {
   const [, setLocation] = useLocation();
@@ -45,18 +52,146 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
   // 1. Course State (Simulated Backend)
   const [courseData, setCourseData] = useState<CourseData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Load Course on Mount
   useEffect(() => {
-    courseService.fetchCourseById(params.courseId).then(data => {
-      if (data) {
-        setCourseData(data);
-      } else {
-        toast({ title: "Course Not Found", description: "The requested course could not be loaded.", variant: "destructive" });
+    let isMounted = true;
+    const loadCourse = async () => {
+      try {
+        setIsLoading(true);
+        setLoadError(null);
+        const session = readAdminSession();
+        if (!session?.token) {
+          toast({
+            title: "Admin session required",
+            description: "Please sign in to access the builder.",
+            variant: "destructive",
+          });
+          setLocation("/admin");
+          return;
+        }
+
+        const headers = { Authorization: `Bearer ${session.token}` };
+        let submission: any = null;
+        try {
+          const submissionRes = await apiRequest(
+            "GET",
+            `/api/admin/course-submissions/${params.courseId}`,
+            undefined,
+            { headers }
+          );
+          const submissionPayload = await submissionRes.json();
+          submission = submissionPayload.submission;
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          setLoadError(`Submission load failed: ${message}`);
+          toast({
+            title: "Failed to load submission",
+            description: message,
+            variant: "destructive",
+          });
+          setLocation("/admin");
+          return;
+        }
+
+        if (!submission) {
+          toast({
+            title: "Course Not Found",
+            description: "The requested course could not be loaded.",
+            variant: "destructive",
+          });
+          setLocation("/admin");
+          return;
+        }
+
+        let draftTopics: DraftTopic[] = [];
+        let draftAssets: DraftContentAsset[] = [];
+        try {
+          const draftRes = await apiRequest(
+            "GET",
+            `/api/admin/course-submissions/${params.courseId}/draft-topics`,
+            undefined,
+            { headers }
+          );
+          const draftPayload = await draftRes.json();
+          draftTopics = Array.isArray(draftPayload.topics) ? draftPayload.topics : [];
+          draftAssets = Array.isArray(draftPayload.assets) ? draftPayload.assets : [];
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          toast({
+            title: "Draft topics unavailable",
+            description: `${message} — loading structured curriculum instead.`,
+            variant: "default",
+          });
+        }
+
+        const baseModules = (submission.structuredCurriculum as any)?.modules;
+        const baseAssets = (submission.structuredCurriculum as any)?.assets || [];
+        const fallbackModule: Module = {
+          id: `mod-${submission.submissionId || params.courseId}-default`,
+          title: submission.courseName || "Course Module 1",
+          subModules: [],
+        };
+
+        const baseCourseData: CourseData = {
+          id: submission.submissionId,
+          title: submission.courseName || "Untitled Course",
+          tutor: submission.tutor?.user?.fullName || "Tutor",
+          category: submission.category || "General",
+          description: submission.description || "",
+          complexity: submission.submissionMode === "advanced" ? "advanced" : "simple",
+          mode: "on-demand",
+          phase:
+            submission.status === "rejected"
+              ? "edit_requested"
+              : submission.status === "pending_review"
+                ? "waiting_approval"
+                : submission.status === "accepted"
+                  ? "approved"
+                  : "to_view",
+          expectedModules: submission.moduleCount || 1,
+          modules: Array.isArray(baseModules) && baseModules.length > 0 ? baseModules : [fallbackModule],
+          assets: Array.isArray(baseAssets) ? baseAssets : [],
+        };
+
+        const { modules: nextModules, assets: nextAssets } =
+          draftTopics.length > 0 ? buildModulesFromDraftTopics(draftTopics, draftAssets, baseCourseData.assets) : {
+            modules: baseCourseData.modules,
+            assets: baseCourseData.assets
+          };
+
+        if (isMounted) {
+          setCourseData({
+            ...baseCourseData,
+            modules: nextModules,
+            assets: nextAssets,
+          });
+        }
+      } catch (error) {
+        console.error("Failed to load builder data", error);
+        const message = error instanceof Error ? error.message : String(error);
+        const isNotFound = message.includes("404");
+        setLoadError(message);
+        toast({
+          title: isNotFound ? "Submission not found" : "Failed to load course",
+          description: isNotFound
+            ? "No submission exists for this ID. This happens if you open a mock course card. Please select a real submission."
+            : `Unable to load the builder data. ${message}`,
+          variant: "destructive",
+        });
         setLocation("/admin");
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
       }
-      setIsLoading(false);
-    });
+    };
+
+    loadCourse();
+    return () => {
+      isMounted = false;
+    };
   }, [params.courseId, setLocation, toast]);
 
   const complexity = courseData?.complexity || "advanced"; 
@@ -103,35 +238,241 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
   const [viewMode, setViewMode] = useState<"edit" | "preview">("edit");
   const [localAssets, setLocalAssets] = useState<Asset[]>([]);
 
-  // Persistence handler
+  // Dirty / unsaved-changes tracking
+  const [isDirty, setIsDirty] = useState(false);
+
+  // Final View — DB-fetched snapshot (separate from live edit state)
+  const [previewCourseData, setPreviewCourseData] = useState<{ title: string; modules: any[]; assets: any[] } | null>(null);
+  const [isPreviewLoading, setIsPreviewLoading] = useState(false);
+
+  // Save guard dialog
+  const [showSaveGuard, setShowSaveGuard] = useState(false);
+
+  const allAssets = [...(courseData?.assets || []), ...localAssets];
+
+  const findAssetById = (id: string | null | undefined) => {
+    if (!id) return null;
+    return allAssets.find((asset) => asset.id === id) || null;
+  };
+
+  const buildDraftTopicsPayload = () => {
+    const topics: DraftTopic[] = [];
+    const assets: DraftContentAsset[] = [];
+
+    modules.forEach((module, moduleIndex) => {
+      const moduleNo = moduleIndex + 1;
+      const moduleName = module.title || `Module ${moduleNo}`;
+
+      module.subModules.forEach((subModule, topicIndex) => {
+        const topicNumber = topicIndex + 1;
+        const topicName = subModule.title || `Topic ${topicNumber}`;
+
+        const videoUrl = findAssetById(subModule.videoAssetId)?.url || null;
+        const pptUrl = findAssetById(subModule.slidesAssetId)?.url || null;
+        const { layout, assets: blockAssets } = buildLayoutAndAssets(
+          subModule,
+          moduleNo,
+          topicNumber,
+          allAssets
+        );
+        const contentType = videoUrl ? "video" : pptUrl ? "slides" : "reading";
+
+        assets.push(...blockAssets);
+
+        topics.push({
+          moduleNo,
+          moduleName,
+          topicNumber,
+          topicName,
+          contentType,
+          videoUrl,
+          pptUrl,
+          textContent: layout,
+          isPreview: false,
+        });
+      });
+    });
+
+    return { topics, assets };
+  };
+
   const handleSave = async () => {
     if (!courseData) return;
-    
-    // 1. Merge local uploads into the persistent asset list
-    // Filter for unique IDs to prevent duplicate entries if something went wrong
-    const newAssets = localAssets.map(a => ({
-      ...a,
-      source: "cm" as const // Standardize source as 'cm' (Team Pool) once saved
-    }));
 
-    const updatedAssets = [...courseData.assets, ...newAssets];
+    const session = readAdminSession();
+    if (!session?.token) {
+      toast({
+        title: "Admin session required",
+        description: "Please sign in to save drafts.",
+        variant: "destructive",
+      });
+      return;
+    }
 
-    const updatedCourse: CourseData = {
-      ...courseData,
-      modules: modules,
-      assets: updatedAssets
-    };
-    
-    await courseService.saveCourse(updatedCourse);
-    
-    // 2. Clear local session assets as they are now in the course data
-    setLocalAssets([]);
-    
-    // 3. Update the base courseData state to reflect the new persistent list
-    setCourseData(updatedCourse);
-    
-    toast({ title: "Progress Saved", description: "Course content and new assets have been committed to local storage." });
+    try {
+      const { topics, assets } = buildDraftTopicsPayload();
+      await apiRequest(
+        "PUT",
+        `/api/admin/course-submissions/${courseData.id}/draft-topics`,
+        { topics, assets },
+        { headers: { Authorization: `Bearer ${session.token}` } }
+      );
+      setIsDirty(false);
+      toast({
+        title: "Draft Saved",
+        description: "Draft topics have been saved to the database.",
+      });
+    } catch (error: any) {
+      console.error("Failed to save draft topics", error);
+      toast({
+        title: "Save Failed",
+        description: error?.message || "Unable to save draft topics.",
+        variant: "destructive",
+      });
+    }
   };
+
+  const handlePublish = async () => {
+    console.warn("[DEBUG] IDE: handlePublish entry point detected.");
+    if (!courseData?.id) {
+       console.error("[DEBUG] IDE: courseData.id is MISSING!");
+       return;
+    }
+    if (!courseData) return;
+
+    const confirmed = window.confirm(
+      "Are you sure you want to publish? This will make the current draft live for students and move the course to 'Approved' status."
+    );
+    if (!confirmed) return;
+
+    const session = readAdminSession();
+    if (!session?.token) {
+      toast({
+        title: "Admin session required",
+        description: "Please sign in to publish this course.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      console.log(`[Publish] Initiating publish for submission: ${courseData.id}`);
+      const response = await apiRequest(
+        "POST",
+        `/api/admin/course-submissions/${courseData.id}/publish-topics`,
+        undefined,
+        { headers: { Authorization: `Bearer ${session.token}` } }
+      );
+      
+      const result = await response.json();
+      console.log("[Publish] Success:", result);
+
+      toast({
+        title: "Course Published Successfully",
+        description: "Curriculum is now live. Redirecting to dashboard...",
+      });
+
+      // Give the user a moment to see the success toast before redirecting
+      setTimeout(() => {
+        setLocation("/admin");
+      }, 1500);
+    } catch (error: any) {
+      console.error("[Publish] Failed:", error);
+      alert("❌ PUBLISH FAILED (IDE): " + (error.message || "Unknown error"));
+      
+      toast({
+        title: "Publish Failed",
+        description: error?.message || "An unexpected error occurred during publication.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // --- Global Debug Exposure ---
+  // Must be before any early returns to satisfy React Hook rules
+  useEffect(() => {
+    (window as any).triggerPublish = handlePublish;
+    console.log("[DEBUG] IDE: window.triggerPublish is now available.");
+    return () => { 
+      if ((window as any).triggerPublish === handlePublish) {
+        delete (window as any).triggerPublish;
+      }
+    };
+  }, [handlePublish]);
+
+  // Track dirty state — skip the first two module changes:
+  const modulesChangeCount = useRef(0);
+  useEffect(() => {
+    modulesChangeCount.current += 1;
+    if (modulesChangeCount.current <= 2) return; 
+    setIsDirty(true);
+  }, [modules]);
+
+  // Fetch the saved draft from DB and build a StudentPlayer-compatible snapshot
+  const enterPreviewMode = useCallback(async () => {
+    if (!courseData) return;
+    const session = readAdminSession();
+    if (!session?.token) return;
+
+    setIsPreviewLoading(true);
+    setViewMode("preview");
+
+    try {
+      const headers = { Authorization: `Bearer ${session.token}` };
+      const draftRes = await apiRequest(
+        "GET",
+        `/api/admin/course-submissions/${courseData.id}/draft-topics`,
+        undefined,
+        { headers }
+      );
+      const draftPayload = await draftRes.json();
+      const draftTopics = Array.isArray(draftPayload.topics) ? draftPayload.topics : [];
+      const draftAssets = Array.isArray(draftPayload.assets) ? draftPayload.assets : [];
+
+      const { modules: previewModules, assets: previewAssets } =
+        draftTopics.length > 0
+          ? buildModulesFromDraftTopics(draftTopics, draftAssets, courseData.assets)
+          : { modules: courseData.modules, assets: courseData.assets };
+
+      setPreviewCourseData({
+        title: courseData.title || "Course Preview",
+        modules: previewModules,
+        assets: previewAssets,
+      });
+    } catch (err) {
+      console.error("Failed to load preview from DB", err);
+      toast({
+        title: "Preview unavailable",
+        description: "Could not fetch the saved draft. Please save first and try again.",
+        variant: "destructive",
+      });
+      setViewMode("edit");
+    } finally {
+      setIsPreviewLoading(false);
+    }
+  }, [courseData, toast]);
+
+  const handleRequestPreview = useCallback(() => {
+    if (isDirty) {
+      setShowSaveGuard(true);
+    } else {
+      enterPreviewMode();
+    }
+  }, [isDirty, enterPreviewMode]);
+
+  const handleSaveAndPreview = async () => {
+    setShowSaveGuard(false);
+    await handleSave();
+    setIsDirty(false);
+    enterPreviewMode();
+  };
+
+  const handleDiscardAndPreview = () => {
+    setShowSaveGuard(false);
+    setIsDirty(false);
+    enterPreviewMode();
+  };
+
 
   // DND Handlers
   const sensors = useSensors(
@@ -148,14 +489,6 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
     );
   }
   
-  // Combined asset library (Course-Specific + Local Session)
-  const allAssets = [...(courseData?.assets || []), ...localAssets];
-  
-  const findAssetById = (id: string | null) => {
-    if (!id) return null;
-    return allAssets.find(a => a.id === id) || null;
-  };
-
   const handleDragStart = (event: any) => {
     setActiveDragId(event.active.id);
     setActiveDragAsset(event.active.data.current?.asset);
@@ -282,6 +615,7 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
       )}>
         <Header 
           modules={modules}
+          courseTitle={courseData?.title}
           activeModule={activeModule}
           activeSubModule={activeSubModule}
           expectedModuleCount={expectedModuleCount}
@@ -293,33 +627,41 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
           toggleRightPanel={toggleRightPanel}
           setLocation={setLocation}
           onSave={handleSave}
+          onPublish={handlePublish}
           onOpenAuditLog={() => setIsAuditLogOpen(true)}
           viewMode={viewMode}
+          isDirty={isDirty}
           setViewMode={(mode: "edit" | "preview") => {
-            setViewMode(mode);
-            // Auto collapse/expand panels based on mode
-            if (mode === 'preview') {
-              if (rightPanelRef.current) rightPanelRef.current.collapse();
-            } else {
-              if (rightPanelRef.current) rightPanelRef.current.expand();
+            if (mode === "preview") {
+              handleRequestPreview();
+              // Panel collapse handled inside enterPreviewMode after fetch
+              return;
             }
+            setViewMode(mode);
+            if (rightPanelRef.current) rightPanelRef.current.expand();
           }}
         />
 
         <div className="flex-1 min-h-0 relative">
           {viewMode === "preview" ? (
             <div className="h-full bg-[#f8f1e6] animate-in fade-in duration-500">
-              <StudentPlayer 
-                courseData={{
-                  title: activeModule?.title || "Course Preview",
-                  modules: modules,
-                  assets: allAssets
-                }} 
-                initialSubModuleId={activeSubModuleId || undefined}
-              />
+              {isPreviewLoading || !previewCourseData ? (
+                <div className="h-full flex flex-col items-center justify-center gap-4 text-[#1E3A47]/30">
+                  <Loader2 className="w-10 h-10 animate-spin text-[#B24531]" />
+                  <p className="text-xs font-black uppercase tracking-[0.2em]">Loading saved draft&hellip;</p>
+                </div>
+              ) : (
+                <StudentPlayer 
+                  courseData={previewCourseData} 
+                  initialSubModuleId={activeSubModuleId || undefined}
+                />
+              )}
               <div className="absolute top-6 right-6 z-[100]">
                 <Button 
-                  onClick={() => setViewMode("edit")}
+                  onClick={() => {
+                    setViewMode("edit");
+                    if (rightPanelRef.current) rightPanelRef.current.expand();
+                  }}
                   className="bg-black/80 hover:bg-black text-white border-none rounded-full px-6 py-5 shadow-2xl backdrop-blur-md font-black uppercase tracking-widest text-[10px]"
                 >
                   Return to Builder
@@ -478,8 +820,55 @@ export default function CourseBuilderIDE({ params }: { params: { courseId: strin
           isOpen={isAuditLogOpen}
           onClose={() => setIsAuditLogOpen(false)}
           courseTitle={activeModule?.title || "Course Builder"}
+          modules={modules}
+          currentPersona="Admin"
+          submissionId={params.courseId}
         />
+
+        {/* Unsaved Changes Guard Dialog */}
+        <Dialog open={showSaveGuard} onOpenChange={setShowSaveGuard}>
+          <DialogContent className="max-w-md bg-white border-none rounded-3xl shadow-2xl p-0 overflow-hidden">
+            <div className="p-8 space-y-6">
+              <div className="space-y-2">
+                <div className="w-12 h-12 rounded-2xl bg-amber-100 flex items-center justify-center">
+                  <FileTextIcon className="w-6 h-6 text-amber-600" />
+                </div>
+                <DialogHeader>
+                  <DialogTitle className="text-xl font-black text-[#1E3A47] tracking-tight">Unsaved Changes</DialogTitle>
+                </DialogHeader>
+                <p className="text-sm text-[#1E3A47]/60 leading-relaxed">
+                  You have unsaved changes in the editor. The Final View always shows the last <strong>saved</strong> version from the database.
+                </p>
+                <p className="text-sm text-[#1E3A47]/60 leading-relaxed">
+                  Would you like to save your current changes before previewing?
+                </p>
+              </div>
+              <div className="flex flex-col gap-3">
+                <Button
+                  onClick={handleSaveAndPreview}
+                  className="w-full bg-[#B24531] hover:bg-[#9a3a29] text-white rounded-2xl h-12 font-black uppercase tracking-widest text-[11px]"
+                >
+                  Save &amp; Preview
+                </Button>
+                <Button
+                  onClick={handleDiscardAndPreview}
+                  variant="outline"
+                  className="w-full border-[#1E3A47]/10 text-[#1E3A47]/60 hover:text-[#B24531] hover:border-[#B24531]/30 rounded-2xl h-12 font-bold text-[11px]"
+                >
+                  Preview Last Saved (Discard unsaved)
+                </Button>
+                <Button
+                  onClick={() => setShowSaveGuard(false)}
+                  variant="ghost"
+                  className="w-full text-[#1E3A47]/30 hover:text-[#1E3A47]/60 rounded-2xl h-10 text-[11px]"
+                >
+                  Cancel — Stay in Editor
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </DndContext>
   );
-}
+};

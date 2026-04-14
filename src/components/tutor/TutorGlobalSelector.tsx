@@ -146,7 +146,7 @@ export default function TutorGlobalSelector() {
   const cohortDisabled = selectedFormat !== "cohort" || cohortsLoading || cohorts.length === 0;
 
   return (
-    <div className="flex items-center gap-1.5 rounded-2xl border border-slate-100 bg-white/80 px-3 py-1.5 shadow-sm flex-nowrap overflow-x-auto">
+    <div id="tour-selection-hub" className="flex items-center gap-1.5 rounded-2xl border border-slate-100 bg-white/80 px-3 py-1.5 shadow-sm flex-nowrap overflow-x-auto">
       <button
         onClick={() => handleCourseSelect(null)}
         className={`flex h-8 items-center gap-1.5 rounded-xl border border-transparent px-3 text-[10px] font-black uppercase tracking-widest transition-all ${
@@ -192,30 +192,32 @@ export default function TutorGlobalSelector() {
       </Select>
 
       {selectedFormat === "cohort" && (
-        <Select
-          value={selectedCohortId ?? undefined}
-          onValueChange={handleCohortSelect}
-          disabled={cohortDisabled}
-        >
-          <SelectTrigger className="h-8 min-w-[150px] rounded-xl border-slate-200 bg-white text-[10px] font-semibold">
-            <SelectValue
-              placeholder={
-                cohortsLoading
-                  ? "Loading cohorts..."
-                  : cohorts.length === 0
-                  ? "No cohorts"
-                  : "Select cohort"
-              }
-            />
-          </SelectTrigger>
-          <SelectContent>
-            {cohorts.map((cohort) => (
-              <SelectItem key={cohort.cohortId} value={cohort.cohortId}>
-                {cohort.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div id="tour-cohort-selector">
+          <Select
+            value={selectedCohortId ?? undefined}
+            onValueChange={handleCohortSelect}
+            disabled={cohortDisabled}
+          >
+            <SelectTrigger className="h-8 min-w-[150px] rounded-xl border-slate-200 bg-white text-[10px] font-semibold">
+              <SelectValue
+                placeholder={
+                  cohortsLoading
+                    ? "Loading cohorts..."
+                    : cohorts.length === 0
+                    ? "No cohorts"
+                    : "Select cohort"
+                }
+              />
+            </SelectTrigger>
+            <SelectContent style={{ zIndex: 99999 }}>
+              {cohorts.map((cohort) => (
+                <SelectItem key={cohort.cohortId} value={cohort.cohortId}>
+                  {cohort.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       )}
     </div>
   );

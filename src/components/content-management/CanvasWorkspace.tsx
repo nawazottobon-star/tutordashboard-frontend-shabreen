@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { cn, getYouTubeEmbedUrl } from "@/lib/utils";
 import { Video, Presentation, HelpCircle, FileVideo, Type, Layout as LayoutIcon, FileText as FileTextIcon, Trash2, CheckCircle2, X as XIcon, Bold, Italic, Heading1, List, Dna, Edit2, Check, AlertCircle, ArrowLeft, ArrowRight, ChevronRight, CheckSquare, Plus, PlusCircle, Image as ImageIcon } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -95,17 +95,18 @@ export function CanvasWorkspace({
     e.preventDefault();
     e.stopPropagation();
 
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      if (!activeSubModuleId) {
-        toast({
-          title: "Selection Required",
-          description: "Please select a submodule first before adding content.",
-          variant: "destructive"
-        });
-        return;
-      }
-      const file = e.dataTransfer.files[0];
+    if (!activeSubModuleId) {
+      toast({
+        title: "Selection Required",
+        description: "Please select a submodule first before adding content.",
+        variant: "destructive"
+      });
+      return;
+    }
 
+    // 1. Handle File Drops
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      const file = e.dataTransfer.files[0];
       let assetType: "video" | "slides" | "document" | "image" = "document";
       const name = file.name.toLowerCase();
       if (file.type.includes("video") || name.endsWith(".mp4") || name.endsWith(".webm") || name.endsWith(".mov")) {
@@ -130,27 +131,62 @@ export function CanvasWorkspace({
 
       if (dropzoneType === "video") {
         if (newAsset.type !== "video") {
-          toast({
-            title: "Incompatible File",
-            description: "The top video player only accepts video files.",
-            variant: "destructive"
-          });
+          toast({ title: "Incompatible File", description: "The top video player only accepts video files.", variant: "destructive" });
           return;
         }
         linkVideoToSubModule(newAsset);
       } else if (dropzoneType === "slides") {
         if (newAsset.type !== "slides") {
-          toast({
-            title: "Incompatible File",
-            description: "The top slide viewer only accepts PDF/Slide files.",
-            variant: "destructive"
-          });
+          toast({ title: "Incompatible File", description: "The top slide viewer only accepts PDF/Slide files.", variant: "destructive" });
           return;
         }
         linkSlidesToSubModule(newAsset);
       } else {
         const blockType = newAsset.type === "video" ? "video" : (newAsset.type === "document" ? "material" : (newAsset.type === "image" ? "image" : "slides"));
         addContentBlock(blockType, newAsset);
+      }
+      return;
+    }
+
+    // 2. Handle Text/URL Drops — only allowed on specific dropzones (video/slides), NOT the general canvas
+    if (dropzoneType === "canvas") return;
+
+    const droppedText = e.dataTransfer.getData("text/plain") || e.dataTransfer.getData("text/uri-list");
+    if (droppedText) {
+      const urlPattern = /^(https?:\/\/[^\s]+)$/;
+      const match = droppedText.match(urlPattern);
+      if (match) {
+        const url = match[1];
+        const isYouTube = url.includes("youtube.com") || url.includes("youtu.be");
+        let assetType: Asset["type"] = "document";
+
+        if (dropzoneType === "video" || url.toLowerCase().match(/\.(mp4|webm|mov)$/) || isYouTube) {
+          assetType = "video";
+        } else if (dropzoneType === "slides" || url.toLowerCase().match(/\.(pdf|ppt|pptx)$/)) {
+          assetType = "slides";
+        } else if (url.toLowerCase().match(/\.(jpeg|jpg|gif|png|svg|webp)$/)) {
+          assetType = "image";
+        }
+
+        const newAsset: Asset = {
+          id: `link-${Date.now()}`,
+          title: url.split("/").pop() || "Web Resource",
+          type: assetType,
+          size: "External Link",
+          url: url,
+          source: "local",
+          createdAt: new Date().toISOString()
+        };
+
+        setLocalAssets((prev: Asset[]) => [...prev, newAsset]);
+
+        if (dropzoneType === "video") {
+          linkVideoToSubModule(newAsset);
+        } else if (dropzoneType === "slides") {
+          linkSlidesToSubModule(newAsset);
+        }
+
+        toast({ title: "Link Added", description: `Linked external ${assetType} source.` });
       }
     }
   };
@@ -159,9 +195,9 @@ export function CanvasWorkspace({
     e.preventDefault();
     e.stopPropagation();
 
+    // 1. Handle File Drops
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       const file = e.dataTransfer.files[0];
-
       let assetType: "video" | "slides" | "document" | "image" = "document";
       const name = file.name.toLowerCase();
       if (file.type.includes("video") || name.endsWith(".mp4") || name.endsWith(".webm") || name.endsWith(".mov")) {
@@ -175,35 +211,19 @@ export function CanvasWorkspace({
       }
 
       if (block.type === "video" && assetType !== "video") {
-        toast({
-          title: "Type Mismatch",
-          description: "A Video block only accepts mp4/video files.",
-          variant: "destructive"
-        });
+        toast({ title: "Type Mismatch", description: "A Video block only accepts mp4/video files.", variant: "destructive" });
         return;
       }
       if (block.type === "slides" && assetType !== "slides") {
-        toast({
-          title: "Type Mismatch",
-          description: "A Slides block only accepts ppt/pdf slide files.",
-          variant: "destructive"
-        });
+        toast({ title: "Type Mismatch", description: "A Slides block only accepts ppt/pdf slide files.", variant: "destructive" });
         return;
       }
       if (block.type === "material" && assetType !== "document" && assetType !== "image") {
-        toast({
-          title: "Type Mismatch",
-          description: "A Material block only accepts document or image files.",
-          variant: "destructive"
-        });
+        toast({ title: "Type Mismatch", description: "A Material block only accepts document or image files.", variant: "destructive" });
         return;
       }
       if (block.type === "image" && assetType !== "image") {
-        toast({
-          title: "Type Mismatch",
-          description: "An Image block only accepts image files (PNG, JPG, SVG, GIF).",
-          variant: "destructive"
-        });
+        toast({ title: "Type Mismatch", description: "An Image block only accepts image files (PNG, JPG, SVG, GIF).", variant: "destructive" });
         return;
       }
 
@@ -219,6 +239,60 @@ export function CanvasWorkspace({
 
       setLocalAssets((prev: Asset[]) => [...prev, newAsset]);
       linkAsset(block.id, newAsset);
+      return;
+    }
+
+    // 2. Handle Text/URL Drops — strictly validated against block type
+    const droppedText = e.dataTransfer.getData("text/plain") || e.dataTransfer.getData("text/uri-list");
+    if (droppedText) {
+      const urlPattern = /^(https?:\/\/[^\s]+)$/;
+      const match = droppedText.match(urlPattern);
+      if (!match) return;
+
+      const url = match[1];
+      const urlLower = url.toLowerCase();
+      const isYouTube = url.includes("youtube.com") || url.includes("youtu.be");
+
+      // Detect the link's actual type from its extension/pattern
+      let detectedType: Asset["type"] = "document";
+      if (isYouTube || urlLower.match(/\.(mp4|webm|mov)$/)) {
+        detectedType = "video";
+      } else if (urlLower.match(/\.(pdf|ppt|pptx)$/)) {
+        detectedType = "slides";
+      } else if (urlLower.match(/\.(jpeg|jpg|gif|png|svg|webp)$/)) {
+        detectedType = "image";
+      } else if (urlLower.includes(".s3.") || urlLower.includes("amazonaws.com")) {
+        // For S3 links without clear extensions, trust the block type
+        detectedType = block.type as Asset["type"];
+      }
+
+      // Strict type matching: reject the link if it doesn't belong in this block
+      if (block.type === "video" && detectedType !== "video") {
+        toast({ title: "Type Mismatch", description: "Drop a YouTube link or a direct video URL (.mp4, .webm) onto a Video block.", variant: "destructive" });
+        return;
+      }
+      if (block.type === "slides" && detectedType !== "slides") {
+        toast({ title: "Type Mismatch", description: "Drop an S3 / direct link to a .pdf, .ppt or .pptx file onto a Slides block.", variant: "destructive" });
+        return;
+      }
+      if (block.type === "image" && detectedType !== "image") {
+        toast({ title: "Type Mismatch", description: "Drop a direct image URL (.jpg, .png, .gif, .svg, .webp) onto an Image block.", variant: "destructive" });
+        return;
+      }
+
+      const newAsset: Asset = {
+        id: `link-${Date.now()}`,
+        title: url.split("/").pop() || "Web Resource",
+        type: detectedType,
+        size: "External Link",
+        url: url,
+        source: "local",
+        createdAt: new Date().toISOString()
+      };
+
+      setLocalAssets((prev: Asset[]) => [...prev, newAsset]);
+      linkAsset(block.id, newAsset);
+      toast({ title: "Link Attached", description: `${block.type.charAt(0).toUpperCase() + block.type.slice(1)} block linked successfully.` });
     }
   };
 
@@ -249,12 +323,32 @@ export function CanvasWorkspace({
               >
                 {isPlayerActive ? (
                   <div className="w-full h-full relative z-20 bg-black animate-in fade-in duration-500">
-                    <video
-                      src={allAssets.find((a: Asset) => a.id === activeSubModule.videoAssetId)?.url}
-                      controls
-                      autoPlay
-                      className="w-full h-full object-contain"
-                    />
+                    {(() => {
+                      const url = allAssets.find((a: Asset) => a.id === activeSubModule.videoAssetId)?.url || "";
+                      const youtubeUrl = getYouTubeEmbedUrl(url);
+                      
+                      if (youtubeUrl) {
+                        return (
+                          <iframe
+                            src={youtubeUrl}
+                            className="w-full h-full border-none"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                          />
+                        );
+                      }
+                      
+                      return (
+                        <video
+                          src={url}
+                          controls
+                          autoPlay
+                          playsInline
+                          crossOrigin="anonymous"
+                          className="w-full h-full object-contain"
+                        />
+                      );
+                    })()}
                     <Button
                       variant="secondary"
                       size="sm"
@@ -438,7 +532,7 @@ export function CanvasWorkspace({
                         {viewMode === "preview" ? (
                           <div className={cn(
                             "transition-all",
-                            block.type === "material" ? "prose prose-base max-w-none text-[#2c3e50] bg-white p-8 sm:p-12 rounded-[3rem] border border-[#e8e1d8] shadow-[0_20px_60px_rgba(0,0,0,0.08)]" : "space-y-4"
+                            block.type === "material" ? "max-w-none text-[#1E3A47] bg-white p-8 sm:p-12 rounded-[3rem] border border-[#e8e1d8] shadow-[0_20px_60px_rgba(0,0,0,0.08)]" : "space-y-4"
                           )}>
                             {block.type === "material" ? (
                               <div className="space-y-8 animate-in fade-in duration-700">
@@ -486,12 +580,42 @@ export function CanvasWorkspace({
 
                                 {block.assetId && block.type === "video" && (
                                   <div className="aspect-video bg-black rounded-[2rem] overflow-hidden relative group/v shadow-lg border border-[#1E3A47]/5">
-                                    <video
-                                      key={block.assetId}
-                                      src={allAssets.find((a: Asset) => a.id === block.assetId)?.url}
-                                      controls
-                                      className="w-full h-full object-contain"
-                                    />
+                                    {(() => {
+                                      const url = allAssets.find((a: Asset) => a.id === block.assetId)?.url || "";
+                                      const youtubeUrl = getYouTubeEmbedUrl(url);
+
+                                      if (youtubeUrl) {
+                                        return (
+                                          <iframe
+                                            src={youtubeUrl}
+                                            className="w-full h-full border-none"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                            allowFullScreen
+                                          />
+                                        );
+                                      }
+
+                                      return (
+                                        <video
+                                          key={block.assetId}
+                                          src={url}
+                                          controls
+                                          playsInline
+                                          crossOrigin="anonymous"
+                                          className="w-full h-full object-contain"
+                                        />
+                                      );
+                                    })()}
+                                    <div className="absolute bottom-4 right-4 opacity-0 group-hover/v:opacity-100 transition-opacity">
+                                      <Button 
+                                        variant="outline" 
+                                        size="sm" 
+                                        className="bg-white/10 border-white/20 text-white text-[10px] h-7 backdrop-blur-md"
+                                        onClick={() => window.open(allAssets.find((a: Asset) => a.id === block.assetId)?.url, '_blank')}
+                                      >
+                                        Source Link
+                                      </Button>
+                                    </div>
                                   </div>
                                 )}
 
@@ -517,6 +641,7 @@ export function CanvasWorkspace({
                                     <img
                                       src={allAssets.find((a: Asset) => a.id === block.assetId)?.url}
                                       alt={block.title}
+                                      crossOrigin="anonymous"
                                       className={cn(
                                         "w-full h-auto object-contain max-h-[600px] transition-transform duration-500",
                                         viewMode === 'preview' ? "hover:scale-105" : ""
@@ -643,15 +768,25 @@ export function CanvasWorkspace({
                               />
                             )}
 
-                            {/* Media Blocks Visualization */}
+                            {/* Media Blocks — empty state dropzone */}
                             {(block.type === "video" || block.type === "slides" || block.type === "image") && !block.assetId && (
-                              <label className="mt-6 h-48 bg-white/40 border-2 border-dashed border-[#1E3A47]/10 rounded-3xl flex flex-col items-center justify-center gap-4 cursor-pointer hover:border-[#B24531]/40 hover:bg-[#B24531]/5 transition-all group/upload">
+                              <label
+                                className="mt-6 h-48 bg-white/40 border-2 border-dashed border-[#1E3A47]/10 rounded-3xl flex flex-col items-center justify-center gap-4 cursor-pointer hover:border-[#B24531]/40 hover:bg-[#B24531]/5 transition-all group/upload"
+                                onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                                onDrop={(e) => handleBlockNativeDrop(e, block)}
+                              >
                                 <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-[#1E3A47]/20 group-hover/upload:text-[#B24531] transition-colors shadow-sm">
                                   {block.type === "video" ? <Video className="w-6 h-6" /> : block.type === "image" ? <ImageIcon className="w-6 h-6" /> : <Presentation className="w-6 h-6" />}
                                 </div>
                                 <div className="text-center">
-                                  <p className="text-sm font-black text-[#1E3A47]">Click or Drop {block.type.toUpperCase()}</p>
-                                  <p className="text-[9px] font-bold text-[#1E3A47]/30 uppercase tracking-[0.2em] mt-1">{block.type === "video" ? "MP4, WebM (Max 5G)" : block.type === "image" ? "PNG, JPG, SVG, GIF" : "PDF, PPTX"}</p>
+                                  <p className="text-sm font-black text-[#1E3A47]">Click, Drop file or Paste link</p>
+                                  <p className="text-[9px] font-bold text-[#1E3A47]/30 uppercase tracking-[0.2em] mt-1">
+                                    {block.type === "video"
+                                      ? "MP4 · WebM · YouTube URL"
+                                      : block.type === "image"
+                                        ? "PNG · JPG · SVG · GIF · S3 Link"
+                                        : "PDF · PPTX · S3 Link"}
+                                  </p>
                                 </div>
                                 <input
                                   type="file"
@@ -686,14 +821,44 @@ export function CanvasWorkspace({
                             )}
 
                             {block.assetId && block.type === "video" && (
-                              <div className="mt-6 aspect-video bg-black rounded-[2rem] overflow-hidden relative group/v shadow-lg border border-[#1E3A47]/5">
-                                <video
-                                  key={block.assetId}
-                                  src={allAssets.find((a: Asset) => a.id === block.assetId)?.url}
-                                  controls
-                                  className="w-full h-full object-contain"
-                                />
-                              </div>
+                               <div className="mt-6 aspect-video bg-black rounded-[2rem] overflow-hidden relative group/v shadow-lg border border-[#1E3A47]/5">
+                                 {(() => {
+                                   const url = allAssets.find((a: Asset) => a.id === block.assetId)?.url || "";
+                                   const youtubeUrl = getYouTubeEmbedUrl(url);
+
+                                   if (youtubeUrl) {
+                                     return (
+                                       <iframe
+                                         src={youtubeUrl}
+                                         className="w-full h-full border-none"
+                                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                         allowFullScreen
+                                       />
+                                     );
+                                   }
+
+                                   return (
+                                     <video
+                                       key={block.assetId}
+                                       src={url}
+                                       controls
+                                       playsInline
+                                       crossOrigin="anonymous"
+                                       className="w-full h-full object-contain"
+                                     />
+                                   );
+                                 })()}
+                                 <div className="absolute bottom-4 right-4 opacity-0 group-hover/v:opacity-100 transition-opacity hover:z-50">
+                                   <Button 
+                                     variant="outline" 
+                                     size="sm" 
+                                     className="bg-white/10 border-white/20 text-white text-[10px] h-7 backdrop-blur-md"
+                                     onClick={() => window.open(allAssets.find((a: Asset) => a.id === block.assetId)?.url, '_blank')}
+                                   >
+                                     Open Source
+                                   </Button>
+                                 </div>
+                               </div>
                             )}
 
                             {block.assetId && block.type === "slides" && (

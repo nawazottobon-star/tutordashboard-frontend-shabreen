@@ -16,8 +16,10 @@ export function Header({
   setLocation,
   onOpenAuditLog,
   onSave,
+  onPublish,
   viewMode,
-  setViewMode
+  setViewMode,
+  courseTitle
 }: any) {
   const isPreview = viewMode === "preview";
   const courseProgress = (modules.length / expectedModuleCount) * 100;
@@ -38,6 +40,8 @@ export function Header({
         };
       }
 
+      /* 
+      // Temporarily relaxing validation to allow publishing courses with empty assessments or sub-modules
       for (const sub of mod.subModules) {
         const hasAsset = !!sub.videoAssetId || !!sub.slidesAssetId;
         const hasContentBlocks = sub.content && sub.content.length > 0;
@@ -50,18 +54,36 @@ export function Header({
           };
         }
       }
+      */
     }
 
     return { valid: true };
   };
 
-  const handlePublish = () => {
+  const handlePublish = async () => {
+    console.log("[DEBUG] Header: handlePublish triggered. Checking validation...");
+    (window as any).lastHeaderAction = "publish_triggered";
+    
     const validation = validateCourse();
     if (!validation.valid) {
+      console.warn("[DEBUG] Header: Validation failed", validation.message);
       alert(`⚠️ Cannot Submit for Review\n\n${validation.message}`);
       return;
     }
     
+    console.log("[DEBUG] Header: Validation passed. Calling onPublish...");
+    if (onPublish) {
+      try {
+        await onPublish();
+      } catch (err: any) {
+        console.error("[DEBUG] Header: onPublish failed", err);
+        alert("CRITICAL ERROR in handlePublish: " + err.message);
+      }
+      return;
+    } else {
+      console.error("[DEBUG] Header: onPublish prop is MISSING!");
+    }
+
     alert("✨ Course Submitted for Review Successfully!\nYour curriculum is now in the admin pipeline.");
     setLocation("/admin");
   };
@@ -91,7 +113,7 @@ export function Header({
           <div className="flex flex-col min-w-0">
             <p className="text-[10px] text-[#f8f1e6]/60 font-bold uppercase tracking-wider">
               {activeSubModule?.moduleNo === 0 || !activeSubModule?.moduleNo 
-                ? (complexity === "advanced" ? "Advanced React" : "Getting Started") 
+                ? (courseTitle || (complexity === "advanced" ? "Advanced React" : "Getting Started")) 
                 : `Module ${activeSubModule.moduleNo}`}
             </p>
             <h1 className="text-base md:text-xl font-black text-[#f8f1e6] tracking-tight truncate leading-tight">
@@ -101,7 +123,7 @@ export function Header({
         ) : (
           <div className="flex items-center gap-2 truncate">
             <h1 className="text-sm lg:text-lg font-black text-[#1E3A47] tracking-tight truncate">
-              <span className="opacity-40">Builder:</span> <span className="text-[#B24531]">{complexity === "advanced" ? "Advanced React" : "Getting Started"}</span>
+              <span className="opacity-40">Builder:</span> <span className="text-[#B24531]">{courseTitle || (complexity === "advanced" ? "Advanced React" : "Getting Started")}</span>
             </h1>
             <Badge variant="outline" className="hidden lg:flex rounded-lg border-[#1E3A47]/10 text-[#1E3A47]/40 font-bold px-3 py-1 shrink-0 whitespace-nowrap">
                {modules.length} / {expectedModuleCount}
