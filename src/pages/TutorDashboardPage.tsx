@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, useRef } from 'react';
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
 import { useLocation } from 'wouter';
 import { cn } from "@/lib/utils";
-import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
+import { useQuery, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -117,6 +117,33 @@ type Cohort = {
   isActive: boolean;
   startsAt: string | null;
   endsAt: string | null;
+  offeringId?: string | null;
+};
+
+type Offering = {
+  offeringId: string;
+  title: string;
+  programType: string;
+  isActive: boolean;
+  assessmentRequired?: boolean;
+  createdAt?: string;
+};
+
+type AssessmentQuestion = {
+  questionId: string;
+  questionNumber: number;
+  questionText: string;
+  questionType: "text" | "mcq";
+  mcqOptions: string[] | null;
+  isActive: boolean;
+  createdAt: string;
+};
+
+type DraftQuestion = {
+  id: string;
+  questionText: string;
+  questionType: "text" | "mcq";
+  mcqOptions: string[];
 };
 
 
@@ -275,8 +302,62 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
   } = useTutorDashboard();
   const { toast } = useToast();
   const [location, setLocation] = useLocation();
+  const queryClient = useQueryClient();
 
   const [selectedLearnerId, setSelectedLearnerId] = useState<string | null>(null);
+
+  const [selectedOfferingId, setSelectedOfferingId] = useState<string | null>(null);
+  const [draftQuestions, setDraftQuestions] = useState<DraftQuestion[]>([]);
+  const [isSavingQuestions, setIsSavingQuestions] = useState(false);
+  const [questionError, setQuestionError] = useState<string | null>(null);
+
+  const createDraftQuestion = (): DraftQuestion => ({
+    id: Math.random().toString(36).slice(2, 9),
+    questionText: "",
+    questionType: "text",
+    mcqOptions: [""],
+  });
+
+  const addDraftQuestion = () => {
+    setDraftQuestions((prev) => [...prev, createDraftQuestion()]);
+  };
+
+  const updateDraftQuestion = (id: string, updates: Partial<DraftQuestion>) => {
+    setDraftQuestions((prev) =>
+      prev.map((q) => (q.id === id ? { ...q, ...updates } : q)),
+    );
+  };
+
+  const removeDraftQuestion = (id: string) => {
+    setDraftQuestions((prev) => prev.filter((q) => q.id !== id));
+  };
+
+  const updateDraftOption = (id: string, index: number, value: string) => {
+    setDraftQuestions((prev) =>
+      prev.map((q) => {
+        if (q.id !== id) return q;
+        const nextOptions = [...q.mcqOptions];
+        nextOptions[index] = value;
+        return { ...q, mcqOptions: nextOptions };
+      }),
+    );
+  };
+
+  const addDraftOption = (id: string) => {
+    setDraftQuestions((prev) =>
+      prev.map((q) => (q.id === id ? { ...q, mcqOptions: [...q.mcqOptions, ""] } : q)),
+    );
+  };
+
+  const removeDraftOption = (id: string, index: number) => {
+    setDraftQuestions((prev) =>
+      prev.map((q) => {
+        if (q.id !== id) return q;
+        const nextOptions = q.mcqOptions.filter((_, idx) => idx !== index);
+        return { ...q, mcqOptions: nextOptions.length > 0 ? nextOptions : [""] };
+      }),
+    );
+  };
 
   // --- Live Monitor Tour State ---
   const [runTour, setRunTour] = useState(false);
@@ -380,6 +461,12 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
     });
   }, [cohortsResponse?.cohorts]);
 
+  const cohortOfferingId = useMemo(() => {
+    if (!selectedCohortId) return null;
+    const cohort = cohorts.find((item) => item.cohortId === selectedCohortId);
+    return cohort?.offeringId ?? null;
+  }, [cohorts, selectedCohortId]);
+
   useEffect(() => {
     if (cohortsFetched && cohorts.length > 0 && !selectedCohortId) {
       handleCohortSelect(cohorts[0].cohortId);
@@ -389,6 +476,156 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
   // Track if we are in the middle of picking the default cohort
   const isCohortInitializing = cohortsFetched && cohorts.length > 0 && !selectedCohortId;
   const isStatsReady = cohortsFetched && !isCohortInitializing;
+
+  const {
+    data: offeringsResponse,
+    isLoading: offeringsLoading,
+  } = useQuery<{ offerings: Offering[] }>({
+    queryKey: ["tutor-offerings", selectedCourseId],
+    enabled: Boolean(selectedCourseId) && Boolean(headers),
+    staleTime: 30_000,
+    placeholderData: (previous) => previous,
+    queryFn: async () => {
+      const response = await apiRequest(
+        "GET",
+        `/api/tutors/${selectedCourseId}/offerings`,
+        undefined,
+        headers ? { headers } : undefined
+      );
+      return response.json();
+    },
+  });
+
+  const offerings = offeringsResponse?.offerings ?? [];
+
+  useEffect(() => {
+    if (!selectedCourseId) {
+      setSelectedOfferingId(null);
+      return;
+    }
+    if (selectedFormat === "cohort" && cohortOfferingId) {
+      if (selectedOfferingId !== cohortOfferingId) {
+        setSelectedOfferingId(cohortOfferingId);
+      }
+      return;
+    }
+    if (offerings.length === 0) {
+      setSelectedOfferingId(null);
+      return;
+    }
+    if (!selectedOfferingId || !offerings.some((o) => o.offeringId === selectedOfferingId)) {
+      setSelectedOfferingId(offerings[0].offeringId);
+    }
+  }, [offerings, selectedCourseId, selectedOfferingId, selectedFormat, cohortOfferingId]);
+
+  const effectiveOfferingId =
+    selectedFormat === "cohort" && cohortOfferingId ? cohortOfferingId : selectedOfferingId;
+
+  const selectedOffering = useMemo(() => {
+    if (!effectiveOfferingId) return null;
+    return offerings.find((o) => o.offeringId === effectiveOfferingId) ?? null;
+  }, [offerings, effectiveOfferingId]);
+
+  const {
+    data: questionsResponse,
+    isLoading: questionsLoading,
+  } = useQuery<{ questions: AssessmentQuestion[] }>({
+    queryKey: ["tutor-assessment-questions", selectedCourseId, effectiveOfferingId],
+    enabled: Boolean(selectedCourseId) && Boolean(effectiveOfferingId) && Boolean(headers),
+    queryFn: async () => {
+      const response = await apiRequest(
+        "GET",
+        `/api/tutors/${selectedCourseId}/offerings/${effectiveOfferingId}/assessment-questions`,
+        undefined,
+        headers ? { headers } : undefined
+      );
+      return response.json();
+    },
+  });
+
+  const assessmentQuestions = questionsResponse?.questions ?? [];
+
+  const showOfferingDropdown = selectedFormat !== "cohort" || !cohortOfferingId;
+
+  useEffect(() => {
+    setQuestionError(null);
+    setDraftQuestions([]);
+  }, [effectiveOfferingId]);
+
+  const handleSaveQuestions = async () => {
+    if (!selectedCourseId || !effectiveOfferingId) {
+      setQuestionError("Select a course offering before saving questions.");
+      return;
+    }
+
+    const prepared = draftQuestions
+      .map((q) => {
+        const text = q.questionText.trim();
+        if (!text) return null;
+        const type = q.questionType;
+        const options =
+          type === "mcq"
+            ? q.mcqOptions.map((opt) => opt.trim()).filter((opt) => opt.length > 0)
+            : [];
+        return {
+          questionText: text,
+          questionType: type,
+          mcqOptions: options,
+        };
+      })
+      .filter(Boolean) as Array<{ questionText: string; questionType: "text" | "mcq"; mcqOptions: string[] }>;
+
+    if (prepared.length === 0) {
+      setQuestionError("Add at least one question before saving.");
+      return;
+    }
+
+    const invalidMcq = prepared.find((q) => q.questionType === "mcq" && q.mcqOptions.length === 0);
+    if (invalidMcq) {
+      setQuestionError("Every multiple-choice question needs at least one option.");
+      return;
+    }
+
+    setIsSavingQuestions(true);
+    setQuestionError(null);
+
+    try {
+      await apiRequest(
+        "POST",
+        `/api/tutors/${selectedCourseId}/offerings/${effectiveOfferingId}/assessment-questions`,
+        { questions: prepared },
+        headers ? { headers } : undefined
+      );
+      toast({ title: "Questions saved", description: "Assessment questions are now live for this offering." });
+      setDraftQuestions([]);
+      queryClient.invalidateQueries({ queryKey: ["tutor-assessment-questions", selectedCourseId, effectiveOfferingId] });
+    } catch (error: any) {
+      const message = error instanceof Error ? error.message : "Failed to save questions.";
+      setQuestionError(message);
+      toast({ variant: "destructive", title: "Save failed", description: message });
+    } finally {
+      setIsSavingQuestions(false);
+    }
+  };
+
+  const handleDeleteQuestion = async (questionId: string) => {
+    if (!selectedCourseId || !effectiveOfferingId) {
+      return;
+    }
+    try {
+      await apiRequest(
+        "PATCH",
+        `/api/tutors/${selectedCourseId}/offerings/${effectiveOfferingId}/assessment-questions/${questionId}`,
+        {},
+        headers ? { headers } : undefined
+      );
+      toast({ title: "Question removed", description: "This question will no longer appear for new learners." });
+      queryClient.invalidateQueries({ queryKey: ["tutor-assessment-questions", selectedCourseId, effectiveOfferingId] });
+    } catch (error: any) {
+      const message = error instanceof Error ? error.message : "Failed to remove question.";
+      toast({ variant: "destructive", title: "Delete failed", description: message });
+    }
+  };
 
 
 
@@ -1821,6 +2058,242 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                           </TableBody>
                         </Table>
                       )}
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div id="assessment-builder" className="mt-8 scroll-mt-10">
+                <Card className="border border-slate-100 bg-white shadow-xl shadow-blue-500/5 rounded-[24px] overflow-hidden">
+                  <CardHeader className="p-6 pb-4">
+                    <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                      <div className="space-y-1">
+                        <p className="text-[9px] font-black uppercase tracking-[2px] text-[#006BFF]">Assessment Builder</p>
+                        <CardTitle className="text-xl font-black text-[#1A1A2E] tracking-tight">
+                          Assessment Questions
+                        </CardTitle>
+                        <p className="text-xs text-slate-500 font-bold opacity-70">
+                          Manage offering-specific questions tutors ask during registration.
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        {showOfferingDropdown ? (
+                          <Select
+                            value={selectedOfferingId ?? undefined}
+                            onValueChange={(value) => setSelectedOfferingId(value)}
+                            disabled={offeringsLoading || offerings.length === 0}
+                          >
+                            <SelectTrigger className="h-10 min-w-[240px] rounded-2xl border-slate-200 bg-white text-[11px] font-black uppercase tracking-widest">
+                              <SelectValue
+                                placeholder={
+                                  offeringsLoading
+                                    ? "Loading offerings..."
+                                    : offerings.length === 0
+                                    ? "No offerings"
+                                    : "Select offering"
+                                }
+                              />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {offerings.map((offering) => (
+                                <SelectItem key={offering.offeringId} value={offering.offeringId}>
+                                  {offering.title}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        ) : (
+                          <div className="h-10 min-w-[240px] rounded-2xl border border-slate-200 bg-slate-50 px-4 flex items-center text-[11px] font-black uppercase tracking-widest text-slate-600">
+                            {selectedOffering?.title ?? "Selected Offering"}
+                          </div>
+                        )}
+                        {selectedOffering && (
+                          <Badge className="bg-blue-50 text-[#006BFF] border border-blue-100 text-[9px] font-black uppercase tracking-widest">
+                            {selectedOffering.programType}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="p-6 space-y-6">
+                    {!selectedCourseId ? (
+                      <p className="text-sm text-slate-500 font-medium">Select a course to manage assessment questions.</p>
+                    ) : offerings.length === 0 ? (
+                      <p className="text-sm text-slate-500 font-medium">No offerings found for this course yet.</p>
+                    ) : (
+                      <>
+                        {selectedOffering?.assessmentRequired && assessmentQuestions.length === 0 && !questionsLoading && (
+                          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-bold text-amber-700">
+                            Assessment is required for this offering, but no questions are published yet.
+                          </div>
+                        )}
+
+                        <div className="space-y-3">
+                          <p className="text-[10px] font-black uppercase tracking-[2px] text-slate-400">Existing Questions</p>
+                          {questionsLoading ? (
+                            <p className="text-sm text-slate-400">Loading questions...</p>
+                          ) : assessmentQuestions.length === 0 ? (
+                            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-400">
+                              No questions yet. Add your first assessment prompt below.
+                            </div>
+                          ) : (
+                            <div className="space-y-3">
+                              {assessmentQuestions.map((question) => (
+                                <div
+                                  key={question.questionId}
+                                  className="rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-sm flex flex-col gap-2"
+                                >
+                                  <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <div className="flex items-center gap-3">
+                                      <Badge className="bg-slate-100 text-slate-600 border border-slate-200 text-[9px] font-black uppercase tracking-widest">
+                                        Q{question.questionNumber}
+                                      </Badge>
+                                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                        {question.questionType === "mcq" ? "Multiple Choice" : "Open Ended"}
+                                      </span>
+                                    </div>
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => handleDeleteQuestion(question.questionId)}
+                                      className="h-8 px-3 text-[9px] font-black uppercase tracking-widest text-rose-600 border-rose-200 hover:bg-rose-50"
+                                    >
+                                      Remove
+                                    </Button>
+                                  </div>
+                                  <p className="text-sm font-semibold text-slate-800">{question.questionText}</p>
+                                  {question.questionType === "mcq" && question.mcqOptions && question.mcqOptions.length > 0 && (
+                                    <div className="flex flex-wrap gap-2">
+                                      {question.mcqOptions.map((option, idx) => (
+                                        <span
+                                          key={`${question.questionId}-opt-${idx}`}
+                                          className="text-[10px] font-bold uppercase tracking-widest text-slate-500 bg-slate-50 border border-slate-100 rounded-full px-3 py-1"
+                                        >
+                                          {option}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="pt-6 border-t border-slate-100 space-y-4">
+                          <div className="flex items-center justify-between">
+                            <p className="text-[10px] font-black uppercase tracking-[2px] text-slate-400">Add Questions</p>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={addDraftQuestion}
+                              className="h-8 px-3 text-[9px] font-black uppercase tracking-widest"
+                            >
+                              <Plus className="mr-2 h-3 w-3" />
+                              Add Question
+                            </Button>
+                          </div>
+
+                          {draftQuestions.length === 0 ? (
+                            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-400">
+                              Start by adding a new question.
+                            </div>
+                          ) : (
+                            <div className="space-y-4">
+                              {draftQuestions.map((draft, idx) => (
+                                <div key={draft.id} className="rounded-2xl border border-slate-100 bg-white p-4 space-y-3">
+                                  <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                      Draft {idx + 1}
+                                    </p>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => removeDraftQuestion(draft.id)}
+                                      className="h-8 px-2 text-[9px] font-black uppercase tracking-widest text-slate-400 hover:text-rose-600"
+                                    >
+                                      Remove
+                                    </Button>
+                                  </div>
+                                  <Textarea
+                                    value={draft.questionText}
+                                    onChange={(event) => updateDraftQuestion(draft.id, { questionText: event.target.value })}
+                                    placeholder="Write the question text..."
+                                    className="min-h-[90px] text-sm font-semibold"
+                                  />
+                                  <div className="flex flex-wrap items-center gap-3">
+                                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Type</Label>
+                                    <Select
+                                      value={draft.questionType}
+                                      onValueChange={(value) =>
+                                        updateDraftQuestion(draft.id, {
+                                          questionType: value as "text" | "mcq",
+                                          mcqOptions: value === "mcq" ? draft.mcqOptions : [""],
+                                        })
+                                      }
+                                    >
+                                      <SelectTrigger className="h-9 min-w-[160px] rounded-xl border-slate-200 bg-white text-[10px] font-black uppercase tracking-widest">
+                                        <SelectValue />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        <SelectItem value="text">Open Ended</SelectItem>
+                                        <SelectItem value="mcq">Multiple Choice</SelectItem>
+                                      </SelectContent>
+                                    </Select>
+                                  </div>
+
+                                  {draft.questionType === "mcq" && (
+                                    <div className="space-y-2">
+                                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Options</Label>
+                                      <div className="space-y-2">
+                                        {draft.mcqOptions.map((option, optIdx) => (
+                                          <div key={`${draft.id}-opt-${optIdx}`} className="flex items-center gap-2">
+                                            <Input
+                                              value={option}
+                                              onChange={(event) => updateDraftOption(draft.id, optIdx, event.target.value)}
+                                              placeholder={`Option ${optIdx + 1}`}
+                                              className="h-9 text-sm font-semibold"
+                                            />
+                                            <Button
+                                              variant="ghost"
+                                              size="sm"
+                                              onClick={() => removeDraftOption(draft.id, optIdx)}
+                                              className="h-9 px-2 text-slate-400 hover:text-rose-600"
+                                            >
+                                              <X className="h-4 w-4" />
+                                            </Button>
+                                          </div>
+                                        ))}
+                                      </div>
+                                      <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => addDraftOption(draft.id)}
+                                        className="h-8 px-3 text-[9px] font-black uppercase tracking-widest"
+                                      >
+                                        <Plus className="mr-2 h-3 w-3" />
+                                        Add Option
+                                      </Button>
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          {questionError && <p className="text-sm text-rose-600">{questionError}</p>}
+
+                          <div className="flex items-center justify-end">
+                            <Button
+                              onClick={handleSaveQuestions}
+                              disabled={isSavingQuestions || draftQuestions.length === 0}
+                              className="h-10 px-6 text-[10px] font-black uppercase tracking-widest bg-[#006BFF] hover:bg-[#0052CC] text-white"
+                            >
+                              {isSavingQuestions ? "Saving..." : "Save Questions"}
+                            </Button>
+                          </div>
+                        </div>
+                      </>
+                    )}
                   </CardContent>
                 </Card>
               </div>
