@@ -25,7 +25,7 @@ import ColdCallManager from "@/pages/ColdCallManager";
 import AdminDashboardPage from "@/pages/AdminDashboardPage";
 import CourseBuilderIDE from "@/components/content-management/CourseBuilderIDE";
 import { ThemeProvider } from "./context/ThemeContext";
-import ThemeToggle from "./components/layout/ThemeToggle";
+
 
 function TutorRedirect() {
   const [, setLocation] = useLocation();
@@ -129,10 +129,7 @@ function App() {
           <Toaster />
           <Router />
           
-          {/* Emergency Floating Theme Toggle - Bottom Right */}
-          <div className="fixed bottom-8 right-8 z-[9999] hidden lg:block">
-            <ThemeToggle className="scale-125 shadow-2xl border-4 border-[#006BFF]/30" />
-          </div>
+
         </TooltipProvider>
       </QueryClientProvider>
     </ThemeProvider>

@@ -4,8 +4,8 @@ import { Menu, X, ArrowRight, UserCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import content from '@/content/content.json';
 import ottolearnLogo from '../../assets/ottolearn-logo.png';
-import ThemeToggle from './ThemeToggle';
-import { useTheme } from '@/context/ThemeContext';
+
+
 
 interface TutorNavbarProps {
   onApply: () => void;
@@ -15,7 +15,7 @@ interface TutorNavbarProps {
 const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { theme } = useTheme();
+
 
   useEffect(() => {
     const handleScroll = () => {
@@ -123,7 +123,7 @@ const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
           </div>
 
           <div className="flex items-center gap-4">
-            <ThemeToggle />
+
             <MagneticButton
               onClick={onLogin}
               className={cn(
@@ -149,7 +149,7 @@ const TutorNavbar: React.FC<TutorNavbarProps> = ({ onApply, onLogin }) => {
 
         {/* Mobile Menu Button & Theme Toggle */}
         <div className="flex items-center gap-2 lg:hidden">
-          <ThemeToggle />
+
           <button
             className="p-2 rounded-xl transition-colors"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}

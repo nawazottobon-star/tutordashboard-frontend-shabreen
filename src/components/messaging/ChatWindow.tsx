@@ -8,6 +8,7 @@ import MessageRenderer from "./MessageRenderer";
 import UserAvatar from "./UserAvatar";
 import { DocumentViewerModal, ReactionDetailsModal, VoteDetailsModal, MembersModal, AddMemberModal, RenameGroupModal, ForwardModal } from "./ChatModals";
 import type { Conversation, Message, MsgUser, ReplyInfo, MessageReactions, AllPollVotes } from "./types";
+import { buildApiUrl } from "@/lib/api";
 
 // ── Date divider helper ──
 const formatDividerDate = (dateString: string) => {
@@ -465,14 +466,14 @@ export default function ChatWindow({
                               isImageFile(att.file_name) ? (
                                 <div key={att.id} className="msg-attachment-image-container">
                                   <img
-                                    src={att.url}
+                                    src={buildApiUrl(att.url)}
                                     alt={att.file_name}
                                     className="msg-attachment-img"
-                                    onClick={(e) => { e.stopPropagation(); setPreviewUrl(att.url); setPreviewFileName(att.file_name); setShowPreview(true); }}
+                                    onClick={(e) => { e.stopPropagation(); setPreviewUrl(buildApiUrl(att.url)); setPreviewFileName(att.file_name); setShowPreview(true); }}
                                   />
                                 </div>
                               ) : (
-                                <button key={att.id} className="msg-attachment-card" onClick={() => { setPreviewUrl(att.url); setPreviewFileName(att.file_name); setShowPreview(true); }}>
+                                <button key={att.id} className="msg-attachment-card" onClick={() => { setPreviewUrl(buildApiUrl(att.url)); setPreviewFileName(att.file_name); setShowPreview(true); }}>
                                   {att.file_name.toLowerCase().endsWith(".pdf") ? (
                                     <FileText size={18} color="#ef4444" />
                                   ) : (
