@@ -310,6 +310,7 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
   const [draftQuestions, setDraftQuestions] = useState<DraftQuestion[]>([]);
   const [isSavingQuestions, setIsSavingQuestions] = useState(false);
   const [questionError, setQuestionError] = useState<string | null>(null);
+  const [showInactiveQuestions, setShowInactiveQuestions] = useState(false);
 
   const createDraftQuestion = (): DraftQuestion => ({
     id: Math.random().toString(36).slice(2, 9),
@@ -530,12 +531,13 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
     data: questionsResponse,
     isLoading: questionsLoading,
   } = useQuery<{ questions: AssessmentQuestion[] }>({
-    queryKey: ["tutor-assessment-questions", selectedCourseId, effectiveOfferingId],
+    queryKey: ["tutor-assessment-questions", selectedCourseId, effectiveOfferingId, showInactiveQuestions],
     enabled: Boolean(selectedCourseId) && Boolean(effectiveOfferingId) && Boolean(headers),
     queryFn: async () => {
+      const includeInactive = showInactiveQuestions ? "?includeInactive=true" : "";
       const response = await apiRequest(
         "GET",
-        `/api/tutors/${selectedCourseId}/offerings/${effectiveOfferingId}/assessment-questions`,
+        `/api/tutors/${selectedCourseId}/offerings/${effectiveOfferingId}/assessment-questions${includeInactive}`,
         undefined,
         headers ? { headers } : undefined
       );
@@ -624,6 +626,25 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
     } catch (error: any) {
       const message = error instanceof Error ? error.message : "Failed to remove question.";
       toast({ variant: "destructive", title: "Delete failed", description: message });
+    }
+  };
+
+  const handleRestoreQuestion = async (questionId: string) => {
+    if (!selectedCourseId || !effectiveOfferingId) {
+      return;
+    }
+    try {
+      await apiRequest(
+        "PATCH",
+        `/api/tutors/${selectedCourseId}/offerings/${effectiveOfferingId}/assessment-questions/${questionId}/restore`,
+        {},
+        headers ? { headers } : undefined
+      );
+      toast({ title: "Question restored", description: "This question is active again." });
+      queryClient.invalidateQueries({ queryKey: ["tutor-assessment-questions", selectedCourseId, effectiveOfferingId] });
+    } catch (error: any) {
+      const message = error instanceof Error ? error.message : "Failed to restore question.";
+      toast({ variant: "destructive", title: "Restore failed", description: message });
     }
   };
 
@@ -2129,6 +2150,19 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
 
                         <div className="space-y-3">
                           <p className="text-[10px] font-black uppercase tracking-[2px] text-slate-400">Existing Questions</p>
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs text-slate-400 font-bold uppercase tracking-widest">
+                              {assessmentQuestions.length} total
+                            </span>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setShowInactiveQuestions((prev) => !prev)}
+                              className="h-8 px-3 text-[9px] font-black uppercase tracking-widest"
+                            >
+                              {showInactiveQuestions ? "Hide Removed" : "Show Removed"}
+                            </Button>
+                          </div>
                           {questionsLoading ? (
                             <p className="text-sm text-slate-400">Loading questions...</p>
                           ) : assessmentQuestions.length === 0 ? (
@@ -2150,15 +2184,31 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                                       <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                                         {question.questionType === "mcq" ? "Multiple Choice" : "Open Ended"}
                                       </span>
+                                      {!question.isActive && (
+                                        <span className="text-[9px] font-black uppercase tracking-widest text-rose-500">
+                                          Removed
+                                        </span>
+                                      )}
                                     </div>
-                                    <Button
-                                      variant="outline"
-                                      size="sm"
-                                      onClick={() => handleDeleteQuestion(question.questionId)}
-                                      className="h-8 px-3 text-[9px] font-black uppercase tracking-widest text-rose-600 border-rose-200 hover:bg-rose-50"
-                                    >
-                                      Remove
-                                    </Button>
+                                    {question.isActive ? (
+                                      <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => handleDeleteQuestion(question.questionId)}
+                                        className="h-8 px-3 text-[9px] font-black uppercase tracking-widest text-rose-600 border-rose-200 hover:bg-rose-50"
+                                      >
+                                        Remove
+                                      </Button>
+                                    ) : (
+                                      <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => handleRestoreQuestion(question.questionId)}
+                                        className="h-8 px-3 text-[9px] font-black uppercase tracking-widest text-emerald-600 border-emerald-200 hover:bg-emerald-50"
+                                      >
+                                        Restore
+                                      </Button>
+                                    )}
                                   </div>
                                   <p className="text-sm font-semibold text-slate-800">{question.questionText}</p>
                                   {question.questionType === "mcq" && question.mcqOptions && question.mcqOptions.length > 0 && (
