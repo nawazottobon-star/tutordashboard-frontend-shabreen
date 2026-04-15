@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import type { ReactNode } from "react";
 import { useLocation } from "wouter";
-import { Activity, BookOpen, ClipboardList, Home, Mail, MessageSquare, Sparkles, Users } from "lucide-react";
+import { Activity, BookOpen, ClipboardList, Home, Mail, MessageSquare, Sparkles, User, Users } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import TutorCopilotSheet from "@/components/tutor/TutorCopilotSheet";
 import TutorGlobalSelector from "@/components/tutor/TutorGlobalSelector";
@@ -10,6 +11,7 @@ import { TutorDashboardProvider, useTutorDashboard } from "@/contexts/TutorDashb
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
@@ -26,9 +28,18 @@ type TutorShellLayoutProps = {
 };
 
 function TutorShellLayoutContent({ children }: TutorShellLayoutProps) {
-  const { handleLogout, selectedFormat, selectedCourseId } = useTutorDashboard();
+  const { handleLogout, selectedFormat, selectedCourseId, session, headers } = useTutorDashboard();
   const [location, setLocation] = useLocation();
   const [copilotOpen, setCopilotOpen] = useState(false);
+
+  // Read tutor profile (same cache key as profile page — no extra fetch if already loaded)
+  const { data: profileData } = useQuery<{ profile: { tutor: { displayName: string | null } } }>({
+    queryKey: ['tutor-profile'],
+    enabled: false, // don't fetch here — just read from cache
+  });
+
+  // Resolved display name: tutor custom name → session name → fallback
+  const resolvedName = profileData?.profile?.tutor?.displayName ?? session?.displayName ?? session?.fullName ?? "My Profile";
 
   const navItems = [
     { label: "Classroom", icon: BookOpen, href: "/tutors/classroom" },
@@ -107,6 +118,55 @@ function TutorShellLayoutContent({ children }: TutorShellLayoutProps) {
                 })}
               </SidebarMenu>
             </SidebarContent>
+            <SidebarFooter className="p-2 pt-1">
+              <button
+                onClick={() => setLocation("/tutors/profile")}
+                className={[
+                  "group relative w-full overflow-hidden rounded-xl border p-2.5 text-left transition-all duration-200",
+                  location === "/tutors/profile"
+                    ? "border-[#006BFF]/25 bg-gradient-to-br from-[#006BFF]/10 via-blue-50 to-indigo-50 shadow-sm"
+                    : "border-slate-200/70 bg-gradient-to-br from-slate-50 to-blue-50/40 hover:border-[#006BFF]/20 hover:from-blue-50/80 hover:to-indigo-50/60 hover:shadow-sm",
+                ].join(" ")}
+              >
+                {/* Decorative glow blob — purely visual */}
+                <div
+                  className="pointer-events-none absolute -right-4 -top-4 h-16 w-16 rounded-full opacity-20 blur-xl transition-opacity duration-300 group-hover:opacity-40"
+                  style={{ background: "radial-gradient(circle, #006BFF, #7C3AED)" }}
+                />
+
+                <div className="relative flex items-center gap-2.5">
+                  {/* Gradient avatar with presence dot */}
+                  <div className="relative shrink-0">
+                    <div
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-black text-white shadow-md ring-2 ring-white"
+                      style={{ background: "linear-gradient(135deg, #006BFF 0%, #7C3AED 100%)" }}
+                    >
+                      {(resolvedName)
+                        .split(" ")
+                        .filter(Boolean)
+                        .slice(0, 2)
+                        .map((w: string) => w[0])
+                        .join("")
+                        .toUpperCase()}
+                    </div>
+                    {/* Online presence dot */}
+                    <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3 items-center justify-center rounded-full border-2 border-white bg-emerald-400">
+                      <span className="h-1.5 w-1.5 animate-ping rounded-full bg-emerald-300 opacity-75" />
+                    </span>
+                  </div>
+
+                  {/* Text — hidden in icon-collapsed mode */}
+                  <div className="group-data-[collapsible=icon]:hidden min-w-0 flex-1">
+                    <p className="truncate text-xs font-bold leading-tight text-slate-800">
+                      {resolvedName}
+                    </p>
+                    <p className="mt-0.5 truncate text-[10px] font-semibold leading-tight text-[#006BFF]">
+                      View profile →
+                    </p>
+                  </div>
+                </div>
+              </button>
+            </SidebarFooter>
             <SidebarRail />
           </Sidebar>
         )}

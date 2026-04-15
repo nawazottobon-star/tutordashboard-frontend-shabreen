@@ -15,6 +15,7 @@ import TutorMessagingPage from "@/pages/tutor/TutorMessagingPage";
 import TutorTaskManagementPage from "@/pages/tutor/TutorTaskManagementPage";
 import TutorOnboardingPage from "@/pages/tutor/TutorOnboardingPage";
 import TutorCohortMembersPage from "@/pages/tutor/TutorCohortMembersPage";
+import TutorProfilePage from "@/pages/tutor/TutorProfilePage";
 import TutorLoginPage from "@/pages/TutorLoginPage";
 import CourseSubmissionWizardPage from "@/pages/CourseSubmissionWizardPage";
 import TutorCourseReviewPage from "@/pages/tutor/TutorCourseReviewPage";
@@ -53,6 +54,7 @@ function Router() {
       <Route path="/tutors/live-monitor" component={TutorLiveMonitorPage} />
       <Route path="/tutors/messaging" component={TutorMessagingPage} />
       <Route path="/tutors/task-management" component={TutorTaskManagementPage} />
+      <Route path="/tutors/profile" component={TutorProfilePage} />
       <Route path="/tutors" component={TutorRedirect} />
       <Route path="/tutor" component={TutorRedirect} />
       <Route path="/tutors/workshops/create" component={WorkshopCreatePage} />

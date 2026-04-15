@@ -304,6 +304,16 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
   const [location, setLocation] = useLocation();
   const queryClient = useQueryClient();
 
+  // Read tutor profile (same cache key as profile page — no extra fetch if already loaded)
+  const { data: profileData } = useQuery<{ profile: { tutor: { displayName: string | null } } }>({
+    queryKey: ['tutor-profile'],
+    enabled: false, // don't fetch here — just read from cache
+  });
+
+  // Resolved display name: tutor custom name → session name → fallback
+  const resolvedName = profileData?.profile?.tutor?.displayName ?? session?.displayName ?? session?.fullName ?? "Tutor";
+  const firstName = resolvedName.split(' ').filter(Boolean)[0] || "Tutor";
+
   const [selectedLearnerId, setSelectedLearnerId] = useState<string | null>(null);
 
   const [selectedOfferingId, setSelectedOfferingId] = useState<string | null>(null);
@@ -1803,7 +1813,7 @@ export default function TutorDashboardPage({ view = 'command-center' }: { view?:
                   {/* Heading */}
                   <div>
                     <h1 className="text-2xl font-black text-[#1A1A2E] leading-tight mb-2 tracking-tight">
-                      Welcome back, <span className="text-[#006BFF]">{session.fullName?.split(' ')[0] ?? 'Tutor'}</span>
+                      Welcome back, <span className="text-[#006BFF]">{firstName}</span>
                     </h1>
                     <p className="text-xs text-slate-500 font-bold leading-relaxed max-w-[380px] opacity-70">
                       Monitor signals and guide your class from a single surface.
