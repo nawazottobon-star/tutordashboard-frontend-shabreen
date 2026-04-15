@@ -20,6 +20,19 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Switch } from "@/components/ui/switch";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { getAuthHeaders, logoutAndRedirect } from "@/utils/session";
 import {
   ChevronRight,
@@ -45,7 +58,8 @@ import {
   ExternalLink,
   GitMerge,
   X,
-  ClipboardList
+  ClipboardList,
+  ChevronsUpDown
 } from "lucide-react";
 
 const CATEGORIES = [
@@ -62,6 +76,14 @@ const STEPS = [
   { id: 2, title: "Choose Mode", icon: Briefcase },
   { id: 3, title: "Course Structure", icon: Layout },
   { id: 4, title: "Review", icon: Check },
+];
+
+const SUGGESTED_PERSONAS = [
+  "Professional Upskiller",
+  "Career Transitioner",
+  "Academic Student",
+  "Hobbyist / Lifelong Learner",
+  "Technical Specialist"
 ];
 
 type NodeType = 'module' | 'topic';
@@ -99,7 +121,7 @@ export default function CourseSubmissionWizardPage() {
   const [formData, setFormData] = useState({
     courseName: "",
     category: "Fullstack Development",
-    programType: "ondemand",
+    programType: "cohort",
     learnerLevel: "Beginner",
     requiresApiKey: false,
     apiKeyEncrypted: "",
@@ -114,7 +136,10 @@ export default function CourseSubmissionWizardPage() {
     // Pricing
     priceLow: undefined as number | undefined,
     priceHigh: undefined as number | undefined,
+    learnerPersona: [] as string[],
   });
+
+  const [customPersona, setCustomPersona] = useState("");
 
   // Fetch existing submissions
   const { data: submissionsData, isLoading: submissionsLoading } = useQuery({
@@ -129,6 +154,23 @@ export default function CourseSubmissionWizardPage() {
 
   const updateFormData = (field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const togglePersona = (persona: string) => {
+    const current = formData.learnerPersona;
+    if (current.includes(persona)) {
+      updateFormData("learnerPersona", current.filter(p => p !== persona));
+    } else {
+      updateFormData("learnerPersona", [...current, persona]);
+    }
+  };
+
+  const addCustomPersona = () => {
+    if (!customPersona.trim()) return;
+    if (!formData.learnerPersona.includes(customPersona.trim())) {
+      updateFormData("learnerPersona", [...formData.learnerPersona, customPersona.trim()]);
+    }
+    setCustomPersona("");
   };
 
   const handleAIGenerate = async () => {
@@ -467,6 +509,7 @@ export default function CourseSubmissionWizardPage() {
                         structuredCurriculum: sub.structuredCurriculum || [],
                         priceLow: sub.priceLow ? parseFloat(sub.priceLow) : undefined,
                         priceHigh: sub.priceHigh ? parseFloat(sub.priceHigh) : undefined,
+                        learnerPersona: sub.learnerPersona || [],
                       });
                       setIsCreatingNew(true);
                       window.scrollTo(0, 0);
@@ -709,6 +752,96 @@ export default function CourseSubmissionWizardPage() {
                               Enable to isolate content rendering behind tutor-specific encryption signals.
                             </p>
                           </div>
+
+                          {formData.programType === 'cohort' && (
+                            <div className="space-y-4 pt-4 border-t border-slate-100">
+                               <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Target Learner Personas</label>
+                               
+                               <div className="flex flex-col gap-3">
+                                  <Popover>
+                                     <PopoverTrigger asChild>
+                                        <Button
+                                           variant="outline"
+                                           role="combobox"
+                                           className="w-full h-12 justify-between bg-slate-50 border-slate-200 rounded-xl px-4 hover:bg-slate-100 transition-all font-medium text-slate-700"
+                                        >
+                                           <div className="flex gap-2 items-center overflow-hidden">
+                                              {formData.learnerPersona.length > 0 ? (
+                                                 <div className="flex gap-1 overflow-hidden">
+                                                    {formData.learnerPersona.map((p) => (
+                                                       <Badge key={p} variant="secondary" className="px-2 py-0.5 rounded text-[10px] font-bold uppercase truncate max-w-[120px]">
+                                                          {p}
+                                                       </Badge>
+                                                    ))}
+                                                 </div>
+                                              ) : (
+                                                 <span className="text-slate-400">Select personas...</span>
+                                              )}
+                                           </div>
+                                           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                        </Button>
+                                     </PopoverTrigger>
+                                     <PopoverContent className="w-[400px] p-0 rounded-xl shadow-2xl border-slate-200" align="start">
+                                        <Command className="rounded-xl">
+                                           <CommandInput 
+                                              placeholder="Search or add persona..." 
+                                              value={customPersona}
+                                              onValueChange={setCustomPersona}
+                                           />
+                                           <CommandList className="max-h-[300px] overflow-y-auto custom-scrollbar">
+                                              <CommandEmpty className="py-4 flex flex-col items-center gap-2">
+                                                 <p className="text-xs text-slate-400 font-medium">No persona found.</p>
+                                                 {customPersona && (
+                                                    <Button 
+                                                       size="sm" 
+                                                       variant="ghost" 
+                                                       onClick={addCustomPersona}
+                                                       className="h-8 text-[10px] font-black uppercase tracking-widest text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                                                    >
+                                                       Add "{customPersona}"
+                                                    </Button>
+                                                 )}
+                                              </CommandEmpty>
+                                              <CommandGroup heading="Suggested Personas">
+                                                 {SUGGESTED_PERSONAS.map((p) => (
+                                                    <CommandItem
+                                                       key={p}
+                                                       onSelect={() => togglePersona(p)}
+                                                       className="flex items-center justify-between cursor-pointer py-3 px-4 aria-selected:bg-blue-50"
+                                                    >
+                                                       <span className="text-sm font-semibold text-slate-700">{p}</span>
+                                                       {formData.learnerPersona.includes(p) && (
+                                                          <div className="w-5 h-5 rounded-full bg-blue-600 flex items-center justify-center">
+                                                             <Check className="h-3 w-3 text-white" />
+                                                          </div>
+                                                       )}
+                                                    </CommandItem>
+                                                 ))}
+                                              </CommandGroup>
+                                              
+                                              {formData.learnerPersona.filter(p => !SUGGESTED_PERSONAS.includes(p)).length > 0 && (
+                                                 <CommandGroup heading="Custom Personas">
+                                                    {formData.learnerPersona.filter(p => !SUGGESTED_PERSONAS.includes(p)).map((p) => (
+                                                       <CommandItem
+                                                          key={p}
+                                                          onSelect={() => togglePersona(p)}
+                                                          className="flex items-center justify-between cursor-pointer py-3 px-4 aria-selected:bg-blue-50"
+                                                       >
+                                                          <span className="text-sm font-semibold text-slate-700">{p}</span>
+                                                          <div className="w-5 h-5 rounded-full bg-blue-600 flex items-center justify-center">
+                                                             <Check className="h-3 w-3 text-white" />
+                                                          </div>
+                                                       </CommandItem>
+                                                    ))}
+                                                 </CommandGroup>
+                                              )}
+                                           </CommandList>
+                                        </Command>
+                                     </PopoverContent>
+                                  </Popover>
+                               </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
