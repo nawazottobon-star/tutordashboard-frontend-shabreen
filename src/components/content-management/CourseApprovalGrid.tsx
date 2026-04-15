@@ -66,9 +66,13 @@ export const CourseApprovalGrid = () => {
             modules: [],
             complexity: sub.submissionMode === 'advanced' ? 'advanced' : 'simple',
             mode: 'on-demand',
-            phase: sub.status === 'pending_review' ? 'waiting_approval' : 
-                   sub.status === 'accepted' ? 'approved' :
-                   sub.status === 'rejected' ? 'edit_requested' : 'to_view'
+            phase: (sub.status === 'approved' || sub.status === 'accepted') ? 'approved' : 'to_view'
+            /* 
+            Mapping reference:
+            sub.status === 'pending_review' ? 'waiting_approval' : 
+            sub.status === 'accepted' ? 'approved' :
+            sub.status === 'rejected' ? 'edit_requested' : 'to_view'
+            */
           }));
         }
 
@@ -164,7 +168,7 @@ export const CourseApprovalGrid = () => {
           <div className="space-y-3">
             <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-[#B24531]">Phase Filter</h4>
             <div className="flex flex-wrap gap-2">
-              {['all', 'to_view', 'waiting_approval', 'edit_requested', 'approved'].map(p => (
+              {['all', 'to_view', /* 'waiting_approval', 'edit_requested', */ 'approved'].map(p => (
                 <button
                   key={p}
                   onClick={() => setPhaseFilter(p)}
